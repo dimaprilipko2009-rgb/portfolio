@@ -1,0 +1,2677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>LMC — finished, as planned (sample data)</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* LMC_DEMO_FULL_2112 · the PC2 look (RULES 23.11 baseline + 30.11 four flat colours, no gradients).
+   Built by build_demo_full_2112.py from shell.html + parts/*.html (Haiku-written sections). */
+:root{
+  --bg:#0e0e10; --panel:#121214; --panel2:#141417; --rail:#0c0c0e;
+  --line:#1f1f23; --line2:#26262a;
+  --text:#e8e8ea; --soft:#d7d7db; --dim:#8a8a90; --dim2:#6f6f76;
+  --or:#e8820c; --cy:#38bdf8; --vi:#a78bfa; --gr:#22c55e; --red:#8f1420; --red-text:#d9606d;
+  --bd:rgba(232,232,234,.08); --bd-top:rgba(232,232,234,.14); --bd-hi:rgba(232,232,234,.22);
+  --r-out:16px; --r-in:10px; --r-sm:6px;
+  --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+  --ui:'Inter','Segoe UI Variable Text','Segoe UI',Ubuntu,Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:auto;text-size-adjust:auto}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--ui);overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+img,svg,canvas{max-width:100%}
+svg{display:block}
+h1,h2,h3,h4,p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* banner */
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;font-size:13px;color:var(--dim);
+  border-bottom:1px solid var(--line);background:var(--panel)}
+.banner b{color:var(--soft);font-weight:600}
+.banner .dot{width:8px;height:8px;border-radius:50%;background:var(--or);flex:none}
+.banner .sp{flex:1}
+.back{min-height:32px;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:13px;color:var(--soft);text-decoration:none}
+.asks-btn{min-height:32px;padding:4px 10px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:13px;color:var(--dim)}
+.asks-btn[aria-pressed="true"]{color:var(--text);border-color:var(--or)}
+
+/* layout: phone = chip row on top; >=900px = left sidebar */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.nav{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:10px 12px;border-bottom:1px solid var(--line);
+  background:var(--panel);position:sticky;top:0;z-index:5;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-grp{display:none}
+.nbtn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:7px 12px;border-radius:var(--r-in);
+  border:1px solid var(--line2);color:var(--dim);font-size:14px;font-weight:500;flex:none}
+.nbtn.on{color:var(--text);border-color:var(--or);box-shadow:inset 0 -2px 0 var(--or)}
+.nbtn .n{font-family:var(--mono);font-size:12px;color:var(--dim2)}
+.main{flex:1;min-width:0;padding:18px 12px 64px}
+@media (min-width:900px){
+  .app{flex-direction:row;align-items:stretch}
+  .nav{flex-direction:column;overflow-y:auto;white-space:normal;border-bottom:none;border-right:1px solid var(--line);
+    width:232px;padding:14px 10px;top:0;height:100vh;flex:none;background:var(--rail);gap:2px}
+  .nav-grp{display:block;font-size:13px;color:var(--dim2);padding:12px 10px 4px;font-weight:500}
+  .nbtn{border-color:transparent;justify-content:space-between;width:100%;min-height:36px}
+  .nbtn:hover{color:var(--text);background:rgba(232,232,234,.035)}
+  .nbtn.on{background:var(--panel2);border-color:var(--bd-top);box-shadow:inset 2px 0 0 var(--or)}
+  .main{padding:28px 40px 80px;max-width:1040px}
+}
+
+/* section */
+.sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.snum{font-family:var(--mono);font-size:13px;color:var(--or)}
+.sec-title{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.sec-sub{font-size:14px;color:var(--dim)}
+.lede{font-size:16px;color:var(--soft)}
+.lbl{font-size:13px;color:var(--dim);font-weight:500}
+
+/* cards */
+.card{background:var(--panel2);border:1px solid var(--bd);border-top-color:var(--bd-top);border-radius:var(--r-out);
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.inset{background:var(--panel);border-radius:var(--r-in);padding:10px 12px}
+.card.lit{border-color:var(--or)}
+.card h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.card h4{font-size:14px;font-weight:600;color:var(--soft)}
+.card p{font-size:14px;color:var(--soft)}
+.note{font-size:13px;color:var(--dim)}
+.dim{color:var(--dim)}
+.grid2,.grid3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.row.sp{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:8px;min-width:0}
+.scrollx{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+
+/* text colour helpers: orange = now/next · cyan = school/study · violet = body/home · green = done only */
+.c-or{color:var(--or)} .c-cy{color:var(--cy)} .c-vi{color:var(--vi)} .c-gr{color:var(--gr)} .c-red{color:var(--red-text)}
+.cross{text-decoration:line-through;color:var(--dim2)}
+
+/* rows with a tick */
+.tick{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:44px;border:1px solid var(--line2);border-radius:var(--r-in);
+  background:var(--panel);font-size:15px;min-width:0;width:100%}
+.tick .box{width:20px;height:20px;border:1.5px solid var(--dim2);border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.tick .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.tick .tm{font-family:var(--mono);font-size:13px;color:var(--dim);flex:none}
+.tick.done .tx{text-decoration:line-through;color:var(--dim2)}
+.tick.done .box{border-color:var(--gr);background:var(--gr)}
+.tick.sub{margin-left:22px;width:calc(100% - 22px);min-height:40px;padding:7px 10px;font-size:14px}
+
+/* plain list rows */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-top:1px solid var(--bd);min-width:0;flex-wrap:wrap}
+.li:first-child{border-top:none}
+.li-tm{font-family:var(--mono);font-size:13px;color:var(--dim);flex:none;min-width:48px}
+.li-tx{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.li-tag{font-size:13px;color:var(--dim2);flex:none}
+
+/* pills, tags, chips, buttons */
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--or);color:var(--or);font-size:14px;align-self:flex-start;max-width:100%}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--or);flex:none}
+.tag{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;font-size:12px;color:var(--dim);border:1px solid var(--line2);border-radius:var(--r-sm);padding:1px 7px;white-space:nowrap}
+.tag.c-or{border-color:rgba(232,130,12,.5)} .tag.c-cy{border-color:rgba(56,189,248,.5)} .tag.c-vi{border-color:rgba(167,139,250,.5)} .tag.c-gr{border-color:rgba(34,197,94,.5)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--soft);min-height:38px}
+.chip.on{border-color:var(--or);color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 14px;border-radius:var(--r-in);
+  border:1px solid var(--bd-top);color:var(--soft);font-size:14px;font-weight:500;transition:transform 110ms,border-color 150ms}
+.btn:hover{border-color:var(--bd-hi);color:var(--text)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--or);border-color:var(--or);color:#2a1802;font-weight:600}
+.btn.on{border-color:var(--or);color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r-in);overflow:hidden;max-width:100%;flex-wrap:wrap}
+.seg button{padding:7px 12px;min-height:38px;font-size:14px;color:var(--dim);border-right:1px solid var(--line2)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--panel);color:var(--text);font-weight:600}
+.sw{position:relative;width:46px;height:28px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim2);transition:left 160ms}
+.sw[aria-checked="true"]{border-color:var(--or)}
+.sw[aria-checked="true"]::after{left:21px;background:var(--or)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.inp{min-height:40px;padding:8px 11px;border-radius:var(--r-in);background:var(--bg);border:1px solid var(--bd-top);font-size:15px;color:var(--text);min-width:0;width:100%}
+.inp:focus{outline:none;border-color:var(--or)}
+textarea.inp{min-height:120px;resize:vertical}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:900px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--panel);min-width:0}
+.stat span{display:block;font-size:13px;color:var(--dim)}
+.stat b{font-family:var(--mono);font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.big{font-family:var(--mono);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.pbar{height:6px;border-radius:4px;background:var(--panel);border:1px solid var(--line2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--or)}
+.pbar.c-cy i{background:var(--cy)} .pbar.c-vi i{background:var(--vi)} .pbar.c-gr i{background:var(--gr)}
+
+/* phone notification preview */
+.notif{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);min-width:0}
+.notif .ic{width:30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center}
+.notif .ic i{width:8px;height:8px;border-radius:50%;background:var(--or)}
+.notif .nt{font-size:14px;font-weight:600}
+.notif .nb{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.notif .nw{font-family:var(--mono);font-size:12px;color:var(--dim2)}
+
+/* chat */
+.cbub{padding:10px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);font-size:15px;max-width:88%;overflow-wrap:anywhere}
+.cbub.me{margin-left:auto;background:var(--panel2)}
+details{font-size:14px;color:var(--dim)}
+details summary{cursor:pointer;list-style:none;padding:4px 0;min-height:32px}
+details summary::-webkit-details-marker{display:none}
+
+/* timeline (vertical) */
+.tl{display:flex;flex-direction:column}
+.tl-i{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding-bottom:14px;position:relative}
+.tl-i::before{content:'';position:absolute;left:6px;top:14px;bottom:0;width:1px;background:var(--line2)}
+.tl-i:last-child::before{display:none}
+.tl-i > i{width:11px;height:11px;margin-top:6px;border-radius:50%;border:1.5px solid var(--dim)}
+.tl-i.now > i{background:var(--or);border-color:var(--or)}
+.tl-i.done > i{background:var(--gr);border-color:var(--gr)}
+
+/* ask tags (hidden until "ask #s" is pressed) */
+.ask{display:none;font-family:var(--mono);font-size:11px;color:var(--dim2);border:1px dashed var(--line2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+body.show-asks .ask{display:inline-block}
+body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset:2px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--bd-hi);
+  border-radius:12px;padding:10px 14px;font-size:14px;color:var(--text);z-index:30;max-width:calc(100vw - 24px);display:flex;gap:12px;align-items:center}
+.toast button{color:var(--or);font-weight:600}
+
+/* overview */
+.ov{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:640px){.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.ov{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ovc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line2);border-radius:14px;background:var(--panel2);min-height:84px}
+.ovc:hover{border-color:var(--bd-hi)}
+.ovc b{font-size:15px;font-weight:600}
+.ovc span{font-size:13px;color:var(--dim)}
+.ovc .mono{color:var(--dim2);font-size:12px}
+.ovc .ovd{font-size:14px;color:var(--soft)}
+.ovc .ovd .mono{color:var(--text);font-size:14px}
+
+
+/* charts (charts.js): drawn at real pixel width, so text stays small; hover/touch shows values */
+.ch{position:relative;min-width:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ch-svg{display:block;width:100%;max-width:none;overflow:visible;cursor:crosshair}
+.ch-tip{position:absolute;z-index:6;pointer-events:none;background:#1c1c20;border:1px solid var(--bd-hi);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.45;color:var(--soft);display:flex;flex-direction:column;gap:1px;max-width:240px;white-space:nowrap}
+.ch-tip b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.ch-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.ch-leg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ch-lb{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--soft)}
+.ch-lb i{width:9px;height:9px;border-radius:2px}
+.ch-lb.off{opacity:.45;text-decoration:line-through}
+.ch-det{margin-top:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);font-size:14px;color:var(--soft)}
+.ch-det ul{margin:6px 0 0;padding-left:18px}
+.ch-hint{font-size:12px;color:var(--dim2)}
+.sec svg:not(.ch-svg){max-height:260px}
+
+/* tree (life tree): left-aligned rows, chevron, guide lines */
+.tree{display:flex;flex-direction:column;gap:2px}
+.tr-row{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 10px;border-radius:10px;font-size:15px;color:var(--text)}
+.tr-row:hover{background:rgba(232,232,234,.04)}
+.tr-row .chev{width:12px;color:var(--dim);font-family:var(--mono);transition:transform .15s;display:inline-block}
+.tr-row[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.tr-row .cnt{margin-left:auto;font-size:13px;color:var(--dim2)}
+.tr-l1{font-weight:600}
+.tr-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tr-kids{margin-left:15px;padding-left:10px;border-left:1px solid var(--line2);display:flex;flex-direction:column;gap:3px}
+.tr-kids .tick.sub{margin-left:0;width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="banner"><a class="back" href="index.html">← back</a><span class="dot"></span><b>LMC, finished — as planned</b><span>sample data · nothing is wired · every screen is clickable</span><span class="sp"></span><a class="back" href="LMC_DEMO_FULL_2112_PL.html" data-keep-hash>PL</a><button class="asks-btn" id="asks-btn" aria-pressed="false">ask #s</button></div>
+<div class="app">
+<nav class="nav" id="nav" aria-label="Sections">
+<button class="nbtn" data-s="s-overview">Overview <span class="n">15</span></button>
+<div class="nav-grp">Day</div>
+<button class="nbtn" data-s="s-today">Today <span class="n">24</span></button>
+<button class="nbtn" data-s="s-push">The push <span class="n">19</span></button>
+<button class="nbtn" data-s="s-blocks">Blocks &amp; week <span class="n">24</span></button>
+<button class="nbtn" data-s="s-timer">Timer &amp; tokens <span class="n">19</span></button>
+<button class="nbtn" data-s="s-lists">Checklists &amp; dumps <span class="n">15</span></button>
+<div class="nav-grp">Life</div>
+<button class="nbtn" data-s="s-plans">Plans &amp; register <span class="n">19</span></button>
+<button class="nbtn" data-s="s-school">School &amp; exams <span class="n">16</span></button>
+<button class="nbtn" data-s="s-body">Body, gym, sleep <span class="n">24</span></button>
+<button class="nbtn" data-s="s-money">Money <span class="n">8</span></button>
+<button class="nbtn" data-s="s-people">People <span class="n">10</span></button>
+<button class="nbtn" data-s="s-projects">Projects &amp; tree <span class="n">20</span></button>
+<div class="nav-grp">System</div>
+<button class="nbtn" data-s="s-chat">Chat <span class="n">21</span></button>
+<button class="nbtn" data-s="s-look">Look &amp; feel <span class="n">13</span></button>
+<button class="nbtn" data-s="s-settings">Settings &amp; levels <span class="n">15</span></button>
+<button class="nbtn" data-s="s-pc">The PC app <span class="n">14</span></button>
+</nav>
+<main class="main" id="main">
+<section class="sec" id="s-overview" hidden><div class="sec-head"><span class="snum">00</span><h2 class="sec-title">LMC, finished</h2><span class="sec-sub">a life console: it holds the day so you can just do the work</span></div><p class="lede">This is how LMC is planned to look when it is done: one app for the day, the week, school, body, money, people and projects. Phone first; on a big screen the same app gets a sidebar. Everything here is sample data.</p><div class="card"><div class="row sp"><h3>Your week</h3><span class="note"><span class="mono">15</span> screens · <span class="mono">261</span> features shown</span></div><div class="ch" data-type="bars" data-h="170" aria-label="Your week"><script type="application/json">{"cats": ["Tue 05", "Wed 06", "Thu 07", "Fri 08", "Sat 09", "Sun 10", "Mon 11"], "unit": "min", "notes": ["", "", "", "", "the weekend catch-all", "", "today, so far"], "stacks": [{"name": "study", "color": "cy", "vals": [95, 120, 60, 80, 180, 30, 38]}, {"name": "gym", "color": "vi", "vals": [75, 0, 70, 0, 0, 45, 0]}, {"name": "chores", "color": "dim2", "vals": [20, 35, 15, 40, 60, 25, 10]}]}</script></div><p class="ch-hint">tap a day</p></div><p class="note">Pick a screen. Ticks tick, switches switch, nothing is sent anywhere.</p><div class="ov"><button class="ovc" data-go="s-today"><span class="mono">01</span><b>Today</b><span class="ovd">next: gym <span class="mono">17:30</span> · <span class="mono">2</span> of <span class="mono">5</span> done</span><span>the one screen you open in the morning</span></button><button class="ovc" data-go="s-push"><span class="mono">02</span><b>The push</b><span class="ovd">next: evening check <span class="mono">21:30</span> · quiet <span class="mono">23:30</span>–<span class="mono">06:30</span></span><span>what reaches the phone, and when it stays quiet</span></button><button class="ovc" data-go="s-blocks"><span class="mono">03</span><b>Blocks &amp; week</b><span class="ovd">gym <span class="mono">17:30</span> ±<span class="mono">15</span> · <span class="mono">3</span> placed on Sunday</span><span>the week as calm blocks, with room to breathe</span></button><button class="ovc" data-go="s-timer"><span class="mono">04</span><b>Timer &amp; tokens</b><span class="ovd"><span class="mono">38:10</span> running · physics ×<span class="mono">18</span></span><span>one stopwatch for focused work, counted in your own unit</span></button><button class="ovc" data-go="s-lists"><span class="mono">05</span><b>Checklists &amp; dumps</b><span class="ovd">dump split into <span class="mono">4</span> · <span class="mono">1</span> to approve</span><span>get it out of your head in one go; LMC sorts it</span></button><button class="ovc" data-go="s-plans"><span class="mono">06</span><b>Plans &amp; register</b><span class="ovd"><span class="mono">68</span> open · <span class="mono">4</span> take under <span class="mono">2</span> min</span><span>everything in flight, with its rule and its date</span></button><button class="ovc" data-go="s-school"><span class="mono">07</span><b>School &amp; exams</b><span class="ovd">final exam in <span class="mono">110</span> days · on pace</span><span>pace toward the final exam, with a buffer</span></button><button class="ovc" data-go="s-body"><span class="mono">08</span><b>Body, gym, sleep</b><span class="ovd">sleep <span class="mono">7.1</span> h · resting HR <span class="mono">54</span></span><span>what the band and the gym log already know, without nagging</span></button><button class="ovc" data-go="s-money"><span class="mono">09</span><b>Money</b><span class="ovd"><span class="mono">812</span> zł this month · <span class="mono">30</span> zł owed to you</span><span>one calm glance, and what is owed</span></button><button class="ovc" data-go="s-people"><span class="mono">10</span><b>People</b><span class="ovd">waiting on <span class="mono">3</span> replies</span><span>who you are waiting on, and who you meant to check in with</span></button><button class="ovc" data-go="s-projects"><span class="mono">11</span><b>Projects &amp; tree</b><span class="ovd">run <span class="mono">6.1</span> km → <span class="mono">7</span> km, ETA <span class="mono">22.01</span></span><span>where every task sits on the bigger tree, and what moves next</span></button><button class="ovc" data-go="s-chat"><span class="mono">12</span><b>Chat</b><span class="ovd">one message moved <span class="mono">3</span> things · undo ready</span><span>say it once; LMC does it and shows each step</span></button><button class="ovc" data-go="s-look"><span class="mono">13</span><b>Look &amp; feel</b><span class="ovd">dark theme · <span class="mono">4</span> colours</span><span>a dark theme, clear colours, and how it feels in the hand</span></button><button class="ovc" data-go="s-settings"><span class="mono">14</span><b>Settings &amp; levels</b><span class="ovd"><span class="mono">4</span> of <span class="mono">5</span> devices online</span><span>how much LMC may do on its own, and the health of every device.</span></button><button class="ovc" data-go="s-pc"><span class="mono">15</span><b>The PC app</b><span class="ovd">the same app, with a sidebar</span><span>the same app on a big screen, with everything in view.</span></button></div></section>
+<section class="sec" id="s-today" hidden>
+<div class="sec-head"><span class="snum">01</span><h2 class="sec-title">Today</h2><span class="sec-sub">the one screen you open in the morning</span></div>
+
+<div class="card" id="today-bw" data-ask="today-4 today-5 today-6">
+  <div class="row sp"><span class="lbl">bandwidth</span><span class="note">Mon 11.01</span></div>
+  <div class="seg" data-group="today-bw"><button class="on">full</button><button>low</button><button>none</button></div>
+  <p class="note">you can change it from the phone too. it only removes things, never marks them missed. unconfirmed for 2 days, it steps down by itself (full → low → none).</p>
+  <span class="ask">today-4</span><span class="ask">today-5</span><span class="ask">today-6</span>
+</div>
+
+<div class="row" data-ask="today-11"><span class="pill"><i></i>next: gym 17:30</span><span class="ask">today-11</span></div>
+
+<div class="card inset" data-ask="today-7"><p class="lede">Verdict: a normal Monday. One school block, one gym slot, nothing needs a push.</p><span class="ask">today-7</span></div>
+
+<div class="card inset" data-ask="today-8"><p class="lede">Take an umbrella after 15:00.</p><span class="note">the weather line, in words, not a bare percentage</span><span class="ask">today-8</span></div>
+
+<div class="card inset" data-ask="today-15"><p>Can I push today? A little. Keep 25 minutes free after school and stop at 21:00.</p><span class="ask">today-15</span></div>
+
+<div class="card" data-ask="today-1">
+  <h3>Top of the day</h3>
+  <p class="note">three things above the fold, the rest is one tap down</p>
+  <div class="stack">
+    <button class="tick"><span class="box"></span><span class="tx">English: read the short story</span><span class="tm">15:30</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">Gym bag packed</span><span class="tm">16:00</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">Dinner, then a 20 min walk</span><span class="tm">20:30</span></button>
+  </div>
+  <details><summary>more · <span class="mono">6</span></summary>
+    <div class="list">
+      <div class="li"><span class="li-tm">17:00</span><span class="li-tx">History: cards for the exam</span><span class="li-tag">later</span></div>
+      <div class="li"><span class="li-tm">20:30</span><span class="li-tx">Lay out clothes for tomorrow</span><span class="li-tag">home</span></div>
+    </div>
+  </details>
+  <span class="ask">today-1</span>
+</div>
+
+<div class="card" data-ask="today-2">
+  <h3>Today in batches</h3>
+  <div class="stack">
+    <span class="lbl">at school</span>
+    <button class="tick c-cy"><span class="box"></span><span class="tx">Read the English text, p. 58</span><span class="tm">12:40</span></button>
+    <button class="tick done" data-ask="today-9"><span class="box"></span><span class="tx">Maths set: exercise 3</span><span class="tm">13:10</span><span class="ask">today-9</span></button>
+  </div>
+  <div class="stack">
+    <span class="lbl">after school</span>
+    <button class="tick"><span class="box"></span><span class="tx">Physics: homework, pages 40–42</span><span class="tm">14:20</span></button>
+    <button class="tick c-vi"><span class="box"></span><span class="tx">Gym: 45 min, the usual circuit</span><span class="tm">17:30</span></button>
+  </div>
+  <div class="stack">
+    <span class="lbl">evening</span>
+    <button class="tick"><span class="box"></span><span class="tx">Vocabulary, 15 min</span><span class="tm">20:00</span></button>
+  </div>
+  <span class="ask">today-2</span>
+</div>
+
+<div class="card" data-ask="today-17">
+  <h3>Deadlines</h3>
+  <div class="chips">
+    <span class="chip on">English essay · in <b class="mono">3</b> days</span>
+    <span class="chip">Maths test · in <b class="mono">6</b> days</span>
+    <span class="chip">language exam form · in <b class="mono">17</b> days</span>
+    <span class="chip">the final exam in May · in <b class="mono">110</b> days</span>
+  </div>
+  <span class="ask">today-17</span>
+</div>
+
+<div class="card" data-ask="today-16">
+  <h3>Gym bag</h3>
+  <div class="stack">
+    <button class="tick sub"><span class="box"></span><span class="tx">trainers</span></button>
+    <button class="tick sub done"><span class="box"></span><span class="tx">towel</span></button>
+    <button class="tick sub"><span class="box"></span><span class="tx">water bottle</span></button>
+    <button class="tick sub"><span class="box"></span><span class="tx">clean shirt</span></button>
+  </div>
+  <p class="note">the same list every trip; tick what is in the bag</p>
+  <span class="ask">today-16</span>
+</div>
+
+<div class="card" data-ask="today-3">
+  <h3>Pick something, no planning</h3>
+  <p class="note">choose how you feel, get three options</p>
+  <div class="chips">
+    <span class="chip" data-pick>tired</span>
+    <span class="chip on" data-pick>okay</span>
+    <span class="chip" data-pick>good</span>
+  </div>
+  <div class="list">
+    <div class="li"><span class="li-tx">read 10 pages of the history book</span><span class="li-tag c-cy">low</span></div>
+    <div class="li"><span class="li-tx">25 min of vocabulary, then tidy the desk</span><span class="li-tag c-cy">medium</span></div>
+    <div class="li"><span class="li-tx">gym circuit, then the physics pages</span><span class="li-tag c-vi">full</span></div>
+  </div>
+  <span class="ask">today-3</span>
+</div>
+
+<div class="card" data-ask="today-18">
+  <h3>Will I make it: gym by 17:30</h3>
+  <div class="tl">
+    <div class="tl-i now"><i></i><div><b>leave home</b> · <span class="mono">17:00</span><br><span class="note">time budget <span class="mono">5</span> min</span></div></div>
+    <div class="tl-i"><i></i><div><b>bus to the gym</b> · <span class="mono">17:05</span><br><span class="note">time budget <span class="mono">12</span> min</span></div></div>
+    <div class="tl-i"><i></i><div><b>change and warm up</b> · <span class="mono">17:17</span><br><span class="note">time budget <span class="mono">10</span> min</span></div></div>
+  </div>
+  <p class="note">spread of the arrival time, darker = most likely</p>
+  <div data-ask="today-19"><span class="ask">today-19</span><div class="ch" data-type="bars" data-h="130" aria-label="arrival time spread"><script type="application/json">{"cats": ["17:10", "17:14", "17:18", "17:22", "17:25", "17:28", "17:32", "17:40"], "stacks": [{"name": "chance", "color": "vi", "vals": [3, 6, 11, 19, 26, 18, 11, 6]}], "unit": "%", "notes": ["only if every bus is early", "", "", "", "most likely", "", "a slow change of clothes", "the late bus"]}</script></div></div>
+  <p>will make it, most likely by 17:25</p>
+  <span class="ask">today-18</span>
+</div>
+
+<div class="card" data-ask="today-20 today-21">
+  <h3>Train to the station</h3>
+  <div class="row sp"><span>next: <span class="mono">14:38</span>, platform 2</span><span class="c-or mono">+6 min</span></div>
+  <p class="note">the delay is from the live feed, this is sample data. a late train moves the chain above by the same minutes.</p>
+  <span class="ask">today-20</span><span class="ask">today-21</span>
+</div>
+
+<div class="card" data-ask="today-22">
+  <h3>How was the day</h3>
+  <p class="note">one tap marks a day that was clearly bad or good, nothing else</p>
+  <div class="seg" data-group="today-day"><button>−</button><button class="on">0</button><button>+</button></div>
+  <span class="ask">today-22</span>
+</div>
+
+<div class="card" data-ask="today-10">
+  <h3>Moved</h3>
+  <button class="tick"><span class="box"></span><span class="tx">Maths with the tutor<span class="note" style="display:block">moved from 18:00 — the tutor asked</span></span><span class="tm">19:00</span></button>
+  <span class="ask">today-10</span>
+</div>
+
+<div class="card lit" data-ask="today-23">
+  <h3>Passed, still open</h3>
+  <button class="tick"><span class="box"></span><span class="tx">Send the English essay draft</span><span class="tm">12:00</span></button>
+  <p class="note">the time passed, the task did not. it stays unticked until you say.</p>
+  <div class="row">
+    <button class="btn" data-toast="moved to today (sample)">today</button>
+    <button class="btn" data-toast="moved to tomorrow (sample)">+1 day</button>
+    <button class="btn" data-toast="dropped (sample)">drop</button>
+  </div>
+  <span class="note">still to do?</span>
+  <span class="ask">today-23</span>
+</div>
+
+<div class="card" data-ask="today-14">
+  <h3>Already done</h3>
+  <p class="note">everything you finished, all of it. no streak, nothing lost on a bad day.</p>
+  <div class="list">
+    <div class="li"><span class="li-tm">4</span><span class="li-tx">project sessions done</span></div>
+    <div class="li"><span class="li-tm">2</span><span class="li-tx">things bought and kept</span></div>
+    <div class="li"><span class="li-tm">650 zł</span><span class="li-tx">income this month</span></div>
+    <div class="li"><span class="li-tm">2</span><span class="li-tx">bills paid on time</span></div>
+    <div class="li"><span class="li-tm">3</span><span class="li-tx">grades up since September</span></div>
+    <div class="li"><span class="li-tm">6</span><span class="li-tx">gym sessions this month</span></div>
+    <div class="li"><span class="li-tm">4</span><span class="li-tx">book chapters finished</span></div>
+    <div class="li"><span class="li-tm">5</span><span class="li-tx">dinners cooked</span></div>
+    <div class="li"><span class="li-tm">312</span><span class="li-tx">tasks ticked, all time</span></div>
+    <div class="li"><span class="li-tm">118</span><span class="li-tx">days you opened it and did something</span></div>
+    <div class="li"><span class="li-tm">9</span><span class="li-tx">essays and tests handed in</span></div>
+    <div class="li"><span class="li-tm">41</span><span class="li-tx">walks of 20 minutes or more</span></div>
+  </div>
+  <span class="ask">today-14</span>
+</div>
+
+<div class="card" data-ask="today-12">
+  <h3>Home screen widget</h3>
+  <div class="notif">
+    <div>
+      <div class="nt">the year</div>
+      <div class="pbar c-cy"><i style="width:3%"></i></div>
+      <div class="nw">3 % of 2027 gone</div>
+      <div class="nb">this month: 3 gym, 2 Physics chapters, 1 essay</div>
+    </div>
+  </div>
+  <span class="ask">today-12</span>
+</div>
+
+<div class="card" data-ask="today-13">
+  <h3>Life in months</h3>
+  <p class="note">90 years, one small square per month. filled = lived, orange = this month.</p>
+  <div id="today-lg" style="display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:2px;max-width:420px"></div>
+  <p class="note">one row = <span class="mono">3</span> years</p>
+  <p class="note"><span class="mono">226</span> of <span class="mono">1080</span> months</p>
+  <span class="ask">today-13</span>
+</div>
+
+<a class="card inset" data-toast="the calm page is one tap away (sample)" style="text-decoration:none" data-ask="today-24"><span>a calm page, when the day spirals</span><span class="note">a counterweight, no numbers on it</span><span class="ask">today-24</span></a>
+
+</section>
+
+<section class="sec" id="s-push" hidden>
+<div class="sec-head"><span class="snum">02</span><h2 class="sec-title">The push</h2><span class="sec-sub">what reaches the phone, and when it stays quiet</span></div>
+
+<div class="card" data-ask="push-1 push-2">
+  <h3>07:20 · morning list</h3>
+  <p class="note">each item is its own notification, not one wall of text</p>
+  <div class="stack">
+    <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Gym bag: trainers, towel, water</div></div></div>
+    <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Physics: homework, pages 40–42</div></div></div>
+    <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Take an umbrella after 15:00</div></div></div>
+  </div>
+  <span class="ask">push-1</span><span class="ask">push-2</span>
+</div>
+
+<div class="card" data-ask="push-6">
+  <h3>Waking up</h3>
+  <div class="setrow"><span>quiet hours</span><span class="mono">23:30 – 06:30</span></div>
+  <p class="note">the 07:20 list arrives right after quiet hours end</p>
+  <span class="ask">push-6</span>
+</div>
+
+<div class="card" data-ask="push-16">
+  <h3>Quiet rules</h3>
+  <div class="setrow"><span>quiet hours</span><span class="mono">23:30 – 06:30</span></div>
+  <div class="setrow"><span>low bandwidth: only the morning list</span><button class="sw" role="switch" aria-checked="true" aria-label="low bandwidth filter"></button></div>
+  <span class="ask">push-16</span>
+</div>
+
+<div class="card" data-ask="push-3 push-4">
+  <h3>Settings</h3>
+  <div class="setrow"><span>30-minute pings</span><button class="sw" role="switch" aria-checked="false" aria-label="30-minute pings"></button></div>
+  <div class="setrow"><span>calendar mirror</span><button class="sw" role="switch" aria-checked="false" aria-label="calendar mirror"></button></div>
+  <div class="setrow"><span>reminders</span><button class="sw" role="switch" aria-checked="false" aria-label="reminders"></button></div>
+  <p class="note">no 30-minute pings. no calendar mirror. no reminders unless you turn one on.</p>
+  <span class="ask">push-3</span><span class="ask">push-4</span>
+</div>
+
+<div class="card" data-ask="push-5">
+  <h3>After a meal</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 13:20</div><div class="nb">After lunch: one supplement</div></div></div>
+  <p class="note">one or two a day, only after a meal</p>
+  <span class="ask">push-5</span>
+</div>
+
+<div class="card" data-ask="push-7 push-8">
+  <h3>Evening check</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · Sat 21:30</div><div class="nb">Check: nothing timed for Sunday. A free day, so no bag list.</div></div></div>
+  <span class="ask">push-7</span><span class="ask">push-8</span>
+</div>
+
+<div class="card" data-ask="push-19">
+  <h3>A lesson changed</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 16:05</div><div class="nb">Tuesday: Physics moves to 13:40. One message, this only.</div></div></div>
+  <span class="ask">push-19</span>
+</div>
+
+<div class="card" data-ask="push-9">
+  <h3>Status</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · now</div><div class="nb">Sorting tomorrow's plan. Pack list next.</div></div></div>
+  <span class="ask">push-9</span>
+</div>
+
+<div class="card" data-ask="push-11">
+  <h3>Midday</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 12:30</div><div class="nb">Midday: two things left before school ends.</div></div></div>
+  <span class="ask">push-11</span>
+</div>
+
+<div class="card" data-ask="push-10">
+  <h3>Sunday · weekly brief</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">3 things that went well</span></div>
+    <div class="li"><span class="li-tx">the week ahead, only the fixed blocks</span></div>
+    <div class="li"><span class="li-tx">one thing to drop, if you want</span></div>
+  </div>
+  <span class="ask">push-10</span>
+</div>
+
+<div class="card" data-ask="push-18">
+  <h3>School off</h3>
+  <p class="lede">no school <span class="mono">18.12–03.01</span></p>
+  <p class="note">one range, not day by day</p>
+  <span class="ask">push-18</span>
+</div>
+
+<div class="card" data-ask="push-14">
+  <h3>Next 48 hours</h3>
+  <div class="tl">
+    <div class="tl-i now"><i></i><div><span class="mono">Mon 21:30</span> · evening check</div></div>
+    <div class="tl-i"><i></i><div><span class="mono">Tue 07:20</span> · morning list</div></div>
+    <div class="tl-i"><i></i><div><span class="mono">Tue 13:20</span> · after lunch supplement</div></div>
+    <div class="tl-i"><i></i><div><span class="mono">Tue 21:30</span> · evening check</div></div>
+  </div>
+  <div class="setrow"><span>morning list</span><button class="sw" role="switch" aria-checked="true" aria-label="mute or keep morning list"></button></div>
+  <div class="setrow"><span>after-lunch supplement</span><button class="sw" role="switch" aria-checked="true" aria-label="mute or keep supplement"></button></div>
+  <div class="setrow"><span>evening check</span><button class="sw" role="switch" aria-checked="true" aria-label="mute or keep evening check"></button></div>
+  <span class="ask">push-14</span>
+</div>
+
+<div class="card" data-ask="push-15">
+  <h3>Long titles</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 16:05</div><div class="nb">Maths and History swap places this week, the new room is on the board at school</div></div></div>
+  <p class="note">titles wrap at a word, never cut mid-word</p>
+  <span class="ask">push-15</span>
+</div>
+
+<div class="card" data-ask="push-17">
+  <h3>What the text says</h3>
+  <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Umbrella after 15:00</div></div></div>
+  <p class="note">no developer text in previews, no file names, no version numbers</p>
+  <span class="ask">push-17</span>
+</div>
+
+<div class="card" data-ask="push-12 push-13">
+  <h3>Only what matters</h3>
+  <p class="note" data-ask="push-12">no classmates and no "known" people lines in the push<span class="ask">push-12</span></p>
+  <p class="note" data-ask="push-13">only things you can touch ping: a task, a lesson, a bag<span class="ask">push-13</span></p>
+</div>
+
+</section>
+
+<script>
+(function(){
+  var box=document.getElementById('today-lg'); if(!box) return;
+  var lived=226, total=1080, f=document.createDocumentFragment();
+  for(var n=0;n<total;n++){
+    var i=document.createElement('i');
+    i.style.cssText='display:block;width:100%;aspect-ratio:1;border-radius:1px;'+(n<lived?'background:var(--dim2)':(n===lived?'background:var(--or)':'border:1px solid var(--line2)'));
+    f.appendChild(i);
+  }
+  box.appendChild(f);
+})();
+</script>
+
+<section class="sec" id="s-blocks" hidden>
+<div class="sec-head"><span class="snum">03</span><h2 class="sec-title">Blocks &amp; week</h2><span class="sec-sub">the week as calm blocks, with room to breathe</span></div>
+
+<div data-ask="blocks-2" class="card inset"><span class="ask">blocks-2</span><span class="lbl">how a block is made</span><p class="note">tap an empty slot to add · long-press a block to move it · drag its edge to change the length</p></div>
+
+<div class="scrollx">
+<div style="min-width:760px;display:flex;flex-direction:column;gap:10px">
+
+<div data-ask="blocks-14" class="stack"><span class="ask">blocks-14</span><span class="note">all day</span>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:6px">
+<div></div><div></div><div></div>
+<div class="card inset" style="border-left:3px solid var(--cy)"><span class="note">test</span><span>Physics test</span></div>
+<div class="card inset" style="border-left:3px solid var(--cy)"><span class="note">deadline</span><span>essay in</span></div>
+<div></div>
+</div></div>
+
+<div data-ask="blocks-1" class="stack"><span class="ask">blocks-1</span>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:6px">
+<span class="lbl">Mon <span class="mono">11</span> · today</span><span class="lbl">Tue <span class="mono">12</span></span><span class="lbl">Wed <span class="mono">13</span></span><span class="lbl">Thu <span class="mono">14</span></span><span class="lbl">Fri <span class="mono">15</span></span><span class="lbl">Sat <span class="mono">16</span></span><span class="lbl">Sun <span class="mono">17</span></span>
+
+<div class="stack lit" style="border:1px solid var(--or);border-radius:12px;padding:6px;gap:6px">
+  <div data-ask="blocks-8" class="card inset" style="border-left:3px solid var(--cy)"><span class="ask">blocks-8</span><span class="mono">08:00</span><span>Physics</span><span class="note">locked · school</span></div>
+  <div class="card inset" style="border-left:3px solid var(--cy)"><span class="mono">11:00</span><span>Maths</span><span class="note">locked · school</span></div>
+  <div data-ask="blocks-24"><span class="ask">blocks-24</span><div class="card inset cross" style="border-color:transparent;background:none"><span class="mono">10:00</span> Reading</div></div>
+  <div class="card inset" style="border-left:3px solid var(--cy);border-color:var(--or)"><span class="mono">14:20</span><span>Study · physics</span><span class="note">now</span></div>
+  <button class="card inset" data-expand="blocks-sheet" data-ask="blocks-7" style="border-left:3px solid var(--vi);text-align:left"><span class="mono">17:30 ±15</span><span>Gym</span><span class="ask">blocks-7</span></button>
+</div>
+
+<div class="stack" style="gap:6px">
+  <div class="card inset" style="border-left:3px solid var(--cy)"><span class="mono">08:00</span><span>English</span><span class="note">locked · school</span></div>
+  <div class="card inset" style="border-left:3px solid var(--cy)"><span class="mono">11:00</span><span>History</span><span class="note">locked · school</span></div>
+  <div class="card inset" style="border-left:3px solid var(--cy)"><span class="mono">16:00</span><span>Study · maths</span><span class="mono note">±10</span></div>
+</div>
+
+<div class="stack" style="gap:6px">
+  <button class="card inset" data-expand="blocks-addform" data-ask="blocks-4" style="border-style:dashed;text-align:left"><span>+ add block</span><span class="ask">blocks-4</span></button>
+  <div data-ask="blocks-19" class="card inset" style="border-left:3px solid var(--cy)"><span>Maths · self-study</span><span class="note">missed Mon <span class="mono">15:00</span> → rolled to Wed <span class="mono">16:00</span> (reason: busy day)</span><span class="ask">blocks-19</span></div>
+</div>
+
+<div class="stack" style="gap:6px"></div>
+<div class="stack" style="gap:6px"></div>
+
+<div class="stack" style="gap:6px">
+  <div data-ask="blocks-12" class="card inset" style="border-left:3px solid var(--cy)"><span class="mono">10:00 · 3 h</span><span>study catch-all</span><span class="note">one block, rests between</span><span class="ask">blocks-12</span></div>
+</div>
+
+<div class="stack" style="gap:6px"></div>
+</div>
+
+</div></div>
+</div>
+
+<div id="blocks-addform" class="card" hidden>
+  <h3>add a block</h3>
+  <input class="inp" value="Study · maths" aria-label="title">
+  <div class="chips"><span class="chip" data-pick>Mon</span><span class="chip on" data-pick>Tue</span><span class="chip" data-pick>Wed</span><span class="chip" data-pick>Thu</span><span class="chip" data-pick>Fri</span><span class="chip" data-pick>Sat</span><span class="chip" data-pick>Sun</span></div>
+  <div class="grid2"><input class="inp mono" value="18:30" aria-label="start"><input class="inp mono" value="1 h" aria-label="length"></div>
+  <div class="row"><button class="btn pri" data-toast="block added" data-undo>add</button><button class="btn" data-expand="blocks-addform">close</button></div>
+</div>
+
+<div data-ask="blocks-9" class="card"><span class="ask">blocks-9</span><span class="lbl">to place this week · no time yet</span>
+<div class="chips"><span class="chip">gym · <span class="mono">1 h</span></span><span class="chip">tutoring · <span class="mono">1 h</span></span><span class="chip">self-study · <span class="mono">1 h</span></span></div>
+<p class="note">the tray holds targets without an hour. they get a slot when there is room.</p></div>
+
+<div data-ask="blocks-3 blocks-10" class="card"><span class="ask">blocks-3</span><span class="ask">blocks-10</span><span class="lbl">weekly aims</span>
+<div class="chips"><span class="chip">school · aim <span class="mono">5</span></span><span class="chip">gym · aim <span class="mono">4</span></span><span class="chip">tutoring · aim <span class="mono">4</span></span><span class="chip">self-study · aim <span class="mono">3</span></span></div>
+<p class="note">aims, not misses. a short week is just a short week.</p></div>
+
+<div data-ask="blocks-11" class="card"><span class="ask">blocks-11</span><span class="lbl">at least once a week</span>
+<div class="list">
+<div class="li"><span class="li-tx">read a model summary note</span><span class="li-tag">once</span></div>
+<div class="li"><span class="li-tx">write one short essay</span><span class="li-tag">once</span></div>
+<div class="li"><span class="li-tx">writing practice for the language exam (C1)</span><span class="li-tag">once</span></div>
+</div></div>
+
+<div data-ask="blocks-18" class="setrow"><span class="ask">blocks-18</span><span>no school <span class="mono">15.02–21.02</span></span><button class="sw" role="switch" aria-checked="true" aria-label="school off for this range"></button></div>
+
+<div data-ask="blocks-15" class="card"><span class="ask">blocks-15</span>
+<h4>Sun <span class="mono">20:00</span> · next week placed from your aims</h4>
+<div class="list">
+<div class="li"><span class="li-tm">Tue</span><span class="li-tx">Physics review · 16:00</span></div>
+<div class="li"><span class="li-tm">Thu</span><span class="li-tx">Gym · 17:30 ±15</span></div>
+<div class="li"><span class="li-tm">Sat</span><span class="li-tx">study catch-all · 3 h</span></div>
+</div>
+<p class="note">+<span class="mono">3</span> placed, <span class="mono">1</span> to the tray</p></div>
+
+<div data-ask="blocks-13" class="card"><span class="ask">blocks-13</span>
+<div class="row sp"><span class="lbl">168 h a week</span><b class="mono">168 h</b></div>
+<div class="ch" data-type="stack" data-h="34" aria-label="168 hours split into parts"><script type="application/json">{"unit": "h", "parts": [{"name": "sleep", "v": 56, "color": "dim2", "note": "8 h a night"}, {"name": "school", "v": 30, "color": "cy"}, {"name": "study", "v": 14, "color": "#7dd3fc", "note": "blocks you placed"}, {"name": "gym", "v": 5, "color": "vi"}, {"name": "free", "v": 63, "color": "#26262a", "note": "meals, travel, rest, friends"}]}</script></div><p class="ch-hint">tap a part</p>
+<div class="stats">
+<div class="stat"><span>sleep</span><b>56 h</b></div>
+<div class="stat"><span>school</span><b class="c-cy">30 h</b></div>
+<div class="stat"><span>study</span><b class="c-cy">14 h</b></div>
+<div class="stat"><span>gym</span><b class="c-vi">5 h</b></div>
+<div class="stat"><span>free</span><b>63 h</b></div>
+</div></div>
+
+<div class="grid2">
+<div data-ask="blocks-16" class="card"><span class="ask">blocks-16</span><span class="lbl">the week in three layers</span>
+<div class="ch" data-type="tower" data-h="230" aria-label="the week in three layers"><script type="application/json">{"pick": 1, "layers": [{"name": "week", "color": "dim2", "note": "Mon 11 – Sun 17", "fill": 0.35, "items": ["school 5 · gym 4 · tutoring 4 · self-study 3 (aims)", "3 blocks placed by Sunday's run", "2 still in the tray"]}, {"name": "today", "color": "or", "note": "Mon 11.01", "fill": 0.55, "items": ["Physics 08:00 · Maths 11:00 (locked)", "study physics 14:20 — now", "gym 17:30 ±15"]}, {"name": "yesterday", "color": "dim2", "note": "Sun 10.01", "fill": 0.9, "items": ["reading 1 h — done", "weekend study catch-all 3 h — done", "laundry — done"]}]}</script></div><p class="ch-hint">tap a layer</p>
+</div>
+
+<div data-ask="blocks-17" id="blocks-sheet" class="card lit" hidden><span class="ask">blocks-17</span>
+<h3>Gym · <span class="mono">17:30 ±15</span></h3>
+<p class="note">kit for this block</p>
+<button class="tick sub"><span class="box"></span><span class="tx">towel</span></button>
+<button class="tick sub"><span class="box"></span><span class="tx">shoes</span></button>
+<button class="tick sub"><span class="box"></span><span class="tx">bottle</span></button>
+<div data-ask="blocks-5" class="card inset"><span class="ask">blocks-5</span><span class="lbl">move to another day</span>
+<div class="seg"><button>Mon</button><button class="on">Tue</button><button>Wed</button><button>Thu</button><button>Fri</button><button>Sat</button><button>Sun</button></div></div>
+<div data-ask="blocks-6" class="row sp"><span class="ask">blocks-6</span><span class="note">delete keeps an undo</span><button class="btn" data-toast="gym block deleted" data-undo>delete</button></div>
+</div>
+</div>
+
+<div data-ask="blocks-20" class="card"><span class="ask">blocks-20</span><span class="lbl">map plan · home, school, gym, the tutor</span>
+<div class="ch" data-type="route" data-h="200" aria-label="map plan with four stops"><script type="application/json">{"dash": true, "pick": 1, "trail": [[0.08, 0.82], [0.2, 0.6], [0.36, 0.28], [0.5, 0.42], [0.66, 0.6], [0.8, 0.38], [0.92, 0.14]], "stops": [{"label": "home", "at": [0.08, 0.82], "color": "vi", "time": "07:20", "note": "leave by 07:20 for the 07:35 bus"}, {"label": "school", "at": [0.36, 0.28], "color": "cy", "time": "08:00–14:00", "stay": "6 h", "note": "12 min from home"}, {"label": "gym", "at": [0.66, 0.6], "color": "vi", "time": "17:30–18:45", "note": "8 min from school"}, {"label": "tutor", "at": [0.92, 0.14], "color": "cy", "time": "19:00–20:00", "note": "15 min from the gym"}]}</script></div><p class="ch-hint">tap a stop</p></div>
+
+<div data-ask="blocks-21" class="card"><span class="ask">blocks-21</span><span class="lbl">GPS trail · last Friday</span>
+<div class="ch" data-type="route" data-h="210" aria-label="GPS trail with checkpoints"><script type="application/json">{"pick": 2, "trail": [[0.06, 0.85], [0.1, 0.8], [0.13, 0.72], [0.18, 0.66], [0.24, 0.63], [0.3, 0.55], [0.34, 0.42], [0.37, 0.3], [0.4, 0.27], [0.46, 0.33], [0.52, 0.4], [0.58, 0.45], [0.63, 0.5], [0.66, 0.6], [0.72, 0.66], [0.8, 0.74], [0.86, 0.8], [0.9, 0.86]], "stops": [{"label": "home", "at": [0.06, 0.85], "color": "vi", "time": "07:18", "note": "left home"}, {"label": "bus stop", "at": [0.18, 0.66], "color": "or", "time": "07:29–07:35", "stay": "6 m", "note": "waited for the bus"}, {"label": "school", "at": [0.38, 0.29], "color": "cy", "time": "07:58–14:40", "stay": "6 h 42 m"}, {"label": "shop", "at": [0.63, 0.5], "color": "or", "time": "14:52–15:00", "stay": "8 m", "note": "could shave: buy on Saturday instead"}, {"label": "home", "at": [0.9, 0.86], "color": "vi", "time": "15:12"}]}</script></div><p class="ch-hint">tap a checkpoint: when you were there and for how long</p></div>
+
+<div data-ask="blocks-22" class="card"><span class="ask">blocks-22</span><span class="lbl">places you have been</span>
+<div class="ch" data-type="route" data-h="200" aria-label="visited places with fog over the rest"><script type="application/json">{"fog": true, "pick": 2, "trail": [[0.1, 0.8], [0.2, 0.7], [0.3, 0.6], [0.36, 0.3], [0.5, 0.42], [0.62, 0.52], [0.7, 0.62], [0.8, 0.72], [0.88, 0.84], [0.62, 0.52], [0.7, 0.35], [0.78, 0.2], [0.36, 0.3], [0.24, 0.18]], "stops": [{"label": "school", "at": [0.36, 0.3], "color": "cy", "note": "visited 84 times"}, {"label": "the gym", "at": [0.62, 0.52], "color": "vi", "note": "visited 31 times"}, {"label": "lake path", "at": [0.78, 0.2], "color": "gr", "note": "new on 03.01 — the map grew here"}, {"label": "old town", "at": [0.24, 0.18], "color": "or", "note": "visited twice"}]}</script></div><p class="ch-hint">tap a place</p>
+<p class="note">the fog lifts only where you went. it grows as you do.</p></div>
+
+<div data-ask="blocks-23" class="card"><span class="ask">blocks-23</span><span class="lbl">travel legs</span>
+<div class="list">
+<div class="li"><span class="li-tm">12 min</span><span class="li-tx">home → school</span></div>
+<div class="li"><span class="li-tm">8 min</span><span class="li-tx">school → gym</span></div>
+<div class="li"><span class="li-tm">15 min</span><span class="li-tx">gym → the tutor</span></div>
+</div></div>
+
+</section>
+
+<section class="sec" id="s-timer" hidden>
+<div class="sec-head"><span class="snum">04</span><h2 class="sec-title">Timer &amp; tokens</h2><span class="sec-sub">one stopwatch for focused work, counted in your own unit</span></div>
+
+<div data-ask="timer-1" class="card inset"><span class="ask">timer-1</span><p class="note">a token is your own unit of effort: a hard minute counts more than an easy one.</p></div>
+
+<div data-ask="timer-6 timer-9" class="card lit">
+  <span class="ask">timer-6</span>
+  <div class="row sp"><span class="lbl">activity</span><span class="tag c-cy">physics <span class="mono">×18</span></span></div>
+  <div data-ask="timer-5"><span class="ask">timer-5</span>
+  <div class="seg" data-group="timer-unit"><button class="on" data-show="timer-p-time">time</button><button data-show="timer-p-tok">tokens</button></div></div>
+  <div id="timer-p-time" data-panel="timer-unit"><span class="big">38:10</span></div>
+  <div id="timer-p-tok" data-panel="timer-unit" data-ask="timer-2" hidden><span class="ask">timer-2</span><span class="big">4.9</span> <span class="lbl">tokens / min</span></div>
+  <span class="note" data-ask="timer-14"><span class="ask">timer-14</span>shown in one unit: tokens per minute</span>
+  <div data-ask="timer-7"><span class="ask">timer-7</span>
+  <div class="ch" data-type="wave" data-h="150" aria-label="the running timer as a moving wave"><script type="application/json">{"color": "or", "mid": 16, "amp": 7, "period": 9, "minutes": 30, "at": 38, "speed": 12}</script></div><p class="ch-hint">drag across the wave: tokens per minute, minute by minute</p></div>
+  <div data-ask="timer-8"><span class="ask">timer-8</span><span class="pill"><i></i>block left <span class="mono">47 m</span> · usual stop ~<span class="mono">52 m</span></span></div>
+  <div data-ask="timer-4"><span class="ask">timer-4</span>
+  <div class="list">
+    <div class="li"><span class="li-tm">00:00</span><span class="li-tx">reading <span class="mono">×5</span></span><span class="li-tag">kept at ×5</span></div>
+    <div class="li"><span class="li-tm">00:12</span><span class="li-tx">physics <span class="mono">×18</span></span><span class="li-tag">from here</span></div>
+  </div>
+  <p class="note">earlier minutes keep their price when you change difficulty.</p></div>
+  <div class="row"><button class="btn" data-expand="timer-note">note</button><button class="btn" data-toast="discarded" data-undo>discard</button><button class="btn" data-toast="paused">pause</button><button class="btn pri" data-toast="logged">stop &amp; log</button></div>
+  <textarea id="timer-note" class="inp" hidden placeholder="a short note"></textarea>
+</div>
+
+<div data-ask="timer-10" class="chips"><span class="ask">timer-10</span>
+<span class="chip" data-pick>chores <span class="mono">×4</span></span>
+<span class="chip" data-pick>gym <span class="mono">×10</span></span>
+<span class="chip on" data-pick>physics <span class="mono">×18</span></span>
+<span class="chip" data-pick>reading <span class="mono">×5</span></span>
+</div>
+
+<div data-ask="timer-3" class="card"><span class="ask">timer-3</span><span class="lbl">burn, not a straight line</span>
+<div class="ch" data-type="line" data-h="170" aria-label="burn curve with a knee"><script type="application/json">{"x": ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110", "120 min"], "unit": "tokens / min", "yd": 1, "marker": {"i": 5, "label": "knee · 50 min", "color": "or"}, "series": [{"name": "price per minute", "color": "or", "pts": [5, 5, 5.2, 5.5, 6, 6.8, 8, 9.6, 11.5, 13.8, 16.4, 19.3, 22.5]}]}</script></div>
+<p class="note">the price per minute climbs after the first stretch.</p></div>
+
+<div data-ask="timer-11" class="card"><span class="ask">timer-11</span><span class="lbl">reference anchors</span>
+<div class="list">
+<div class="li"><span class="li-tx">reading, 1 h</span><span class="li-tag"><span class="mono">×5</span></span></div>
+<div class="li"><span class="li-tx">gym, 1 h</span><span class="li-tag"><span class="mono">×10</span></span></div>
+<div class="li"><span class="li-tx">physics, 1 h</span><span class="li-tag"><span class="mono">×18</span></span></div>
+</div>
+<span class="lbl">day mood</span>
+<div class="seg"><button>calm <span class="mono">×0.9</span></button><button class="on">normal <span class="mono">×1</span></button><button>tired <span class="mono">×1.2</span></button></div>
+<p class="note">today's factor is shown as a number.</p></div>
+
+<div data-ask="timer-12 timer-18" class="card"><span class="ask">timer-12</span><span class="ask">timer-18</span><span class="lbl">the whole day</span>
+<div class="ch" data-type="ring" data-h="240" aria-label="the day as a 24 hour ring"><script type="application/json">{"now": 14.33, "nowLabel": "14:20", "snow": true, "arcs": [{"from": 23.5, "to": 6.5, "label": "sleep", "time": "23:30–06:30", "color": "dim2"}, {"from": 8, "to": 14.0, "label": "school", "time": "08:00–14:00", "color": "cy"}, {"from": 14.33, "to": 15.5, "label": "study physics — now", "time": "14:20–15:30", "color": "or"}, {"from": 17.5, "to": 18.75, "label": "gym", "time": "17:30–18:45", "color": "vi"}, {"from": 19, "to": 20, "label": "tutor", "time": "19:00–20:00", "color": "cy"}]}</script></div><p class="ch-hint">tap the ring</p>
+<p class="note">the clock runs all day. the ring shows where you are in it.</p></div>
+
+<div data-ask="timer-13" class="card"><span class="ask">timer-13</span><span class="lbl">a 24 h week strip</span>
+<div class="ch" data-type="bars" data-h="160" aria-label="average minutes per hour across the week"><script type="application/json">{"cats": ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"], "unit": "min", "stacks": [{"name": "timed study", "color": "cy", "vals": [0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 36, 0, 0, 36, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"name": "other", "color": "dim2", "vals": [0, 0, 0, 0, 0, 0, 0, 5, 25, 0, 0, 32, 25, 0, 0, 34, 30, 27, 0, 0, 0, 0, 9, 0]}, {"name": "no timer, phone", "color": "vi", "vals": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 47, 52, 56, 0, 0]}], "notes": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "the evening drift starts", "the evening drift", "the evening drift", "the evening drift", "", ""]}</script></div><p class="ch-hint">tap an hour</p>
+<p class="note">the evening drift shows up on most days. it is a pattern to see, not a score.</p></div>
+
+<div data-ask="timer-15" class="card"><span class="ask">timer-15</span><span class="lbl">biometrics</span>
+<div class="stats">
+<div class="stat"><span>day</span><b>212</b></div>
+<div class="stat"><span>week</span><b>1.4k</b></div>
+<div class="stat"><span>month</span><b>5.9k</b></div>
+<div class="stat"><span>year</span><b>41k</b></div>
+</div>
+<div class="list">
+<div class="li"><span class="li-tx">peak hours</span><span class="li-tag"><span class="mono">13–15</span> h</span></div>
+<div class="li"><span class="li-tx">busiest weekday</span><span class="li-tag">Tue</span></div>
+<div class="li"><span class="li-tx">untagged time</span><span class="li-tag"><span class="mono">1 h 12 m</span></span></div>
+</div></div>
+
+<div data-ask="timer-16 timer-17" class="card"><span class="ask">timer-16</span><span class="ask">timer-17</span><span class="lbl">half-life timer · a dose</span>
+<div class="chips"><span class="chip on" data-pick>dose at <span class="mono">09:40</span></span><span class="chip" data-pick>dose at <span class="mono">13:00</span></span></div>
+<div class="ch" data-type="line" data-h="160" aria-label="expected level after a dose"><script type="application/json">{"x": ["09:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40", "17:40", "18:40", "19:40", "20:40", "21:40"], "unit": "%", "marker": {"i": 5, "label": "now", "color": "or"}, "target": {"y": 30, "label": "below 30 % by bedtime"}, "series": [{"name": "expected level", "color": "vi", "area": true, "pts": [100, 89, 79, 71, 63, 56, 50, 45, 40, 35, 32, 28, 25]}]}</script></div>
+<p class="note">separate app, linked. this one only shows the curve for a dose time.</p></div>
+
+<div data-ask="timer-19" class="card"><span class="ask">timer-19</span><span class="lbl">burn and return, two numbers</span>
+<div class="grid2">
+<div class="stat"><span>burn today</span><b class="big" style="font-size:22px">212 tok</b></div>
+<div class="stat"><span>return · blocks done</span><b class="big" style="font-size:22px">3</b></div>
+</div>
+<p class="note">two numbers, side by side. no ratio is drawn between them.</p></div>
+
+</section>
+
+<section class="sec" id="s-lists" hidden>
+<div class="sec-head"><span class="snum">05</span><h2 class="sec-title">Checklists &amp; dumps</h2><span class="sec-sub">get it out of your head in one go; LMC sorts it</span></div>
+
+<div class="card" data-ask="lists-1"><span class="ask">lists-1</span>
+  <h3>Dump</h3>
+  <p class="note">write it messy, any order. nothing is decided yet.</p>
+  <textarea class="inp" aria-label="dump box">form for the school trip, sign by friday / milk eggs bread rice / physics ch 4 pages 40-52 / sam owes me a reply / feel flat today, short walk?</textarea>
+  <div class="row sp"><span class="note"><b class="mono">4</b> pieces after split</span><button class="btn pri" data-toast="split into 4 pieces">split</button></div>
+</div>
+
+<div class="row" data-ask="lists-10"><span class="ask">lists-10</span><button class="btn" data-toast="demo: nothing is recorded" aria-label="record by voice">mic: hold to talk</button><span class="note">speak it instead, the same split runs</span></div>
+
+<div class="card" data-ask="lists-8"><span class="ask">lists-8</span>
+  <h3>Split into 4 segments</h3>
+  <p class="note">each one has a destination. change any chip.</p>
+  <div class="card inset"><p>form for the school trip, sign by friday</p>
+    <div class="chips"><span class="chip on" data-pick>today</span><span class="chip" data-pick>plans</span><span class="chip" data-pick>shopping</span><span class="chip" data-pick>note</span></div></div>
+  <div class="card inset"><p>milk, eggs, bread, rice</p>
+    <div class="chips"><span class="chip" data-pick>today</span><span class="chip" data-pick>plans</span><span class="chip on" data-pick>shopping</span><span class="chip" data-pick>note</span></div></div>
+  <div class="card inset"><p>physics ch 4, pages <span class="mono">40–52</span></p>
+    <div class="chips"><span class="chip" data-pick>today</span><span class="chip on" data-pick>plans</span><span class="chip" data-pick>shopping</span><span class="chip" data-pick>note</span></div></div>
+  <div class="card inset"><p>feel flat today, short walk?</p>
+    <div class="chips"><span class="chip" data-pick>today</span><span class="chip" data-pick>plans</span><span class="chip" data-pick>shopping</span><span class="chip on" data-pick>note</span></div></div>
+  <div class="row"><button class="btn pri" data-toast="4 pieces approved">approve all</button><button class="btn" data-toast="pick one piece, then its new chip">fix one</button></div>
+</div>
+
+<div class="card" data-ask="lists-4"><span class="ask">lists-4</span>
+  <h3>Tidy the flat before the weekend</h3>
+  <div class="list">
+    <button class="tick"><span class="box"></span><span class="tx">laundry</span><span class="tm">3 steps</span></button>
+    <button class="tick sub"><span class="box"></span><span class="tx">sort the colours</span></button>
+    <button class="tick sub"><span class="box"></span><span class="tx">run the wash</span></button>
+    <button class="tick sub done"><span class="box"></span><span class="tx">hang it up</span></button>
+  </div>
+  <p class="note">a sub-tick is one small step inside its task.</p>
+</div>
+
+<div class="card" data-ask="lists-5"><span class="ask">lists-5</span>
+  <h3>Write the history essay</h3>
+  <p class="note">too big to start as it is.</p>
+  <div class="row"><button class="btn pri" data-expand="lists-split4">AI split</button></div>
+  <div id="lists-split4" hidden class="list">
+    <div class="li"><span class="li-tm">1</span><span class="li-tx">list the 3 sources you already have</span><span class="li-tag">10 min</span></div>
+    <div class="li"><span class="li-tm">2</span><span class="li-tx">write the thesis in one sentence</span><span class="li-tag">10 min</span></div>
+    <div class="li"><span class="li-tm">3</span><span class="li-tx">outline: 3 paragraphs, one line each</span><span class="li-tag">15 min</span></div>
+    <div class="li"><span class="li-tm">4</span><span class="li-tx">write paragraph 1 only</span><span class="li-tag">25 min</span></div>
+  </div>
+</div>
+
+<div class="card" data-ask="lists-6"><span class="ask">lists-6</span>
+  <h3>Input, not ticks</h3>
+  <p class="note">tap what is true now. no score, no streak.</p>
+  <div class="lbl">mood</div>
+  <div class="chips"><span class="chip" data-pick>calm</span><span class="chip" data-pick>flat</span><span class="chip" data-pick>wired</span><span class="chip" data-pick>tired</span></div>
+  <div class="lbl">with</div>
+  <div class="chips"><span class="chip" data-pick>Sam</span><span class="chip" data-pick>Jo</span><span class="chip" data-pick>Max</span><span class="chip" data-pick>Rin</span><span class="chip" data-pick>Lena</span></div>
+  <textarea class="inp" aria-label="one line, optional" placeholder="one line, optional"></textarea>
+</div>
+
+<div class="card lit" data-ask="lists-7"><span class="ask">lists-7</span>
+  <p class="note">check-in · one question at a time</p>
+  <p>what is the one thing that would make tomorrow easier?</p>
+  <textarea class="inp" aria-label="answer"></textarea>
+  <div class="row sp"><span class="note"><b class="mono">1</b> of <b class="mono">3</b></span><button class="btn pri" data-toast="next question">next</button></div>
+</div>
+
+<div class="card" data-ask="lists-9"><span class="ask">lists-9</span>
+  <h3>Weekend shopping</h3>
+  <p class="note">recurs every saturday · stays out of the way the rest of the week</p>
+  <div class="list">
+    <button class="tick"><span class="box"></span><span class="tx">milk</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">eggs</span></button>
+    <button class="tick done"><span class="box"></span><span class="tx">bread</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">rice</span></button>
+  </div>
+  <div class="row sp"><span class="tag c-gr">weekly</span><button class="btn" data-toast="added to the list">add item</button></div>
+</div>
+
+<div class="card" data-ask="lists-11"><span class="ask">lists-11</span>
+  <h3>Where checklists live</h3>
+  <p class="note">one dump, four homes.</p>
+  <div class="ch" data-type="graph" data-h="210" aria-label="one dump feeds four homes"><script type="application/json">{"pick": "dump", "flow": true, "nodes": [{"id": "dump", "label": "your dump", "x": 0.5, "y": 0.5, "round": true, "color": "dim", "note": "one messy note, split in four", "items": ["form for the school trip", "milk, eggs, bread, rice", "physics ch 4, pages 40–52", "feel flat today, short walk?"]}, {"id": "blocks", "label": "blocks", "x": 0.02, "y": 0.04, "color": "cy", "note": "study time", "items": ["physics ch 4, pages 40–52 → Tue 16:00"]}, {"id": "upkeep", "label": "upkeep", "x": 0.98, "y": 0.04, "color": "vi", "note": "home", "items": ["laundry", "bike chain"]}, {"id": "supps", "label": "supplements", "x": 0.02, "y": 0.96, "color": "vi", "note": "body", "items": ["vitamin D after lunch"]}, {"id": "today", "label": "today", "x": 0.98, "y": 0.96, "color": "or", "note": "now", "items": ["form for the school trip", "short walk after 16:00"]}], "edges": [["dump", "blocks"], ["dump", "upkeep"], ["dump", "supps"], ["dump", "today"]]}</script></div><p class="ch-hint">tap a box to see what landed there</p>
+  
+</div>
+
+<div class="card inset" data-ask="lists-2 lists-3"><span class="ask">lists-2</span><span class="ask">lists-3</span>
+  <h4>Notes go to the vault</h4>
+  <p>plain markdown files, the same on every device. no other notes app gets them.</p>
+  <p class="note">one place for notes, nothing copied anywhere else</p>
+</div>
+
+<div class="card" data-ask="lists-12"><span class="ask">lists-12</span>
+  <h3>Quick drop</h3>
+  <textarea class="inp" aria-label="quick note">call the bank about the card fee</textarea>
+  <div class="row"><span class="note">guessed:</span><div class="chips"><span class="chip on" data-pick>plans</span><span class="chip" data-pick>today</span><span class="chip" data-pick>shopping</span><span class="chip" data-pick>note</span></div></div>
+  <p class="note">the guess is editable. one tap to drop it.</p>
+</div>
+
+<div class="card" data-ask="lists-13"><span class="ask">lists-13</span>
+  <h3>Lesson recording</h3>
+  <p class="note"><span class="mono">10:05</span> · <span class="mono">46</span> min · history</p>
+  <h4>summary</h4>
+  <div class="list">
+    <div class="li"><span class="li-tag">topic</span><span class="li-tx">the spring uprisings and their causes</span></div>
+    <div class="li"><span class="li-tag">names</span><span class="li-tx">3 people, with one line each</span></div>
+    <div class="li"><span class="li-tag">homework</span><span class="li-tx">read pages <span class="mono">80–84</span></span></div>
+  </div>
+  <details><summary>full transcript (6 lines)</summary><p class="note">the transcript stays attached to the summary.</p></details>
+</div>
+
+<div class="card" data-ask="lists-14"><span class="ask">lists-14</span>
+  <h3>Imported chat exports</h3>
+  <p class="note">exported chats, read from the folder. nothing is sent anywhere.</p>
+  <div class="list">
+    <div class="li"><span class="li-tx">chat export, 8 Jan · 3 chats</span><span class="li-tag">2 items found</span></div>
+    <div class="li"><span class="li-tx">chat export, 30 Dec · 1 chat</span><span class="li-tag">imported</span></div>
+  </div>
+  <div class="row"><button class="btn" data-toast="scanned the folder: 1 new file">scan folder</button></div>
+</div>
+
+<div class="card" data-ask="lists-15"><span class="ask">lists-15</span>
+  <h3>Lists: clean up</h3>
+  <p class="note">rename, merge or drop. finished items show crossed out.</p>
+  <div class="list">
+    <div class="li"><span class="li-tx">Groceries</span><span class="row"><button class="btn" data-toast="renamed (demo)">rename</button><button class="btn" data-toast="merged into Groceries" data-undo>merge</button><button class="btn" data-toast="dropped" data-undo>drop</button></span></div>
+    <div class="li"><span class="li-tx cross">Old packing list</span><span class="li-tag">done</span></div>
+    <div class="li"><span class="li-tx">Shopping (weekend)</span><span class="row"><button class="btn" data-toast="renamed (demo)">rename</button></span></div>
+  </div>
+</div>
+</section>
+
+<section class="sec" id="s-plans" hidden>
+<div class="sec-head"><span class="snum">06</span><h2 class="sec-title">Plans &amp; register</h2><span class="sec-sub">everything in flight, with its rule and its date</span></div>
+
+<div class="card" data-ask="plans-1"><span class="ask">plans-1</span>
+  <div class="row sp"><h3>In flight</h3><span class="note"><b class="mono">68</b> open</span></div>
+  <p class="note">each row: its rule, its date.</p>
+  <div class="list">
+    <div class="li"><span class="li-tag">today</span><span class="li-tx">water and vitamins</span><span class="li-tag">daily</span></div>
+    <div class="li"><span class="li-tm">16.01</span><span class="li-tx">physics ch 4</span><span class="li-tag">3× a week</span></div>
+    <div class="li"><span class="li-tm">14.01</span><span class="li-tx">dentist: book it</span><span class="li-tag">once</span></div>
+    <div class="li"><span class="li-tm">12.01</span><span class="li-tx">reply to Sam</span><span class="li-tag">expires 24 h</span></div>
+    <div class="li"><span class="li-tag">sun</span><span class="li-tx">tidy the desk</span><span class="li-tag">weekly</span></div>
+    <div class="li"><span class="li-tm">28.01</span><span class="li-tx">language exam (C1): form</span><span class="li-tag">once</span></div>
+    <div class="li"><span class="li-tm">20.01</span><span class="li-tx">bills</span><span class="li-tag">monthly</span></div>
+    <div class="li"><span class="li-tm">19.01</span><span class="li-tx">history essay: outline</span><span class="li-tag">once</span></div>
+    <div class="li"><span class="li-tag">sat</span><span class="li-tx">laundry</span><span class="li-tag">weekly</span></div>
+    <div class="li"><span class="li-tag">today</span><span class="li-tx">physio stretches</span><span class="li-tag">daily</span></div>
+    <div class="li"><span class="li-tag">sat</span><span class="li-tx">shopping</span><span class="li-tag">weekly</span></div>
+    <div class="li"><span class="li-tm">31.01</span><span class="li-tx">renew the bus pass</span><span class="li-tag">once</span></div>
+  </div>
+</div>
+
+<div class="grid3" data-ask="plans-2"><span class="ask">plans-2</span>
+  <div class="card inset"><h4>2 min to start · <span class="mono">4</span></h4>
+    <p>water, reply to Sam, book dentist, bus pass</p></div>
+  <div class="card inset"><h4>15 min to start · <span class="mono">3</span></h4>
+    <p>tidy the desk, bills, laundry</p></div>
+  <div class="card inset"><h4>an evening · <span class="mono">2</span></h4>
+    <p>history essay outline, language exam form</p></div>
+</div>
+
+<div class="card" data-ask="plans-3"><span class="ask">plans-3</span>
+  <h3>Multi-day plans</h3>
+  <div class="card inset"><div class="row sp"><span>physics ch 4 · <span class="mono">6</span> of <span class="mono">13</span> pages</span><span class="mono">46 %</span></div>
+    <div class="pbar c-cy"><i style="width:46%"></i></div></div>
+  <div class="card inset"><div class="row sp"><span>history essay · <span class="mono">2</span> of <span class="mono">4</span> steps</span><span class="mono">50 %</span></div>
+    <div class="pbar"><i style="width:50%"></i></div></div>
+  <div class="card inset"><div class="row sp"><span>C1 vocabulary · day <span class="mono">9</span> of <span class="mono">21</span></span><span class="mono">43 %</span></div>
+    <div class="pbar c-cy"><i style="width:43%"></i></div></div>
+</div>
+
+<div class="card inset" data-ask="plans-4"><span class="ask">plans-4</span>
+  <h4>Dentist</h4>
+  <p>The dentist said to come back in six weeks. Book it in the second week of February.</p>
+  <p class="note">written as a plain sentence you can act on.</p>
+</div>
+
+<div class="card" data-ask="plans-5"><span class="ask">plans-5</span>
+  <h3>Reply to Sam</h3>
+  <p class="note">this plan expires after 24 hours, then drops off the list by itself.</p>
+  <div class="row sp"><span class="note">expires in</span><b class="big" id="plans-cd">23:58:12</b></div>
+  <div class="row"><button class="btn pri" data-toast="marked done">done</button><button class="btn" data-toast="moved to tomorrow">later</button></div>
+</div>
+
+<div class="card" data-ask="plans-6"><span class="ask">plans-6</span>
+  <h3>reading streak: <b class="mono" id="plans-pages">31</b> pages</h3>
+  <p class="note">the title reads the live value, not a number typed a week ago.</p>
+  <div class="row"><button class="btn" id="plans-add">+1 page</button></div>
+</div>
+
+<div class="grid3" data-ask="plans-7"><span class="ask">plans-7</span>
+  <div class="card inset"><h4>Body</h4><p>sleep, food, movement</p></div>
+  <div class="card inset"><h4>Home</h4><p>chores, shopping, bills</p></div>
+  <div class="card inset"><h4>School</h4><p>exams, homework, grades</p></div>
+</div>
+
+<div class="card" data-ask="plans-8"><span class="ask">plans-8</span>
+  <h3>Bulk edit</h3>
+  <p class="note">tap rows to pick several, then rename them together.</p>
+  <div class="list">
+    <button class="tick" data-static><span class="box"></span><span class="tx">walk: 20 min</span></button>
+    <button class="tick" data-static><span class="box"></span><span class="tx">walk: 30 min</span></button>
+    <button class="tick" data-static><span class="box"></span><span class="tx">stretch, evening</span></button>
+  </div>
+  <input class="inp" aria-label="new name for selected rows" placeholder="new name for the selected rows">
+  <div class="row"><button class="btn pri" data-toast="3 rows renamed">rename selected</button></div>
+</div>
+
+<div class="card" data-ask="plans-9"><span class="ask">plans-9</span>
+  <h3>Physio stretches</h3>
+  <p class="note">edit, delete and undo are one or two taps. no pop-up wall.</p>
+  <div class="row"><button class="btn" data-toast="edit opens in place (demo)">edit</button><button class="btn" data-toast="plan removed" data-undo>delete</button></div>
+</div>
+
+<div class="card inset" data-ask="plans-10"><span class="ask">plans-10</span>
+  <h4>Nothing here scores you</h4>
+  <p class="note">no streaks, no missed counts, no totals of what was not done.</p>
+</div>
+
+<div class="card" data-ask="plans-11"><span class="ask">plans-11</span>
+  <h3>Decision: where to study on Sunday</h3>
+  <details open>
+    <summary>Plan A · home desk, 2 h</summary>
+    <div class="list">
+      <button class="tick sub"><span class="box"></span><span class="tx">clear the desk</span></button>
+      <button class="tick sub"><span class="box"></span><span class="tx">set a 25 min timer</span></button>
+    </div>
+  </details>
+  <details>
+    <summary>Plan B · the library, 2 h</summary>
+    <div class="list"><button class="tick sub"><span class="box"></span><span class="tx">check opening hours</span></button></div>
+  </details>
+  <details>
+    <summary>Plan C · a short session at Lena's, 1 h</summary>
+    <div class="list"><button class="tick sub"><span class="box"></span><span class="tx">ask first</span></button></div>
+  </details>
+</div>
+
+<div class="card inset" data-ask="plans-12"><span class="ask">plans-12</span>
+  <h4>Branches</h4>
+  <p>taken: <b>Plan A</b></p>
+  <p class="cross">Plan B · the library</p>
+  <p class="cross">Plan C · Lena's</p>
+  <p class="note">untaken paths stay visible, crossed out.</p>
+</div>
+
+<div class="card" data-ask="plans-13"><span class="ask">plans-13</span>
+  <h3>Decision weight</h3>
+  <div class="chips"><span class="chip" data-pick>small</span><span class="chip on" data-pick>medium</span><span class="chip" data-pick>big</span></div>
+  <p class="note">weight = how hard it is to undo. small is cheap to change.</p>
+</div>
+
+<div class="card lit" data-ask="plans-14"><span class="ask">plans-14</span>
+  <h3>Blueprint: lessons</h3>
+  <p>The timetable changed at the last minute three times this term. Before a repeat comes, the room is booked a day ahead.</p>
+  <p class="note">a lesson shows up when its situation comes back.</p>
+</div>
+
+<div class="card" data-ask="plans-15"><span class="ask">plans-15</span>
+  <div class="row sp"><h3>Exam week protocol</h3><span class="tag c-cy">armed</span></div>
+  <div class="list">
+    <div class="li"><span class="li-tx">sleep by 22:30</span></div>
+    <div class="li"><span class="li-tx">phone in the other room after 21:00</span></div>
+    <div class="li"><span class="li-tx">one review block per day, 20 min</span></div>
+  </div>
+  <p class="note">it fires on its own in exam week. nothing to start.</p>
+</div>
+
+<div class="card" data-ask="plans-16"><span class="ask">plans-16</span>
+  <h3>Calibration</h3>
+  <b class="big">62 %</b>
+  <p>62 % · 8 of 13 similar calls came true</p>
+  <div class="pbar c-vi"><i style="width:62%"></i></div>
+  <p class="note">every percentage has its label and its sample.</p>
+</div>
+
+<div class="card" data-ask="plans-17"><span class="ask">plans-17</span>
+  <h3>Ledger</h3>
+  <div class="list">
+    <div class="li"><span class="li-tm">21.12</span><span class="li-tx">chose: home desk for the exam</span></div>
+    <div class="li"><span class="li-tm">03.01</span><span class="li-tx">queued: ask the tutor about the mock</span></div>
+    <div class="li"><span class="li-tm">09.01</span><span class="li-tx">chose: 2 mocks, not 3</span></div>
+  </div>
+  <div class="ch" data-type="graph" data-h="190" aria-label="small map of decisions"><script type="application/json">{"pick": "plan", "nodes": [{"id": "plan", "label": "mock exams", "x": 0.5, "y": 0.5, "color": "or", "note": "open since 03.01", "items": ["chose 2 mocks, not 3 (09.01)", "ask the tutor which ones (queued)"]}, {"id": "two", "label": "2 mocks", "x": 0.05, "y": 0.1, "color": "gr", "note": "chosen 09.01", "items": ["one in February, one in April"]}, {"id": "three", "label": "3 mocks", "x": 0.05, "y": 0.9, "color": "dim2", "note": "not taken", "items": ["too close to the language exam"]}, {"id": "tutor", "label": "ask the tutor", "x": 0.95, "y": 0.1, "color": "or", "note": "queued 03.01", "items": ["which papers fit the final exam best"]}, {"id": "profile", "label": "physics profile", "x": 0.95, "y": 0.9, "color": "dim2", "note": "decided 09.2025", "items": ["the branch this one grew from"]}], "edges": [["plan", "two"], ["plan", "three"], ["plan", "tutor"], ["profile", "plan"]]}</script></div><p class="ch-hint">tap a decision</p>
+</div>
+
+<div class="card" data-ask="plans-18"><span class="ask">plans-18</span>
+  <h3>Needs your input</h3>
+  <div class="seg" data-group="plans-sort"><button class="on" data-show="plans-sort-a">needs you</button><button data-show="plans-sort-b">waiting</button></div>
+  <div id="plans-sort-a" data-panel="plans-sort" class="list">
+    <div class="li"><span class="li-tx">which room for the tutor, Tuesday?</span></div>
+    <div class="li"><span class="li-tx">yes or no: move the dentist to Friday</span></div>
+  </div>
+  <div id="plans-sort-b" data-panel="plans-sort" class="list" hidden>
+    <div class="li"><span class="li-tx">Sam: waiting on your reply</span></div>
+  </div>
+</div>
+
+<div class="card inset" data-ask="plans-19"><span class="ask">plans-19</span>
+  <div class="row sp"><h4>Suggestions</h4><button class="btn" data-expand="plans-recs">recommend</button></div>
+  <div id="plans-recs" hidden class="list">
+    <div class="li"><span class="li-tx">move the physics block to the morning</span></div>
+    <div class="li"><span class="li-tx">book the dentist before the 14th</span></div>
+    <div class="li"><span class="li-tx">drop the old packing list</span></div>
+  </div>
+  <p class="note">you choose. nothing is done for you.</p>
+</div>
+</section>
+
+<section class="sec" id="s-school" hidden>
+<div class="sec-head"><span class="snum">07</span><h2 class="sec-title">School &amp; exams</h2><span class="sec-sub">pace toward the final exam, with a buffer</span></div>
+
+<div class="card" data-ask="school-1"><span class="ask">school-1</span>
+  <h3>Pace toward the final exam</h3>
+  <p class="note">the band is the expected pace. the line is you.</p>
+  <div class="ch" data-type="line" data-h="200" aria-label="pace corridor to the final exam"><script type="application/json">{"x": ["07.12", "14.12", "21.12", "28.12", "04.01", "11.01", "18.01", "25.01", "01.02", "08.02", "15.02", "22.02", "01.03", "08.03", "15.03", "22.03", "29.03", "05.04", "12.04", "19.04", "26.04", "03.05"], "unit": "h", "yd": 0, "marker": {"i": 5, "label": "today", "color": "or"}, "band": {"name": "expected 3–4 h a week", "tip": "expected by then", "color": "cy", "lo": [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63], "hi": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84]}, "series": [{"name": "you", "color": "cy", "pts": [0, 3.5, 7.4, 10.2, 14.1, 17.6, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]}]}</script></div>
+  <p class="note">expected band <span class="mono">3.5 h</span> a week · your line is on it</p>
+</div>
+
+<div class="card" data-ask="school-2"><span class="ask">school-2</span>
+  <h3>Exam algorithm</h3>
+  <div class="stats">
+    <div class="stat"><span>weeks left</span><b>16</b></div>
+    <div class="stat"><span>sections left</span><b>9</b></div>
+    <div class="stat"><span>pace needed</span><b>2 / wk</b></div>
+    <div class="stat"><span>buffer</span><b>3 wk</b></div>
+  </div>
+  <div class="pbar c-cy"><i style="width:17%"></i></div>
+  <p class="note">the buffer is kept free on purpose. nothing is scheduled into it.</p>
+</div>
+
+<div class="card lit" data-ask="school-3"><span class="ask">school-3</span>
+  <h3>Stuck? first step only</h3>
+  <p>Newton's second law. You do not need to understand it yet. Write the formula on a line.</p>
+  <div class="row"><button class="btn pri" data-toast="5 min timer started (demo)">start 5 min</button></div>
+  <p class="note">one step, five minutes. then it asks again.</p>
+</div>
+
+<div class="card" data-ask="school-4"><span class="ask">school-4</span>
+  <h3>Grades: three targets each</h3>
+  <p class="note">semester 2 · needed average for each target</p>
+  <div class="list">
+    <div class="li"><span class="li-tx">Physics</span><span class="li-tag">now <span class="mono">4</span></span><span class="li-tag">targets <span class="mono">3 · 4 · 5</span></span></div>
+    <div class="li"><span class="li-tx">Maths</span><span class="li-tag">now <span class="mono">3</span></span><span class="li-tag">targets <span class="mono">3 · 4 · 5</span></span></div>
+    <div class="li"><span class="li-tx">English</span><span class="li-tag">now <span class="mono">4</span></span><span class="li-tag">targets <span class="mono">3 · 4 · 5</span></span></div>
+    <div class="li"><span class="li-tx">History</span><span class="li-tag">now <span class="mono">5</span></span><span class="li-tag">targets <span class="mono">4 · 5</span></span></div>
+  </div>
+  <p>needed 2nd-semester average for a <span class="mono">4</span>: <b class="mono">3.6</b></p>
+</div>
+
+<div class="card inset" data-ask="school-5"><span class="ask">school-5</span>
+  <div class="row sp"><span>register</span><span class="note">synced <span class="mono">08:12</span></span></div>
+  <p class="note">the age of the sync is always shown next to the numbers.</p>
+  <div class="row"><button class="btn" data-toast="sync requested (demo)">sync now</button></div>
+</div>
+
+<div class="card" data-ask="school-6"><span class="ask">school-6</span>
+  <h3>Timetable changes</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">History moved to <span class="mono">5th</span> lesson</span><span class="li-tag c-cy">changed</span></div>
+    <div class="li"><span class="li-tx">Maths room changed to <span class="mono">2.14</span></span><span class="li-tag c-cy">changed</span></div>
+  </div>
+</div>
+
+<div class="card lit" data-ask="school-7"><span class="ask">school-7</span>
+  <p class="note">test tomorrow</p>
+  <p>Physics, chapter 4. Plan 20 minutes tonight.</p>
+  <div class="row"><button class="btn pri" data-toast="20 min added to tonight">add 20 min</button><button class="btn" data-toast="hidden for today">hide</button></div>
+</div>
+
+<div class="grid2" data-ask="school-8"><span class="ask">school-8</span>
+  <div class="card inset"><h4>final exam subjects</h4>
+    <p>Physics · Maths · English</p>
+    <div class="pbar c-cy"><i style="width:70%"></i></div>
+    <p class="note">the most time goes here</p></div>
+  <div class="card inset"><h4>pass-level subject</h4>
+    <p>History · capped at <span class="mono">20</span> min a day</p>
+    <div class="pbar"><i style="width:20%"></i></div>
+    <p class="note">kept, not chased</p></div>
+</div>
+
+<div class="card" data-ask="school-9"><span class="ask">school-9</span>
+  <h3>Study session: Physics, Maths, English</h3>
+  <p class="note">the exact order before you sit down</p>
+  <div class="list">
+    <div class="li"><span class="li-tm">25 min</span><span class="li-tx">Physics · pages <span class="mono">40–44</span> · read, then 5 questions from memory · stop after the 5</span></div>
+    <div class="li"><span class="li-tm">20 min</span><span class="li-tx">Maths · 6 problems · work, then check · stop at 6</span></div>
+    <div class="li"><span class="li-tm">10 min</span><span class="li-tx">English · 10 new words, written out · stop</span></div>
+  </div>
+</div>
+
+<div class="card" data-ask="school-10"><span class="ask">school-10</span>
+  <h3>Topics covered</h3>
+  <div class="list">
+    <button class="tick done"><span class="box"></span><span class="tx">Physics: forces</span></button>
+    <button class="tick done"><span class="box"></span><span class="tx">Physics: energy</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">Physics: waves</span></button>
+    <button class="tick"><span class="box"></span><span class="tx">Maths: functions</span></button>
+  </div>
+  <p>mock exam scores: <span class="tag">mock 1 · <span class="mono">62 %</span></span> <span class="tag">mock 2 · <span class="mono">71 %</span></span></p>
+  <p class="note">scores come from a screenshot of the mock sheet.</p>
+</div>
+
+<div class="card" data-ask="school-12"><span class="ask">school-12</span>
+  <h3>Tutoring</h3>
+  <div class="card inset"><div class="row sp"><span>Maths tutor</span><span class="mono">60 zł / h</span></div>
+    <p class="note">homework after lesson: 2 items</p>
+    <div class="list"><button class="tick sub"><span class="box"></span><span class="tx">exercises 4.1–4.3</span></button></div></div>
+  <div class="card inset"><div class="row sp"><span>Physics tutor</span><span class="mono">55 zł / h</span></div>
+    <p class="note">homework after lesson: none</p></div>
+</div>
+
+<div class="card" data-ask="school-13"><span class="ask">school-13</span>
+  <h3>Grade projection</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">Physics</span><span class="li-tag">your estimate <span class="mono">4</span></span><span class="li-tag">teacher <span class="mono">4</span></span></div>
+    <div class="li"><span class="li-tx">Maths</span><span class="li-tag">your estimate <span class="mono">3</span></span><span class="li-tag">teacher: not yet</span></div>
+  </div>
+  <p class="note">two columns, never merged into one guess.</p>
+</div>
+
+<div class="grid2" data-ask="school-14"><span class="ask">school-14</span>
+  <div class="card inset"><h4>April 2027</h4><p>earlier · less time to prepare</p></div>
+  <div class="card inset"><h4>November 2027</h4><p>more time · later certificate</p></div>
+  <p class="note" style="grid-column:1/-1">the trade-off is shown, the choice is yours.</p>
+</div>
+
+<div class="card inset" data-ask="school-15"><span class="ask">school-15</span>
+  <h4>School off</h4>
+  <p><span class="mono">18.12</span> – <span class="mono">03.01</span> · winter break</p>
+  <p class="note">the same range on the home screen, in chat and in the list</p>
+</div>
+
+<div class="card" data-ask="school-16"><span class="ask">school-16</span>
+  <h3>Physics, 3× a week</h3>
+  <div class="grid3">
+    <div class="card inset">Wed<p class="note">16:00 · 1 h 15</p></div>
+    <div class="card inset">Sat<p class="note">10:00 · 1 h 15</p></div>
+    <div class="card inset">Sun<p class="note">17:00 · 1 h 15</p></div>
+  </div>
+</div>
+
+<div class="card" data-ask="school-17"><span class="ask">school-17</span>
+  <h3>Quick question while studying</h3>
+  <div class="row"><button class="btn pri" aria-label="ask by voice" data-toast="demo: voice is off">mic</button><span class="note">or type one question</span></div>
+  <textarea class="inp" aria-label="one question"></textarea>
+  <div class="row sp"><span class="note">one line back, no lecture</span><button class="btn" data-toast="answer comes back in chat">ask</button></div>
+</div>
+</section>
+
+<script>
+(function(){
+  var cd=document.getElementById('plans-cd');
+  var left=23*3600+58*60+12;
+  function fmt(n){ return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(function(x){ return (x<10?'0':'')+x; }).join(':'); }
+  if(cd){ setInterval(function(){ left=Math.max(0,left-1); cd.textContent=fmt(left); },1000); }
+  var add=document.getElementById('plans-add'), pg=document.getElementById('plans-pages'), n=31;
+  if(add&&pg){ add.addEventListener('click',function(){ n++; pg.textContent=n; }); }
+})();
+</script>
+
+<section class="sec" id="s-body" hidden>
+<div class="sec-head"><span class="snum">08</span><h2 class="sec-title c-vi">Body, gym, sleep</h2><span class="sec-sub">what the band and the gym log already know, without nagging</span></div>
+
+<div class="card" data-ask="body-1"><span class="ask">body-1</span>
+  <div class="row sp"><h3 class="c-vi">From the band</h3><span class="note">synced <span class="mono">08:12</span></span></div>
+  <div class="stats">
+    <div class="stat"><span>sleep last night</span><b>7.1 h</b></div>
+    <div class="stat"><span>resting HR</span><b>54 bpm</b></div>
+    <div class="stat"><span>steps today</span><b>6,240</b></div>
+    <div class="stat"><span>deep sleep</span><b>21 %</b></div>
+  </div>
+  <p class="note">the band is read in the background, you enter nothing</p>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-2"><span class="ask">body-2</span>
+  <div class="row sp"><h3>Sleep, last 7 nights</h3><span class="note">light · deep · REM</span></div>
+  <div class="ch" data-type="bars" data-h="180" aria-label="sleep stages, last 7 nights"><script type="application/json">{"cats": ["04.01", "05.01", "06.01", "07.01", "08.01", "09.01", "10.01"], "unit": "h", "yd": 1, "target": {"y": 7.5, "label": "baseline 7.5 h"}, "stacks": [{"name": "deep", "color": "vi", "vals": [1.4, 1.1, 1.6, 1.0, 1.5, 1.3, 1.5]}, {"name": "light", "color": "#5b5470", "vals": [4.1, 3.9, 4.6, 3.5, 4.4, 3.8, 4.0]}, {"name": "REM", "color": "#c4b5fd", "vals": [1.6, 1.4, 1.8, 1.4, 1.7, 1.7, 1.6]}]}</script></div>
+  <p class="note">tap a night for its stages; the dashed line is your usual night.</p>
+</div>
+
+<div class="card" data-ask="body-3"><span class="ask">body-3</span>
+  <div class="row sp"><h3>Heart rate today</h3><span class="note">06:00 to <span class="mono">14:20</span></span></div>
+  <div class="ch" data-type="line" data-h="150" aria-label="heart rate today"><script type="application/json">{"x": ["06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00"], "unit": "bpm", "series": [{"name": "heart rate", "color": "vi", "pts": [56, 58, 72, 84, 76, 70, 68, 74, 96, 88, 72, 70, 66, 68, 78, 74, 70]}], "notes": ["", "", "", "the walk to the bus", "", "", "", "", "PE lesson", "", "", "", "", "", "", "", ""]}</script></div>
+  <p class="note">a curve for reading, not a number to beat</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-4"><span class="ask">body-4</span>
+  <div class="row sp"><h3>Lifts · estimated 1RM</h3><span class="tag c-vi">PR</span></div>
+  <div class="ch" data-type="line" data-h="190" aria-label="estimated 1RM over 8 sessions"><script type="application/json">{"x": ["s1", "s2", "s3", "s4", "s5", "s6", "s7 · deload", "s8"], "unit": "kg", "yd": 1, "series": [{"name": "bench press", "color": "vi", "pts": [78, 80, 80, 82, 83, 84, 80, 86]}, {"name": "squat", "color": "#c4b5fd", "pts": [104, 106, 108, 110, 112, 114, 108, 116]}, {"name": "row", "color": "dim", "pts": [70, 71, 72, 73, 74, 76, 73, 78]}]}</script></div><p class="ch-hint">tap a name to hide it; drag for each session</p>
+  <p class="note">up over the last <span class="mono">8</span> sessions · a dip after a deload is shown as a dip, not a miss</p>
+</div>
+
+<div class="card" data-ask="body-9"><span class="ask">body-9</span>
+  <div class="row sp"><h3>Plan</h3><span class="tag c-or">deload this week</span></div>
+  <div class="chips"><span class="chip on">push</span><span class="chip">pull</span><span class="chip">legs</span></div>
+  <p class="note">current split is push · pull · legs, next block starts on Friday</p>
+  <div class="stack">
+    <div class="row sp"><span>bench</span><span class="mono">86 / 90 kg</span></div>
+    <div class="pbar c-vi"><i style="width:96%"></i></div>
+    <div class="row sp"><span>squat</span><span class="mono">116 / 120 kg</span></div>
+    <div class="pbar c-vi"><i style="width:97%"></i></div>
+    <div class="row sp"><span>body weight</span><span class="mono">79.6 / 78 kg</span></div>
+    <div class="pbar c-vi"><i style="width:90%"></i></div>
+  </div>
+</div>
+</div>
+
+<div class="card" data-ask="body-7"><span class="ask">body-7</span>
+  <div class="setrow"><span>ill mode</span><button class="sw" role="switch" aria-checked="false" aria-label="ill mode"></button></div>
+  <div class="card inset"><p>turn it on when you are ill: the gym plan pauses and nothing is marked missed</p></div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-5"><span class="ask">body-5</span>
+  <div class="row sp"><h3>Food</h3><span class="note">imported from a food app · <span class="mono">08:05</span></span></div>
+  <div class="stats">
+    <div class="stat"><span>kcal so far</span><b>1,240</b></div>
+    <div class="stat"><span>target</span><b>2,300</b></div>
+    <div class="stat"><span>protein</span><b>86 g</b></div>
+    <div class="stat"><span>left today</span><b>1,060</b></div>
+  </div>
+</div>
+
+<div class="card" data-ask="body-8"><span class="ask">body-8</span>
+  <h3 class="c-vi">Wind-down</h3>
+  <div class="list">
+    <div class="li"><span class="li-tm">22:30</span><span class="li-tx">screens off</span></div>
+    <div class="li"><span class="li-tm">22:30</span><span class="li-tx">lights low</span></div>
+    <div class="li"><span class="li-tm">23:00</span><span class="li-tx">a book, not a phone</span></div>
+  </div>
+  <p class="note">a protocol you set once, it never marks anything missed</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-6"><span class="ask">body-6</span>
+  <h3>Supplements</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">creatine · <span class="mono">21</span> days left</span><button class="btn" data-toast="removed" data-undo>remove</button></div>
+    <div class="li"><span class="li-tx">vitamin D3 · <span class="mono">58</span> days left</span><button class="btn" data-toast="removed" data-undo>remove</button></div>
+    <div class="li"><span class="li-tx">magnesium · <span class="mono">9</span> days left</span><button class="btn" data-toast="removed" data-undo>remove</button></div>
+  </div>
+  <div class="row"><input class="inp" placeholder="add a supplement" style="max-width:240px"><button class="btn pri" data-toast="added">add</button></div>
+</div>
+
+<div class="card" data-ask="body-13"><span class="ask">body-13</span>
+  <div class="row sp"><h4>vitamin D re-test</h4><span class="mono">15.03</span></div>
+  <p class="note">a reminder you set, the app books no lab · <span class="mono">63</span> days to go</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-11"><span class="ask">body-11</span>
+  <div class="row sp"><h3>Steps, today against yesterday</h3></div>
+  <div class="ch" data-type="line" data-h="170" aria-label="steps today against yesterday"><script type="application/json">{"x": ["06", "07", "08", "09", "10", "11", "12", "13", "14:20"], "unit": "steps", "series": [{"name": "today", "color": "vi", "pts": [0, 420, 1310, 2300, 3100, 3900, 4600, 5400, 6240]}, {"name": "yesterday", "color": "dim", "dash": true, "dot": false, "pts": [0, 380, 1200, 2150, 2950, 3700, 4380, 5100, 5910]}]}</script></div>
+  <p class="note">steps today <span class="mono">6,240</span> · same hour yesterday <span class="mono">5,910</span></p>
+</div>
+
+<div class="card" data-ask="body-10"><span class="ask">body-10</span>
+  <div class="row sp"><h3>Consistency</h3><span class="note">last <span class="mono">4</span> weeks</span></div>
+  <div class="ch" data-type="heat" data-h="160" aria-label="consistency, last 4 weeks"><script type="application/json">{"vals": [2, 3, 1, 0, 4, 3, 2, 3, 4, 4, 2, 0, 1, 3, 4, 3, 2, 4, 3, 2, 0, 3, 4, 3, 2, 4, 1, 1], "days": ["Mon 14.12", "Tue 15.12", "Wed 16.12", "Thu 17.12", "Fri 18.12", "Sat 19.12", "Sun 20.12", "Mon 21.12", "Tue 22.12", "Wed 23.12", "Thu 24.12", "Fri 25.12", "Sat 26.12", "Sun 27.12", "Mon 28.12", "Tue 29.12", "Wed 30.12", "Thu 31.12", "Fri 01.01", "Sat 02.01", "Sun 03.01", "Mon 04.01", "Tue 05.01", "Wed 06.01", "Thu 07.01", "Fri 08.01", "Sat 09.01", "Sun 10.01"], "notes": ["2 things done: gym, reading", "3 things done: reading, physics, laundry", "1 thing done: physics", "nothing logged — that is fine", "4 things done: a walk, the essay, maths set …", "3 things done: the essay, maths set, stretching", "2 things done: maths set, stretching", "3 things done: stretching, gym, reading", "4 things done: gym, reading, physics …", "4 things done: reading, physics, laundry …", "2 things done: physics, laundry", "nothing logged — that is fine", "1 thing done: a walk", "3 things done: the essay, maths set, stretching", "4 things done: maths set, stretching, gym …", "3 things done: stretching, gym, reading", "2 things done: gym, reading", "4 things done: reading, physics, laundry …", "3 things done: physics, laundry, a walk", "2 things done: laundry, a walk", "nothing logged — that is fine", "3 things done: the essay, maths set, stretching", "4 things done: maths set, stretching, gym …", "3 things done: stretching, gym, reading", "2 things done: gym, reading", "4 things done: reading, physics, laundry …", "1 thing done: physics", "1 thing done: laundry"], "weeks": ["14.12", "21.12", "28.12", "04.01"]}</script></div><p class="ch-hint">tap a day</p>
+  <p class="note">a lit day is a day something was done. empty days stay grey, never red</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-12"><span class="ask">body-12</span>
+  <div class="row sp"><h3>Weight</h3><span class="mono">79.6 kg</span></div>
+  <div class="ch" data-type="line" data-h="150" aria-label="weight trend"><script type="application/json">{"x": ["23.11", "30.11", "07.12", "14.12", "21.12", "28.12", "04.01", "11.01"], "unit": "kg", "yd": 1, "target": {"y": 78, "label": "target 78 kg"}, "series": [{"name": "weight", "color": "vi", "pts": [81.4, 81.2, 80.9, 80.6, 80.7, 80.2, 79.9, 79.6]}]}</script></div>
+  <p class="note">target <span class="mono">78</span> kg · the trend line matters, not a single day</p>
+  <div class="row"><input class="inp" inputmode="decimal" placeholder="kg, e.g. 79.4" style="max-width:200px"><button class="btn pri" data-toast="weight logged">log</button></div>
+</div>
+
+<div class="card" data-ask="body-14"><span class="ask">body-14</span>
+  <div class="row sp"><span class="lbl">steps, Sunday</span><span class="mono">no data</span></div>
+  <p class="note">zero steps is not rest. the band was off <span class="mono">14:00</span> to <span class="mono">18:30</span>, so the day shows a gap, not a zero</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-15 body-17"><span class="ask">body-15</span><span class="ask">body-17</span>
+  <div class="row sp"><h3 class="c-vi">Mood cube</h3><span class="note">8 octants</span></div>
+  <svg id="body-cube" viewBox="0 0 150 130" width="100%" style="max-width:300px;touch-action:pan-y" role="img" aria-label="mood cube with 8 octants, the current octant highlighted, slowly spinning"></svg>
+  <p class="note">now: capacity up · calm up · drive down</p>
+</div>
+
+<div class="card" data-ask="body-16"><span class="ask">body-16</span>
+  <div class="row sp"><span class="lbl">spin</span>
+    <div class="seg" data-group="body-spin"><button data-spin="0">off</button><button data-spin="0.5">½×</button><button class="on" data-spin="1">1×</button><button data-spin="2">2×</button></div>
+  </div>
+  <div class="row sp" data-ask="body-18"><span class="ask">body-18</span><span class="lbl">zoom</span>
+    <div class="row"><button class="btn" id="body-zin" aria-label="zoom in">+</button><button class="btn" id="body-zout" aria-label="zoom out">−</button><button class="btn" id="body-zreset">reset</button></div>
+  </div>
+  <p class="note" data-ask="body-23"><span class="ask">body-23</span>logged <span class="mono">3</span> h ago · no streaks, no reminders</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-19"><span class="ask">body-19</span>
+  <h4>Log a mood</h4>
+  <p class="note">no levers needed, tap the spot that fits</p>
+  <div class="chips">
+    <button class="chip" data-pick>high capacity · calm</button>
+    <button class="chip" data-pick>high capacity · tense</button>
+    <button class="chip" data-pick>low capacity · calm</button>
+    <button class="chip" data-pick>low capacity · tense</button>
+    <button class="chip" data-pick>drive up</button>
+    <button class="chip" data-pick>drive down</button>
+  </div>
+  <div class="row"><input class="inp" placeholder="a note, optional" style="max-width:240px"><button class="btn pri" data-toast="logged without levers">log without levers</button></div>
+</div>
+
+<div class="card" data-ask="body-20 body-21"><span class="ask">body-20</span><span class="ask">body-21</span>
+  <div class="row sp"><h4>Levers</h4><button class="btn" data-expand="body-levers-all">all 11</button></div>
+  <div class="stack">
+    <div class="row sp"><span>capacity</span><span class="mono">3</span></div><div class="pbar"><i style="width:60%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>calm</span><span class="mono">2</span></div><div class="pbar"><i style="width:40%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>drive</span><span class="mono">4</span></div><div class="pbar"><i style="width:80%;background:var(--dim)"></i></div>
+  </div>
+  <div class="setrow"><span>split</span>
+    <div class="seg" data-group="body-split"><button class="on">3 · 5 · 3</button><button>3 · 4 · 4</button></div>
+  </div>
+  <p class="note">quick 3 · more 5 · rest 3. move a lever between groups any time</p>
+  <div id="body-levers-all" hidden class="list">
+    <div class="li"><span class="li-tx">focus</span><span class="mono">2</span></div>
+    <div class="li"><span class="li-tx">friction</span><span class="mono">3</span></div>
+    <div class="li"><span class="li-tx">energy</span><span class="mono">3</span></div>
+    <div class="li"><span class="li-tx">stress</span><span class="mono">2</span></div>
+    <div class="li"><span class="li-tx">pace</span><span class="mono">3</span></div>
+    <div class="li"><span class="li-tx">company</span><span class="mono">4</span></div>
+    <div class="li"><span class="li-tx">weather</span><span class="mono">2</span></div>
+    <div class="li"><span class="li-tx">outlook</span><span class="mono">3</span></div>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="body-22"><span class="ask">body-22</span>
+  <div class="row sp"><h4>mood to token burn</h4><span class="tag c-vi">link</span></div>
+  <p class="note">bad <span class="mono">×3</span> · great <span class="mono">×0.5</span>: a heavy day counts heavier on the timer</p>
+  <div class="setrow"><span>count mood in the burn</span><button class="sw" role="switch" aria-checked="true" aria-label="count mood in the burn"></button></div>
+</div>
+
+<div class="card" data-ask="body-24"><span class="ask">body-24</span>
+  <h3>Upkeep</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">laundry <span class="li-tag">last <span class="mono">09.01</span></span></span><button class="btn" data-toast="slotted into a block, Tue 18:00">slot into a block</button></div>
+    <div class="li"><span class="li-tx">vacuum <span class="li-tag">last <span class="mono">03.01</span></span></span><button class="btn" data-toast="slotted into a block, Wed 19:00">slot into a block</button></div>
+    <div class="li"><span class="li-tx">bike chain <span class="li-tag">last <span class="mono">18.12</span></span></span><button class="btn" data-toast="slotted into a block, Sat 10:00">slot into a block</button></div>
+    <div class="li"><span class="li-tx">fridge clean <span class="li-tag">last <span class="mono">28.12</span></span></span><button class="btn" data-toast="slotted into a block, Sun 17:00">slot into a block</button></div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s-money" hidden>
+<div class="sec-head"><span class="snum">09</span><h2 class="sec-title">Money</h2><span class="sec-sub">one calm glance, and what is owed</span></div>
+
+<div class="card" data-ask="money-1 money-4"><span class="ask">money-1</span><span class="ask">money-4</span>
+  <div class="row sp"><span class="lbl">this month</span><span class="note">one glance</span></div>
+  <div class="row"><b class="big">812</b><span class="note">zł balance</span></div>
+  <div class="stats">
+    <div class="stat"><span>in</span><b>+650 zł</b></div>
+    <div class="stat"><span>out</span><b>−438 zł</b></div>
+  </div>
+  <div class="ch" data-type="bars" data-h="150" aria-label="spending by category this month"><script type="application/json">{"horiz": true, "padL": 84, "cats": ["food", "bills", "fun", "transport", "other"], "unit": "zł", "stacks": [{"name": "spent", "color": "dim", "vals": [150, 120, 90, 58, 20]}], "notes": ["groceries ×3, lunches ×6", "phone, music, cloud storage", "cinema, a game", "bus pass, 2 train tickets", "a birthday card"]}</script></div><p class="ch-hint">tap a category</p>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="money-2 money-5"><span class="ask">money-2</span><span class="ask">money-5</span>
+  <h3>Owed and owing</h3>
+  <p class="note">kept apart, never netted into the balance</p>
+  <div class="lbl">you owe</div>
+  <div class="list">
+    <div class="li"><span class="li-tx">Sam</span><span class="mono">−30 zł</span><button class="btn" data-toast="marked paid" data-undo>paid</button></div>
+  </div>
+  <div class="lbl">owed to you</div>
+  <div class="list">
+    <div class="li"><span class="li-tx">Jo</span><span class="mono">+30 zł</span><button class="btn" data-toast="marked received" data-undo>received</button></div>
+  </div>
+</div>
+
+<div class="card" data-ask="money-3"><span class="ask">money-3</span>
+  <h3>Buying list</h3>
+  <div class="stack">
+    <div class="row sp"><span>headphones</span><span class="mono">240 zł</span></div>
+    <div class="pbar"><i style="width:60%"></i></div>
+    <span class="note"><span class="mono">60</span> % funded · <span class="mono">96</span> zł to go</span>
+    <div class="row sp"><span>winter boots</span><span class="mono">320 zł</span></div>
+    <div class="pbar"><i style="width:25%"></i></div>
+    <span class="note"><span class="mono">25</span> % funded · <span class="mono">240</span> zł to go</span>
+    <div class="row sp"><span>book set</span><span class="mono">90 zł</span></div>
+    <div class="pbar"><i style="width:100%"></i></div>
+    <span class="note">funded, waiting for you to buy it</span>
+  </div>
+  <button class="btn pri" data-toast="next pay: 150 zł slotted into headphones">slot your next pay into it</button>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="money-7"><span class="ask">money-7</span>
+  <h4>Quick log</h4>
+  <div class="row"><input class="inp" placeholder="−12 zł snack" style="max-width:240px"><button class="btn pri" data-toast="logged −12 zł snack" data-undo>log</button></div>
+  <div class="chips">
+    <button class="chip" data-toast="−10 zł logged" data-undo>−10 zł</button>
+    <button class="chip" data-toast="−20 zł logged" data-undo>−20 zł</button>
+    <button class="chip" data-toast="+income logged" data-undo>+ income</button>
+  </div>
+</div>
+
+<div class="card" data-ask="money-6"><span class="ask">money-6</span>
+  <div class="row sp"><h4>AI subscription</h4><span class="mono">20 / 20 zł cap</span></div>
+  <div class="pbar"><i style="width:100%;background:var(--dim)"></i></div>
+  <p class="note">a hard cap, no metered bills. it stops at the cap, it never bills over it</p>
+</div>
+</div>
+
+<div class="card" data-ask="money-8"><span class="ask">money-8</span>
+  <h3>Accounts</h3>
+  <div class="list">
+    <div class="li"><span class="li-tx">card <span class="li-tag">opening <span class="mono">800</span> zł</span></span><span class="mono">552 zł</span></div>
+    <div class="li"><span class="li-tx">cash <span class="li-tag">opening <span class="mono">60</span> zł</span></span><span class="mono">48 zł</span></div>
+    <div class="li"><span class="li-tx">savings <span class="li-tag">opening <span class="mono">200</span> zł</span></span><span class="mono">212 zł</span></div>
+  </div>
+  <p class="note">opening balances are set once, then the numbers move with your entries</p>
+</div>
+</section>
+
+<section class="sec" id="s-people" hidden>
+<div class="sec-head"><span class="snum">10</span><h2 class="sec-title">People</h2><span class="sec-sub">who you are waiting on, and who you meant to check in with</span></div>
+
+<div class="grid2">
+<div class="card" data-ask="people-1"><span class="ask">people-1</span>
+  <h3>Relationships</h3>
+  <p class="note">warmth as a bar to look at, not a score</p>
+  <div class="stack">
+    <div class="row sp"><span>Sam</span></div><div class="pbar"><i style="width:70%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>Max</span></div><div class="pbar"><i style="width:60%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>Lena</span></div><div class="pbar"><i style="width:55%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>Jo</span></div><div class="pbar"><i style="width:45%;background:var(--dim)"></i></div>
+    <div class="row sp"><span>Rin</span></div><div class="pbar"><i style="width:30%;background:var(--dim)"></i></div>
+  </div>
+</div>
+
+<div class="card" data-ask="people-2"><span class="ask">people-2</span>
+  <h4>Weekly check-ins</h4>
+  <p class="note">a target, not a score. a week without one is just a week</p>
+  <div class="list">
+    <div class="li"><span class="li-tx">Sam</span><span class="li-tag">aim <span class="mono">2</span> a week</span></div>
+    <div class="li"><span class="li-tx">Rin</span><span class="li-tag">aim <span class="mono">1</span> a week</span></div>
+    <div class="li"><span class="li-tx">Jo</span><span class="li-tag">aim <span class="mono">1</span> a week</span></div>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" data-ask="people-3"><span class="ask">people-3</span>
+  <h4>Waiting on a reply</h4>
+  <div class="list">
+    <div class="li"><span class="li-tx">Jo</span><span class="li-tag">asked <span class="mono">6</span> days ago</span><button class="btn" data-toast="nudge drafted, you send it">draft a nudge</button></div>
+    <div class="li"><span class="li-tx">Max</span><span class="li-tag">asked <span class="mono">4</span> days ago</span><button class="btn" data-toast="nudge drafted, you send it">draft a nudge</button></div>
+    <div class="li"><span class="li-tx">Lena</span><span class="li-tag">asked <span class="mono">2</span> days ago</span><button class="btn" data-toast="nudge drafted, you send it">draft a nudge</button></div>
+  </div>
+</div>
+
+<div class="card" data-ask="people-4"><span class="ask">people-4</span>
+  <h4>Add a person</h4>
+  <details>
+    <summary>three short questions</summary>
+    <div class="stack">
+      <label class="lbl">how often would you like to be in touch?<input class="inp" placeholder="e.g. 2 a week"></label>
+      <label class="lbl">what is the usual way you talk?<input class="inp" placeholder="e.g. calls, walks"></label>
+      <label class="lbl">anything to remember about them?<input class="inp" placeholder="optional"></label>
+    </div>
+  </details>
+  <div class="row"><button class="btn pri" data-toast="Rin added with 1 check-in a week">add Rin</button></div>
+</div>
+</div>
+
+<div class="card" data-ask="people-5"><span class="ask">people-5</span>
+  <div class="row sp"><h3>Us</h3><span class="tag">separate app</span></div>
+  <p class="note">a separate two-person app. it needs both of you to agree. not connected yet</p>
+  <div class="card inset" data-ask="people-6"><span class="ask">people-6</span>
+    <span class="lbl">shared moods</span>
+    <div class="row sp"><span>you · steady</span><span>Lena · low drive</span></div>
+  </div>
+  <div class="card inset" data-ask="people-7"><span class="ask">people-7</span>
+    <span class="lbl">shared blocks</span>
+    <div class="list"><div class="li"><span class="li-tm">18:00</span><span class="li-tx">walk together · both agreed</span></div></div>
+  </div>
+  <div class="row"><button class="btn" data-toast="sent: on my way (demo)">on my way</button><button class="btn" data-toast="sent: running late (demo)">running late</button></div>
+</div>
+
+<div class="card" data-ask="people-8 people-9"><span class="ask">people-8</span><span class="ask">people-9</span>
+  <h4>The rule</h4>
+  <p>conversations are never read</p>
+  <p class="note">work chats and personal chats stay separate</p>
+  <div class="setrow"><span>export chats</span><button class="sw" role="switch" aria-checked="false" aria-label="export chats"></button></div>
+  <p class="note">off by default. only if you set it up yourself</p>
+</div>
+
+<div class="card" data-ask="people-10"><span class="ask">people-10</span>
+  <h3>A day with conflicts</h3>
+  <p class="note">Thursday: gym <span class="mono">18:00</span> · Max <span class="mono">17:30</span> · Rin <span class="mono">18:15</span></p>
+  <div class="chips">
+    <button class="chip" data-pick>Max 17:00 · gym 18:30 · Rin 19:30</button>
+    <button class="chip" data-pick>Max 16:30 · gym 18:00 · Rin 19:15</button>
+    <button class="chip" data-pick>gym to Friday · meetups stay</button>
+  </div>
+  <div class="row"><button class="btn pri" data-toast="picked, nothing else moved">use this</button></div>
+  <p class="note">you pick one, nothing moves until you say so</p>
+</div>
+</section>
+<script>
+/* mood cube: a 2x2x2 wireframe that spins (off / ½× / 1× / 2×), zooms, highlights the current octant. written by the gate's mirror, not Haiku. */
+(function(){
+  var svg=document.getElementById('body-cube'); if(!svg) return;
+  var NS='http://www.w3.org/2000/svg', speed=1, zoom=1, ang=0.7, tilt=0.42, last=0;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) speed=0;
+  var P=[-1,0,1], segs=[];
+  for(var i=0;i<3;i++) for(var j=0;j<3;j++){
+    var outer=(Math.abs(P[i])+Math.abs(P[j]))===2;
+    segs.push({a:[-1,P[i],P[j]],b:[1,P[i],P[j]],o:outer});
+    segs.push({a:[P[i],-1,P[j]],b:[P[i],1,P[j]],o:outer});
+    segs.push({a:[P[i],P[j],-1],b:[P[i],P[j],1],o:outer});
+  }
+  // the current octant: capacity up (x>0), calm up (y>0), drive down (z<0)
+  var X=[0,1],Y=[0,1],Z=[-1,0], oct=[];
+  [[0,0],[0,1],[1,0],[1,1]].forEach(function(q){
+    oct.push([[X[0],Y[q[0]],Z[q[1]]],[X[1],Y[q[0]],Z[q[1]]]]);
+    oct.push([[X[q[0]],Y[0],Z[q[1]]],[X[q[0]],Y[1],Z[q[1]]]]);
+    oct.push([[X[q[0]],Y[q[1]],Z[0]],[X[q[0]],Y[q[1]],Z[1]]]);
+  });
+  var pt=[0.55,0.62,-0.48];
+  function el(n,at){ var e=document.createElementNS(NS,n); for(var k in at) e.setAttribute(k,at[k]); svg.appendChild(e); return e; }
+  var L=segs.map(function(s){ return el('line',{stroke:s.o?'var(--dim)':'var(--line2)','stroke-width':s.o?1:0.8}); });
+  var O=oct.map(function(){ return el('line',{stroke:'var(--vi)','stroke-width':1.8}); });
+  var dot=el('circle',{r:3.2,fill:'var(--vi)'});
+  var labs=[['capacity',[1.25,0,0]],['calm',[0,1.25,0]],['drive',[0,0,1.3]]].map(function(l){
+    var t=el('text',{fill:'var(--dim)','font-size':'7','text-anchor':'middle','font-family':'var(--ui)'}); t.textContent=l[0]; return {t:t,p:l[1]}; });
+  function pr(p){
+    var ca=Math.cos(ang), sa=Math.sin(ang), x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca;
+    var ct=Math.cos(tilt), st=Math.sin(tilt), y=p[1]*ct-z*st, d=p[1]*st+z*ct, s=34*zoom/(1+d*0.12);
+    return [75+x*s, 66-y*s];
+  }
+  function line(e,a,b){ var A=pr(a),B=pr(b); e.setAttribute('x1',A[0].toFixed(1)); e.setAttribute('y1',A[1].toFixed(1)); e.setAttribute('x2',B[0].toFixed(1)); e.setAttribute('y2',B[1].toFixed(1)); }
+  function draw(){
+    segs.forEach(function(s,i){ line(L[i],s.a,s.b); });
+    oct.forEach(function(s,i){ line(O[i],s[0],s[1]); });
+    var q=pr(pt); dot.setAttribute('cx',q[0].toFixed(1)); dot.setAttribute('cy',q[1].toFixed(1));
+    labs.forEach(function(l){ var q=pr(l.p); l.t.setAttribute('x',q[0].toFixed(1)); l.t.setAttribute('y',(q[1]+2).toFixed(1)); });
+  }
+  function tick(ts){ var on=!svg.closest("section").hidden; if(last && speed && on) ang+=(ts-last)/1000*0.5*speed; last=ts; if(on) draw(); requestAnimationFrame(tick); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-spin]'); if(b){ speed=parseFloat(b.getAttribute('data-spin')); return; }
+    if(e.target.closest('#body-zin')) zoom=Math.min(1.6,zoom+0.15);
+    if(e.target.closest('#body-zout')) zoom=Math.max(0.6,zoom-0.15);
+    if(e.target.closest('#body-zreset')) zoom=1;
+  });
+  draw(); requestAnimationFrame(tick);
+})();
+</script>
+
+<section class="sec" id="s-projects" hidden>
+<div class="sec-head"><span class="snum">11</span><h2 class="sec-title">Projects &amp; tree</h2><span class="sec-sub">where every task sits on the bigger tree, and what moves next</span></div>
+
+<div class="card" data-ask="projects-1">
+<h3>Goals timeline<span class="ask">projects-1</span></h3>
+<p class="note">past crossroads, the paths not taken crossed out, then what is next</p>
+<div class="tl">
+<div class="tl-i done"><i></i><div><span class="mono">09.2025</span> chose the physics profile<br><span class="cross">the other school route</span></div></div>
+<div class="tl-i done"><i></i><div><span class="mono">03.2026</span> started the gym habit<br><span class="cross">daily runs, dropped after a month</span></div></div>
+<div class="tl-i now"><i></i><div class="c-or"><span class="mono">11.01.2027 14:20</span> today</div></div>
+<div class="tl-i"><i></i><div><span class="mono">04.2027</span> the language exam (C1), if April is picked</div></div>
+<div class="tl-i"><i></i><div><span class="mono">05.2027</span> the final exam in May</div></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-2">
+<h3>Life tree<span class="ask">projects-2</span></h3>
+<p class="note">three levels: umbrella, branch, task. tap a row to open or close it</p>
+<div class="tree"><button class="tr-row tr-l1" data-expand="projects-t-body" aria-expanded="true"><span class="chev">›</span><i class="tr-dot" style="background:var(--vi)"></i><span>Body</span><span class="cnt">2 branches</span></button><div id="projects-t-body" class="tr-kids"><button class="tr-row tr-l2" data-expand="projects-t-strength" aria-expanded="true"><span class="chev">›</span><span>Strength</span><span class="cnt">2 tasks</span></button><div id="projects-t-strength" class="tr-kids"><button class="tick sub"><span class="box"></span><span class="tx">bench 90 kg</span></button><button class="tick sub done"><span class="box"></span><span class="tx">pull-ups, 3 sets</span></button></div><button class="tr-row tr-l2" data-expand="projects-t-run" aria-expanded="false"><span class="chev">›</span><span>Running</span><span class="cnt">1 task</span></button><div id="projects-t-run" class="tr-kids" hidden><button class="tick sub"><span class="box"></span><span class="tx">easy 5 km</span></button></div></div><button class="tr-row tr-l1" data-expand="projects-t-study" aria-expanded="false"><span class="chev">›</span><i class="tr-dot" style="background:var(--cy)"></i><span>Study</span><span class="cnt">2 branches</span></button><div id="projects-t-study" class="tr-kids" hidden><button class="tr-row tr-l2" data-expand="projects-t-physics" aria-expanded="true"><span class="chev">›</span><span>Physics</span><span class="cnt">2 tasks</span></button><div id="projects-t-physics" class="tr-kids"><button class="tick sub"><span class="box"></span><span class="tx">waves worksheet 2</span></button><button class="tick sub done"><span class="box"></span><span class="tx">pages 40–42</span></button></div><button class="tr-row tr-l2" data-expand="projects-t-lang" aria-expanded="false"><span class="chev">›</span><span>Language exam</span><span class="cnt">1 task</span></button><div id="projects-t-lang" class="tr-kids" hidden><button class="tick sub"><span class="box"></span><span class="tx">send the form by 28.01</span></button></div></div><button class="tr-row tr-l1" data-expand="projects-t-home" aria-expanded="false"><span class="chev">›</span><i class="tr-dot" style="background:var(--vi)"></i><span>Home</span><span class="cnt">1 branch</span></button><div id="projects-t-home" class="tr-kids" hidden><button class="tr-row tr-l2" data-expand="projects-t-kitchen" aria-expanded="true"><span class="chev">›</span><span>Kitchen</span><span class="cnt">1 task</span></button><div id="projects-t-kitchen" class="tr-kids"><button class="tick sub"><span class="box"></span><span class="tx">restock the kitchen list</span></button></div></div></div>
+
+
+<div class="card" data-ask="projects-3">
+<h3>Tasks with their branch path<span class="ask">projects-3</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">Body › Strength › bench 90 kg</span><span class="li-tag c-vi">body</span></div>
+<div class="li"><span class="li-tx">Study › Physics › waves worksheet 2</span><span class="li-tag c-cy">study</span></div>
+<div class="li"><span class="li-tx">Home › Kitchen › restock the list</span><span class="li-tag">home</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-4">
+<h3>Knowledge tree<span class="ask">projects-4</span></h3>
+<p class="note">topics you learned, linked to each other and to the notes that hold them</p>
+<div class="list">
+<div class="li"><span class="li-tx">waves → optics → lenses</span><span class="li-tag">linked · 4 notes</span></div>
+<div class="li"><span class="li-tx">functions → derivatives</span><span class="li-tag">linked · 3 notes</span></div>
+<div class="li"><span class="li-tx">past tense → conditionals</span><span class="li-tag">linked · 2 notes</span></div>
+</div>
+</div>
+
+<div class="card lit" data-ask="projects-5">
+<h3>Goal setter<span class="ask">projects-5</span></h3>
+<p class="lbl">run 5 km · hit</p>
+<div class="big c-or">7 km</div>
+<p class="note">next goal, set for you when 5 km is hit · deadline <span class="mono">28.02.2027</span> · <span class="mono">48</span> days left</p>
+<div class="row"><button class="btn" data-toast="5 km hit, next goal 7 km">mark 5 km hit</button></div>
+</div>
+
+<div class="card" data-ask="projects-6">
+<h3>Goal biometrics<span class="ask">projects-6</span></h3>
+<div class="stats">
+<div class="stat"><span>rate per week</span><b>0.6 km</b></div>
+<div class="stat"><span>ETA for 7 km</span><b>22.01</b></div>
+<div class="stat"><span>trend, 4 weeks</span><b>+8 %</b></div>
+<div class="stat"><span>weeks in</span><b>5</b></div>
+</div>
+<div class="ch" data-type="line" data-h="150" aria-label="longest run each week"><script type="application/json">{"x": ["30.11", "07.12", "14.12", "21.12", "28.12", "04.01", "11.01"], "unit": "km", "yd": 1, "target": {"y": 7, "label": "next goal: a 7 km run"}, "series": [{"name": "longest run", "color": "vi", "pts": [4.2, 4.6, 4.9, 5.0, 5.3, 5.6, 6.1]}]}</script></div>
+</div>
+
+<div class="card" data-ask="projects-7">
+<h3>Progress curve<span class="ask">projects-7</span></h3>
+<div class="ch" data-type="line" data-h="180" aria-label="progress curve with a midline"><script type="application/json">{"x": ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11"], "unit": "pages", "series": [{"name": "day by day", "color": "dim", "pts": [2, 9, 4, 12, 6, 15, 8, 17, 11, 19, 21]}, {"name": "calm (weekly average)", "color": "cy", "pts": [3, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19]}, {"name": "straight midline", "color": "dim2", "dash": true, "dot": false, "pts": [2, 3.9, 5.8, 7.7, 9.6, 11.5, 13.4, 15.3, 17.2, 19.1, 21]}]}</script></div><p class="ch-hint">tap a name to show or hide a line</p>
+<p class="note">the straight dashed line is the midline: a calm curve sits around it, a jagged one shows every dip</p>
+</div>
+
+<div class="card" data-ask="projects-8">
+<h3>Projects, merged into iterate<span class="ask">projects-8</span></h3>
+<p class="note">a problem, then the next try. one list, not two tabs</p>
+<div class="list">
+<div class="li"><span class="li-tx">photo sorter: duplicates slip through</span><span class="li-tag c-or">next try: check the hash first</span></div>
+<div class="li"><span class="li-tx">half-life timer: drift after sleep</span><span class="li-tag c-or">next try: use the wall clock</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-9">
+<h3>Next session, decided<span class="ask">projects-9</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">photo sorter · rules for duplicates</span><span class="li-tm">25 min</span></div>
+<div class="li"><span class="li-tx">half-life timer · drift test</span><span class="li-tm">20 min</span></div>
+<div class="li"><span class="li-tx">food range in 3D · one shelf model</span><span class="li-tm">40 min</span></div>
+<div class="li"><span class="li-tx">multi-PC setup · write the remote check</span><span class="li-tm">30 min</span></div>
+<div class="li"><span class="li-tx">music scripts · first chord map</span><span class="li-tm">15 min</span></div>
+<div class="li"><span class="li-tx">video edit automation · cut list for one video</span><span class="li-tm">30 min</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-10">
+<h3>Five questions · photo sorter<span class="ask">projects-10</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">impact</span><span class="li-tag">saves about an hour a week</span></div>
+<div class="li"><span class="li-tx">creativity</span><span class="li-tag">unknown</span></div>
+<div class="li"><span class="li-tx">validity</span><span class="li-tag">tested on 400 sample photos</span></div>
+<div class="li"><span class="li-tx">relevance</span><span class="li-tag">unknown</span></div>
+<div class="li"><span class="li-tx">presentation</span><span class="li-tag">one screen, no setup</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-11">
+<h3>Priority burner<span class="ask">projects-11</span></h3>
+<p class="note">five steps, not on or off: off · low · mid · high · max</p>
+<p class="lbl">photo sorter</p>
+<div class="seg"><button>off</button><button>low</button><button class="on">mid</button><button>high</button><button>max</button></div>
+<p class="lbl">half-life timer</p>
+<div class="seg"><button>off</button><button class="on">low</button><button>mid</button><button>high</button><button>max</button></div>
+</div>
+
+<div class="card" data-ask="projects-12">
+<h3>Life lanes<span class="ask">projects-12</span></h3>
+<p class="note">umbrella goal and the next push. both are editable</p>
+<p class="lbl">Study · umbrella goal</p>
+<input class="inp" value="pass the final exam in May" aria-label="study umbrella goal">
+<p class="lbl">Study · next push</p>
+<input class="inp" value="physics review, three times a week" aria-label="study next push">
+<p class="lbl">Body · umbrella goal</p>
+<input class="inp" value="strength, three sessions a week" aria-label="body umbrella goal">
+</div>
+
+<div class="card" data-ask="projects-13">
+<h3>Projects to start<span class="ask">projects-13</span></h3>
+<p class="note">named and ready, nothing started yet</p>
+<div class="list">
+<div class="li"><span class="li-tx">photo sorter</span><span class="li-tag">not started</span><button class="btn" data-toast="photo sorter started">start</button></div>
+<div class="li"><span class="li-tx">food range in 3D</span><span class="li-tag">not started</span><button class="btn" data-toast="food range started">start</button></div>
+<div class="li"><span class="li-tx">half-life timer</span><span class="li-tag">not started</span><button class="btn" data-toast="half-life timer started">start</button></div>
+<div class="li"><span class="li-tx">multi-PC setup</span><span class="li-tag">not started</span><button class="btn" data-toast="multi-PC setup started">start</button></div>
+<div class="li"><span class="li-tx">music scripts</span><span class="li-tag">not started</span><button class="btn" data-toast="music scripts started">start</button></div>
+<div class="li"><span class="li-tx">video edit automation</span><span class="li-tag">not started</span><button class="btn" data-toast="video edit automation started">start</button></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-14">
+<h3>Starter launcher<span class="ask">projects-14</span></h3>
+<p class="lbl">repositories</p>
+<div class="list">
+<div class="li"><span class="li-tx">photo-sorter</span><span class="li-tag">repo</span></div>
+<div class="li"><span class="li-tx">half-life-timer</span><span class="li-tag">repo</span></div>
+<div class="li"><span class="li-tx">lmc-notes</span><span class="li-tag">repo</span></div>
+</div>
+<p class="lbl">plugins</p>
+<div class="chips"><span class="chip">calendar</span><span class="chip">timer</span><span class="chip">vault graph</span></div>
+</div>
+
+<div class="card" data-ask="projects-15">
+<h3>Sell it later<span class="ask">projects-15</span></h3>
+<p class="lede">one-time licence, no subscription</p>
+<p class="note">later, after it is stable. not now</p>
+</div>
+
+<div class="card" data-ask="projects-16">
+<h3>Agent · one job as a story<span class="ask">projects-16</span></h3>
+<div class="tl">
+<div class="tl-i done"><i></i><div>read the week's blocks</div></div>
+<div class="tl-i done"><i></i><div>found the gym and school overlapping on Tuesday</div></div>
+<div class="tl-i now"><i></i><div class="c-or">proposed: move the gym to 17:30</div></div>
+<div class="tl-i"><i></i><div class="dim">waiting for you</div></div>
+</div>
+<div class="row"><button class="btn pri" data-toast="approved: gym moved to 17:30">Approve</button><button class="btn" data-toast="kept as it was">Not now</button></div>
+<p class="lbl">agent roadmap</p>
+<div class="list">
+<div class="li"><span class="li-tm">now</span><span class="li-tx">proposals you approve</span></div>
+<div class="li"><span class="li-tm">next</span><span class="li-tx">week planner</span></div>
+<div class="li"><span class="li-tm">later</span><span class="li-tx">note sorting</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-17">
+<h3>Lanes · done so far<span class="ask">projects-17</span></h3>
+<p class="lbl">Study · <span class="mono">4/9</span> · <span class="mono">44 %</span></p>
+<div class="pbar c-cy"><i style="width:44%"></i></div>
+<p class="lbl">Body · <span class="mono">6/8</span> · <span class="mono">75 %</span></p>
+<div class="pbar c-vi"><i style="width:75%"></i></div>
+<p class="lbl">Home · <span class="mono">2/7</span> · <span class="mono">29 %</span></p>
+<div class="pbar"><i style="width:29%"></i></div>
+</div>
+
+<div class="card" data-ask="projects-18">
+<h3>Moves to make<span class="ask">projects-18</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">YouTube · channel plan</span><span class="li-tag">not started</span></div>
+<div class="li"><span class="li-tx">video edit automation · cut list drafted</span><span class="li-tag">in progress</span></div>
+<div class="li"><span class="li-tx">FL Studio scripts</span><span class="li-tag">not started</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-19">
+<h3>Notes vault graph<span class="ask">projects-19</span></h3>
+<div class="ch" data-type="graph" data-h="210" aria-label="linked notes"><script type="application/json">{"nodes": [{"id": "w", "label": "waves", "x": 0.05, "y": 0.1, "color": "cy", "items": ["linked to optics, lenses"]}, {"id": "o", "label": "optics", "x": 0.4, "y": 0.05, "color": "cy", "items": ["linked to waves, lenses"]}, {"id": "l", "label": "lenses", "x": 0.25, "y": 0.45, "color": "cy", "items": ["4 notes"]}, {"id": "f", "label": "functions", "x": 0.75, "y": 0.1, "color": "cy", "items": ["linked to derivatives"]}, {"id": "d", "label": "derivatives", "x": 0.95, "y": 0.45, "color": "cy", "items": ["3 notes"]}, {"id": "p", "label": "past tense", "x": 0.1, "y": 0.95, "color": "dim", "items": ["linked to conditionals"]}, {"id": "c", "label": "conditionals", "x": 0.45, "y": 0.95, "color": "dim", "items": ["2 notes"]}, {"id": "x", "label": "gift ideas", "x": 0.85, "y": 0.9, "color": "dim2", "note": "no links yet", "items": ["an orphan note: link it or let it be"]}], "edges": [["w", "o"], ["w", "l"], ["o", "l"], ["f", "d"], ["p", "c"]]}</script></div><p class="ch-hint">tap a note</p>
+<div class="stats">
+<div class="stat"><span>notes</span><b>140</b></div>
+<div class="stat"><span>orphans, no links</span><b>12</b></div>
+</div>
+</div>
+
+<div class="card" data-ask="projects-20">
+<h3>Then vs now<span class="ask">projects-20</span></h3>
+<div class="grid2">
+<div class="card inset"><h4>a month ago</h4><div class="stats"><div class="stat"><span>done</span><b>9</b></div><div class="stat"><span>open</span><b>22</b></div></div></div>
+<div class="card inset lit"><h4>today</h4><div class="stats"><div class="stat"><span>done</span><b>17</b></div><div class="stat"><span>open</span><b>14</b></div></div></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s-chat" hidden>
+<div class="sec-head"><span class="snum">12</span><h2 class="sec-title">Chat</h2><span class="sec-sub">say it once; LMC does it and shows each step</span></div>
+
+<div class="card" data-ask="chat-1">
+<h3>Thread<span class="ask">chat-1</span></h3>
+<div class="cbub me">what is left for the physics review?</div>
+<details data-ask="chat-19"><summary>thought for <span class="mono">9 s</span> ›<span class="ask">chat-19</span></summary><p class="note">checked the week and the open ticks</p></details>
+<div class="cbub">The physics review is due Thursday. Two ticks are left: the worksheet and the summary.</div>
+<div class="cbub">Moving the review to Wednesday<span class="dim">…</span></div>
+<p class="note">typing · the phone ticks softly while it speaks</p>
+</div>
+
+<div class="card" data-ask="chat-2">
+<h3>Routed by a model<span class="ask">chat-2</span></h3>
+<div class="cbub me">move the gym to after school</div>
+<p class="note">routed to: change of plan · one action proposed</p>
+<span class="tag c-cy">school</span>
+</div>
+
+<div class="card lit" data-ask="chat-3">
+<h3>One message changed three things<span class="ask">chat-3</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">gym moved to 17:30</span><span class="li-tag">block</span></div>
+<div class="li"><span class="li-tx">physics review added on Thursday</span><span class="li-tag">plan</span></div>
+<div class="li"><span class="li-tx">tutor session split into two</span><span class="li-tag">plan</span></div>
+</div>
+<div class="row"><button class="btn" data-toast="3 changes undone" data-undo>undo all</button></div>
+</div>
+
+<div class="card" data-ask="chat-4">
+<h3>Done today<span class="ask">chat-4</span></h3>
+<div class="cbub me">what did I finish today?</div>
+<div class="cbub">3 of 5 done today:</div>
+<button class="tick done" data-static><span class="box"></span><span class="tx">physics worksheet</span></button>
+<button class="tick done" data-static><span class="box"></span><span class="tx">Maths set: exercise 3</span></button>
+<button class="tick done" data-static><span class="box"></span><span class="tx">reply to Lena</span></button>
+</div>
+
+<div class="card" data-ask="chat-5">
+<h3>When you are ill<span class="ask">chat-5</span></h3>
+<div class="cbub me">I am ill today</div>
+<div class="cbub">Rest. Nothing is due today. The plan is empty on purpose.</div>
+<p class="note">no guilt words and no gym advice while ill</p>
+</div>
+
+<div class="card" data-ask="chat-6">
+<h3>Only what you set<span class="ask">chat-6</span></h3>
+<div class="cbub">Nothing is overdue. Only what you set is on the plan.</div>
+<p class="note">no fake chores, no overdue labels for things you never set</p>
+</div>
+
+<div class="card" data-ask="chat-7">
+<h3>Route for today<span class="ask">chat-7</span></h3>
+<div class="ch" data-type="route" data-h="170" aria-label="route for today"><script type="application/json">{"pick": 2, "trail": [[0.08, 0.8], [0.25, 0.55], [0.4, 0.3], [0.6, 0.45], [0.85, 0.6]], "stops": [{"label": "home", "at": [0.08, 0.8], "color": "vi", "time": "07:20"}, {"label": "school", "at": [0.4, 0.3], "color": "cy", "time": "08:00–14:00", "note": "12 min"}, {"label": "gym", "at": [0.85, 0.6], "color": "vi", "time": "17:30", "note": "8 min from school · moved to 17:30 by this reply"}]}</script></div><p class="ch-hint">tap a stop</p>
+<p class="note">a small map inside the reply, not a link out</p>
+</div>
+
+<div class="card" data-ask="chat-8">
+<h3>Today's plan, tick from here<span class="ask">chat-8</span></h3>
+<button class="tick done" data-static><span class="box"></span><span class="tx">lunch</span><span class="tm">13:00</span></button>
+<button class="tick"><span class="box"></span><span class="tx">physics review</span><span class="tm">14:30</span></button>
+<button class="tick"><span class="box"></span><span class="tx">gym</span><span class="tm">17:30</span></button>
+<button class="tick"><span class="box"></span><span class="tx">reply to the tutor</span><span class="tm">19:00</span></button>
+</div>
+
+<div class="card" data-ask="chat-9 chat-10">
+<h3>Gear<span class="ask">chat-9</span><span class="ask">chat-10</span></h3>
+<div class="chips"><button class="chip" data-pick>gear: fast</button><button class="chip on" data-pick>gear: deep</button></div>
+<p class="note">on the message box itself, two taps at most</p>
+</div>
+
+<div class="card" data-ask="chat-11">
+<h3>Voice<span class="ask">chat-11</span></h3>
+<div class="seg"><button class="on">warm</button><button>plain</button><button>quiet</button></div>
+<div class="row"><button class="btn pri" data-toast="speaking the last reply">speak</button></div>
+</div>
+
+<div class="card" data-ask="chat-12">
+<h3>Local model<span class="ask">chat-12</span></h3>
+<div class="seg"><button>off</button><button class="on">preload</button><button>on</button></div>
+<p class="note">runs on the home machine, not on the phone</p>
+</div>
+
+<div class="card" data-ask="chat-13">
+<h3>Slow and accurate<span class="ask">chat-13</span></h3>
+<div class="setrow"><span>slow and accurate, free</span><button class="sw" role="switch" aria-checked="true" aria-label="slow and accurate, free"></button></div>
+<p class="note">slower replies, no cost, a more careful answer</p>
+</div>
+
+<div class="card" data-ask="chat-15">
+<h3>Providers that answer<span class="ask">chat-15</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">home model</span><span class="li-tag c-gr">answering</span></div>
+<div class="li"><span class="li-tx">cloud model, free tier</span><span class="li-tag c-gr">answering</span></div>
+<div class="li"><span class="li-tx">backup</span><span class="li-tag">standby</span></div>
+</div>
+<p class="note">only providers that answer are listed; dead ones are removed everywhere</p>
+</div>
+
+<div class="card" data-ask="chat-16">
+<h3>Chats<span class="ask">chat-16</span></h3>
+<input class="inp" placeholder="search chats" aria-label="search chats">
+<div class="list">
+<div class="li"><span class="li-tx">physics review · 4 messages</span><span class="li-tm">Mon</span><div class="row"><button class="btn" data-toast="renamed">rename</button><button class="btn" data-toast="branched">branch</button><button class="btn" data-toast="chat deleted" data-undo>delete</button></div></div>
+<div class="li"><span class="li-tx">week plan · 11 messages</span><span class="li-tm">Sun</span><div class="row"><button class="btn" data-toast="renamed">rename</button><button class="btn" data-toast="branched">branch</button><button class="btn" data-toast="chat deleted" data-undo>delete</button></div></div>
+</div>
+</div>
+
+<div class="card" data-ask="chat-17">
+<h3>Working…<span class="ask">chat-17</span></h3>
+<div class="list">
+<div class="li"><span class="li-tx">reading the week…</span><span class="li-tag c-gr">done</span></div>
+<div class="li"><span class="li-tx">moving gym to 17:30…</span><span class="li-tag">running</span></div>
+<div class="li"><span class="li-tx">checking the school timetable…</span><span class="li-tag">next</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="chat-18">
+<h3>What memory keeps<span class="ask">chat-18</span></h3>
+<p class="lede">the plan, the ticks, the lanes</p>
+<p class="note">private colour and personal notes stay out of memory and out of the prompt</p>
+</div>
+
+<div class="card" data-ask="chat-20">
+<h3>Clean replies<span class="ask">chat-20</span></h3>
+<div class="cbub">Moved the gym to 17:30.</div>
+<p class="note">no raw model ids, no request paths, no session codes in chat</p>
+</div>
+
+<div class="card" data-ask="chat-21">
+<h3>Model pick<span class="ask">chat-21</span></h3>
+<div class="setrow"><span>model for chat</span><span class="tag c-cy">balanced</span></div>
+<p class="note">if a saved model is removed, the next one is used and this line updates. no error</p>
+</div>
+
+<div class="card" data-ask="chat-22">
+<h3>Recall<span class="ask">chat-22</span></h3>
+<input class="inp" placeholder="search everything you said" aria-label="recall search">
+<div class="list">
+<div class="li"><span class="li-tm">12.12</span><span class="li-tx">gym time moved to the evening</span><span class="li-tag">chat</span></div>
+<div class="li"><span class="li-tm">09.12</span><span class="li-tx">physics review set for Thursday</span><span class="li-tag">chat</span></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s-look" hidden>
+<div class="sec-head"><span class="snum">13</span><h2 class="sec-title">Look &amp; feel</h2><span class="sec-sub">a dark theme, clear colours, and how it feels in the hand</span></div>
+
+<div class="card" data-ask="look-1"><span class="ask">look-1</span>
+<h3>Dark theme</h3>
+<p class="note">easy on the eyes at night; text stays sharp.</p>
+<div class="card inset"><h4>Physics</h4><p>Lab report, due Thursday</p><div class="row"><span class="tag c-cy">school</span><span class="mono dim">14:00</span></div></div>
+</div>
+
+<div class="card" data-ask="look-2"><span class="ask">look-2</span>
+<h3>Progress bars</h3>
+<div class="pbar c-cy"><i style="width:60%"></i></div>
+<div class="pbar"><i style="width:35%"></i></div>
+<p class="note">one bar per thing, one colour each, readable at a glance.</p>
+</div>
+
+<div class="card" data-ask="look-3"><span class="ask">look-3</span>
+<h3>Colour key</h3>
+<div class="list">
+<div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--or);flex:none"></i><span class="li-tx">orange: now and next</span></div>
+<div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--cy);flex:none"></i><span class="li-tx">cyan: school and study</span></div>
+<div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--vi);flex:none"></i><span class="li-tx">violet: body and home</span></div>
+<div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gr);flex:none"></i><span class="li-tx">green: done, only that</span></div>
+</div>
+<p class="note">everything else stays grey, so the colours stand out.</p>
+</div>
+
+<div class="setrow" data-ask="look-4"><span class="ask">look-4</span>
+<span>haptics<br><span class="note">felt on the phone: a short tick on each tap</span></span>
+<button class="sw" role="switch" aria-checked="true" aria-label="haptics"></button>
+</div>
+
+<div class="setrow" data-ask="look-5"><span class="ask">look-5</span>
+<span>gyro tilt<br><span class="note">cards tilt slightly with the phone</span></span>
+<button class="sw" role="switch" aria-checked="true" aria-label="gyro tilt"></button>
+</div>
+
+<div class="card" data-ask="look-6"><span class="ask">look-6</span>
+<h3>Fewer taps</h3>
+<div class="list">
+<div class="li"><span class="li-tm">1</span><span class="li-tx">tick an item</span></div>
+<div class="li"><span class="li-tm">1</span><span class="li-tx">log a mood</span></div>
+<div class="li"><span class="li-tm">2</span><span class="li-tx">add a block</span></div>
+<div class="li"><span class="li-tm">1</span><span class="li-tx">change bandwidth</span></div>
+<div class="li"><span class="li-tm">1</span><span class="li-tx">undo</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="look-7"><span class="ask">look-7</span>
+<h3>Keyboard friendly</h3>
+<p class="note">a clear outline shows where you are when you use the keyboard. press tab to see it.</p>
+<div class="row"><button class="btn">focus me</button></div>
+</div>
+
+<div class="card" data-ask="look-8"><span class="ask">look-8</span>
+<h3>Live diagram</h3>
+<div class="ch" data-type="graph" data-h="170" aria-label="what is moving right now"><script type="application/json">{"flow": true, "pick": "prog", "nodes": [{"id": "in", "label": "inbox", "x": 0.0, "y": 0.5, "color": "dim", "items": ["3 new from your dump"]}, {"id": "today", "label": "today", "x": 0.33, "y": 0.15, "color": "or", "items": ["5 things, 2 done"]}, {"id": "prog", "label": "in progress", "x": 0.66, "y": 0.85, "color": "cy", "items": ["study physics — since 13:42, 38 min in"]}, {"id": "done", "label": "done", "x": 1.0, "y": 0.5, "color": "gr", "items": ["Physics lesson", "reply to Sam"]}], "edges": [["in", "today"], ["today", "prog"], ["prog", "done"]]}</script></div><p class="ch-hint">tap a box</p>
+<p class="note">moving dots show what is in progress right now.</p>
+</div>
+
+<div class="card" data-ask="look-9"><span class="ask">look-9</span>
+<h3>font</h3>
+<div class="chips">
+<span class="chip on" data-pick style="font-family:Inter,sans-serif">Inter</span>
+<span class="chip" data-pick style="font-family:system-ui,sans-serif">system-ui</span>
+<span class="chip" data-pick style="font-family:Georgia,serif">Georgia</span>
+<span class="chip" data-pick style="font-family:ui-monospace,monospace">ui-monospace</span>
+</div>
+<p class="note">tap a font to try it. each name is written in its own font.</p>
+</div>
+
+<div class="card" data-ask="look-10"><span class="ask">look-10</span>
+<h3>Your words stay yours</h3>
+<div class="list">
+<div class="li"><span class="li-tx">Plan for today</span></div>
+<div class="li"><span class="li-tx">Next block: Maths</span></div>
+</div>
+<p class="cbub">„Najpierw powtórka, potem reszta.”</p>
+<p class="note">the app speaks English; a note you write in another language stays exactly as you wrote it.</p>
+</div>
+
+<div class="card" data-ask="look-11"><span class="ask">look-11</span>
+<h3>phone navigation</h3>
+<div style="max-width:240px;margin:0 auto;width:100%;border:1px solid var(--bd-hi);border-radius:24px;padding:12px 10px 0;display:flex;flex-direction:column;gap:10px">
+<div class="note" style="height:70px">Now · 14:20</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line2);padding-top:8px;font-size:12px;color:var(--dim)">
+<span style="text-align:center;color:var(--text);border-top:2px solid var(--or);margin-top:-9px;padding-top:6px">now</span>
+<span style="text-align:center">week</span>
+<span style="text-align:center">chat</span>
+<span style="text-align:center">mind</span>
+<span style="text-align:center">more</span>
+</div>
+</div>
+<p class="note">one bottom bar, five items. swipe left or right to move between tabs.</p>
+</div>
+
+<div class="card" data-ask="look-12"><span class="ask">look-12</span>
+<h3>Buttons that spring back</h3>
+<div class="row">
+<button class="btn" style="transition:transform .35s cubic-bezier(.34,1.56,.64,1)">press me</button>
+</div>
+<div style="border:1px solid var(--bd-top);border-radius:16px;padding:10px;background:var(--panel)">
+<div style="border:1px solid var(--line2);border-radius:6px;padding:10px;background:var(--panel2)"><span class="note">corners nest neatly inside each other</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="look-13"><span class="ask">look-13</span>
+<h3>Made for the phone</h3>
+<p class="note">every screen fits a phone, nothing hides off the edge.</p>
+<div class="card inset"><p style="overflow-wrap:anywhere">Long titles wrap at a word and never get cut mid-word, even at 412 px.</p></div>
+</div>
+</section>
+
+<section class="sec" id="s-settings" hidden>
+<div class="sec-head"><span class="snum">14</span><h2 class="sec-title">Settings &amp; levels</h2><span class="sec-sub">how much LMC may do on its own, and the health of every device.</span></div>
+
+<div class="card" data-ask="settings-1"><span class="ask">settings-1</span>
+<h3>autonomy level</h3>
+<div class="seg"><button class="on">auto</button><button>propose</button><button>ask</button><button>read-only</button></div>
+<p class="note">after a restart it starts in propose, to be safe, until you change it.</p>
+</div>
+
+<div class="card" data-ask="settings-2"><span class="ask">settings-2</span>
+<h3>per area</h3>
+<div class="setrow"><span>school</span><div class="seg"><button>takeover</button><button class="on">lead</button><button>help</button><button>hold</button><button>silent</button></div></div>
+<div class="setrow"><span>body</span><div class="seg"><button>takeover</button><button>lead</button><button class="on">help</button><button>hold</button><button>silent</button></div></div>
+<div class="setrow"><span>money</span><div class="seg"><button>takeover</button><button>lead</button><button>help</button><button class="on">hold</button><button>silent</button></div></div>
+<div class="setrow"><span>home</span><div class="seg"><button>takeover</button><button>lead</button><button class="on">help</button><button>hold</button><button>silent</button></div></div>
+<div class="setrow"><span>plans</span><div class="seg"><button class="on">takeover</button><button>lead</button><button>help</button><button>hold</button><button>silent</button></div></div>
+</div>
+
+<div class="card" data-ask="settings-3"><span class="ask">settings-3</span>
+<h3>battery guard</h3>
+<div class="stats">
+<div class="stat"><span>suspends at</span><b>10 %</b></div>
+<div class="stat"><span>warning before</span><b>60 s</b></div>
+</div>
+<p class="note">on battery, a warning shows 60 seconds before the device suspends.</p>
+</div>
+
+<div class="card" data-ask="settings-4"><span class="ask">settings-4</span>
+<h3>crash report</h3>
+<div class="row sp"><span class="dim">last unclean shutdown</span><span class="mono">19.12.2026 03:12</span></div>
+<div class="list">
+<div class="li"><span class="li-tx">open notes: saved</span></div>
+<div class="li"><span class="li-tx">today's plan: saved</span></div>
+<div class="li"><span class="li-tx">chat history: saved</span></div>
+</div>
+<p class="note">a short report is written on the next start.</p>
+</div>
+
+<div class="card" data-ask="settings-5"><span class="ask">settings-5</span>
+<h3>devices</h3>
+<div class="list">
+<div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">server laptop</span><span class="li-tag mono">14:19</span></div>
+<div class="li"><i style="width:9px;height:9px;border-radius:50%;border:1px solid var(--dim2);flex:none"></i><span class="li-tx">second PC</span><span class="li-tag mono">09.01 21:40</span></div>
+<div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">phone</span><span class="li-tag mono">14:20</span></div>
+<div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">network</span><span class="li-tag mono">14:20</span></div>
+<div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">file sync</span><span class="li-tag mono">14:18</span></div>
+</div>
+<p class="note">filled dot = online, hollow = off. last seen is shown on the right.</p>
+<div class="row"><button class="btn" data-toast="moving the brain to the second PC, about 1 minute" data-undo>move the brain</button></div>
+</div>
+
+<div class="card" data-ask="settings-6"><span class="ask">settings-6</span>
+<h3>backup health</h3>
+<div class="stats">
+<div class="stat"><span>last snapshot</span><b>02:00</b></div>
+<div class="stat"><span>offsite copy</span><b>not yet</b></div>
+</div>
+</div>
+
+<div class="card" data-ask="settings-7"><span class="ask">settings-7</span>
+<h3>security</h3>
+<div class="row sp"><span class="dim">active sessions</span><span class="mono">2</span></div>
+<div class="row sp"><span class="dim">rate limit</span><span>on</span></div>
+<div class="row sp"><span class="dim">last sign-in</span><span class="mono">Mon 11.01 08:05</span></div>
+</div>
+
+<div class="card" data-ask="settings-8"><span class="ask">settings-8</span>
+<h3>app updates</h3>
+<div class="row sp"><span class="dim">installed</span><span class="mono">2.9.110</span></div>
+<div class="row sp"><span class="dim">available</span><span class="mono">2.9.112</span></div>
+<div class="row"><button class="btn pri" data-toast="update starts tonight, after 00:00">update</button></div>
+</div>
+
+<div class="card" data-ask="settings-9"><span class="ask">settings-9</span>
+<h3>what LMC believes about you</h3>
+<div class="list">
+<div class="li"><span class="li-tx">prefers short plans<br><span class="note">from: chat, 03.01</span></span><button class="btn" data-toast="belief deleted" data-undo>delete</button></div>
+<div class="li"><span class="li-tx">best focus before 11:00<br><span class="note">from: check-ins, 10.01</span></span><button class="btn" data-toast="belief deleted" data-undo>delete</button></div>
+<div class="li"><span class="li-tx">gym on Tuesday after school<br><span class="note">from: your block plan, 06.01</span></span><button class="btn" data-toast="belief deleted" data-undo>delete</button></div>
+</div>
+<p class="note">each belief shows where it came from. you can delete any of them.</p>
+</div>
+
+<div class="card" data-ask="settings-10"><span class="ask">settings-10</span>
+<h3>phone access</h3>
+<div class="setrow"><span>calendar</span><button class="sw" role="switch" aria-checked="false" aria-label="calendar access"></button></div>
+<div class="setrow"><span>location</span><button class="sw" role="switch" aria-checked="true" aria-label="location access"></button></div>
+<div class="setrow"><span>notifications</span><button class="sw" role="switch" aria-checked="true" aria-label="notifications access"></button></div>
+<div class="setrow"><span>messages</span><span class="tag">never</span></div>
+<p class="note">an allow-list. nothing is on unless it is marked on here.</p>
+</div>
+
+<div class="card" data-ask="settings-11"><span class="ask">settings-11</span>
+<h3>look settings</h3>
+<div class="setrow"><span>look</span><div class="seg"><button class="on">classic</button><button>refined</button></div></div>
+<div class="setrow"><span>motion</span><button class="sw" role="switch" aria-checked="true" aria-label="motion"></button></div>
+<div class="setrow"><span>haptics</span><button class="sw" role="switch" aria-checked="true" aria-label="haptics on"></button></div>
+<div class="setrow"><span>gyro</span><button class="sw" role="switch" aria-checked="true" aria-label="gyro on"></button></div>
+<div class="setrow"><span>model</span><div class="seg"><button class="on">auto</button><button>fast</button><button>careful</button></div></div>
+</div>
+
+<div class="card" data-ask="settings-12"><span class="ask">settings-12</span>
+<h3>usage quota</h3>
+<div class="row sp"><span class="dim">5-hour window</span><span class="mono">42 %</span></div>
+<div style="position:relative"><div class="pbar"><i style="width:42%"></i></div><span style="position:absolute;left:58%;top:-5px;height:16px;width:2px;background:var(--text)"></span></div>
+<div class="row sp"><span class="dim">weekly</span><span class="mono">61 %</span></div>
+<div style="position:relative"><div class="pbar c-cy"><i style="width:61%"></i></div><span style="position:absolute;left:58%;top:-5px;height:16px;width:2px;background:var(--text)"></span></div>
+<p class="note">the white mark is now. bars left of it are used, bars right of it are still ahead.</p>
+</div>
+
+<div class="card" data-ask="settings-13"><span class="ask">settings-13</span>
+<h3>unfinished screens</h3>
+<div class="setrow"><span>show unfinished screens<br><span class="note">off = finished screens only. on = the rest, each marked</span></span><button class="sw" role="switch" aria-checked="false" aria-label="show unfinished screens"></button></div>
+</div>
+
+<div class="card" data-ask="settings-14"><span class="ask">settings-14</span>
+<h3>request log</h3>
+<div class="list">
+<div class="tick done"><span class="box"></span><span class="tx">check the backup every week</span></div>
+<div class="tick done"><span class="box"></span><span class="tx">keep bandwidth at low on school days</span></div>
+<div class="tick"><span class="box"></span><span class="tx">show the quota before long jobs</span></div>
+</div>
+<p class="note">every request you make is listed and ticked once it is done, so nothing gets lost.</p>
+</div>
+
+<div class="card" data-ask="settings-15"><span class="ask">settings-15</span>
+<h3>assistant activity</h3>
+<p class="note">the assistant uses the same buttons you do, and every action it takes is listed here.</p>
+<div class="list">
+<div class="li"><span class="li-tm">14:02</span><span class="li-tx">agent: checked the backup</span></div>
+<div class="li"><span class="li-tm">13:40</span><span class="li-tx">agent: moved one block to 16:00</span></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s-pc" hidden>
+<div class="sec-head"><span class="snum">15</span><h2 class="sec-title">The PC app</h2><span class="sec-sub">the same app on a big screen, with everything in view.</span></div>
+
+<div class="card" data-ask="pc-1"><span class="ask">pc-1</span>
+<h3>phone first</h3>
+<svg viewBox="0 0 320 140" width="100%" role="img" aria-label="a phone outline next to a wide window outline">
+<rect x="20" y="10" width="60" height="120" rx="10" fill="none" style="stroke:var(--dim2)" stroke-width="1.5"/>
+<rect x="110" y="20" width="200" height="110" rx="8" fill="none" style="stroke:var(--dim2)" stroke-width="1.5"/>
+<line x1="110" y1="36" x2="310" y2="36" style="stroke:var(--line2)"/>
+</svg>
+<p class="note">the phone comes first. the same screens grow into a window on the PC.</p>
+</div>
+
+<div class="card" data-ask="pc-2"><span class="ask">pc-2</span>
+<h3>layout preview</h3>
+<div class="scrollx">
+<div style="width:560px;display:flex;gap:10px;border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--panel)">
+<div style="width:120px;display:flex;flex-direction:column;gap:6px;flex:none">
+<span class="note" style="color:var(--text)">Now</span><span class="note">Week</span><span class="note">Body</span><span class="note">Money</span><span class="note">Mind</span>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="card inset"><span class="note">Now</span><span>Physics study</span></div>
+<div class="card inset"><span class="note">Next</span><span>Gym 17:30</span></div>
+<div class="card inset"><span class="note">Done</span><span>Maths set</span></div>
+</div>
+</div>
+</div>
+<p class="note">sidebar on the left, three columns of short cards.</p>
+</div>
+
+<div class="card" data-ask="pc-3"><span class="ask">pc-3</span>
+<h3>a calm native window</h3>
+<div style="border:1px solid var(--bd-top);border-radius:12px;overflow:hidden;background:var(--bg)">
+<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)">
+<i style="width:9px;height:9px;border-radius:50%;border:1px solid var(--dim2)"></i>
+<i style="width:9px;height:9px;border-radius:50%;border:1px solid var(--dim2)"></i>
+<i style="width:9px;height:9px;border-radius:50%;border:1px solid var(--dim2)"></i>
+<span class="note" style="margin-left:8px">LMC</span>
+</div>
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);min-height:120px">
+<div style="border-right:1px solid var(--line);padding:10px;font-size:13px;color:var(--dim)">Now<br>Week<br>Chat</div>
+<div style="padding:10px;font-size:14px;color:var(--soft)">Next: Gym 17:30<br><span class="note">no extra panels, no tables</span></div>
+</div>
+</div>
+</div>
+
+<div class="card" data-ask="pc-4"><span class="ask">pc-4</span>
+<h3>built with React</h3>
+<p class="note">built with React; it runs in any modern browser.</p>
+</div>
+
+<div class="card" data-ask="pc-5"><span class="ask">pc-5</span>
+<h3>uncrowded at phone width</h3>
+<div class="row"><button class="btn">Now</button><button class="btn">Week</button><button class="btn">Chat</button></div>
+<p class="note">on a phone, a row holds three buttons at most; the rest is one tap away.</p>
+</div>
+
+<div class="card" data-ask="pc-6"><span class="ask">pc-6</span>
+<h3>repeating screens merged</h3>
+<div class="stats">
+<div class="stat"><span>before</span><b>23 screens</b></div>
+<div class="stat"><span>after</span><b>15 screens</b></div>
+</div>
+<div class="grid2">
+<div class="list"><span class="lbl">before</span><div class="li"><span class="li-tx">Timer</span></div><div class="li"><span class="li-tx">Tokens</span></div><div class="li"><span class="li-tx">Dump</span></div></div>
+<div class="list"><span class="lbl">after</span><div class="li"><span class="li-tx">Now (timer inside)</span></div><div class="li"><span class="li-tx">Mind (dump inside)</span></div><div class="li"><span class="li-tx">Body</span></div></div>
+</div>
+</div>
+
+<div class="card" data-ask="pc-7"><span class="ask">pc-7</span>
+<h3>crisp text, zoom</h3>
+<div class="seg"><button>100 %</button><button class="on">115 %</button><button>125 %</button></div>
+<p class="note">text stays sharp at every zoom step.</p>
+</div>
+
+<div class="card" data-ask="pc-8"><span class="ask">pc-8</span>
+<h3>overview</h3>
+<div class="ov">
+<div class="ovc"><b>Now</b><span>Physics study</span><span class="mono">14:20</span></div>
+<div class="ovc"><b>Week</b><span>6 blocks this week</span><span class="mono">Mon–Fri</span></div>
+<div class="ovc"><b>Body</b><span>gym at 17:30</span><span class="mono">45 m</span></div>
+<div class="ovc"><b>Money</b><span>nothing due this week</span><span class="mono">0</span></div>
+<div class="ovc"><b>Mind</b><span>3 beliefs to check</span><span class="mono">3</span></div>
+<div class="ovc"><b>Plans</b><span>final exam in May</span><span class="mono">110 days</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="pc-9"><span class="ask">pc-9</span>
+<h3>desktop app window</h3>
+<div class="row sp"><span class="dim">server</span><span>found on the home network</span></div>
+<div class="row sp"><span class="dim">status</span><span class="mono">connected 14:20</span></div>
+<p class="note">no setup: the app finds the server by itself.</p>
+</div>
+
+<div class="setrow" data-ask="pc-10"><span class="ask">pc-10</span>
+<span>start with the PC<br><span class="note">opens the app when you sign in</span></span>
+<button class="sw" role="switch" aria-checked="true" aria-label="start with the PC"></button>
+</div>
+
+<div class="card" data-ask="pc-11"><span class="ask">pc-11</span>
+<h3>concept pages, inside the app</h3>
+<div class="list">
+<div class="li"><span class="li-tx">Mood cube</span><span class="tag">in the app</span></div>
+<div class="li"><span class="li-tx">Crossroads</span><span class="tag">in the app</span></div>
+<div class="li"><span class="li-tx">Life in months</span><span class="tag">in the app</span></div>
+<div class="li"><span class="li-tx">Branches</span><span class="tag">in the app</span></div>
+<div class="li"><span class="li-tx">Pace</span><span class="tag">in the app</span></div>
+<div class="li"><span class="li-tx">Events</span><span class="tag">in the app</span></div>
+</div>
+</div>
+
+<div class="card" data-ask="pc-12"><span class="ask">pc-12</span>
+<h3>always up to date</h3>
+<p class="note">updates arrive as they are ready, with no big release day.</p>
+</div>
+
+<div class="card lit" data-ask="pc-13"><span class="ask">pc-13</span>
+<h3>every feature, one demo</h3>
+<p class="note">every planned feature has a screen here, with sample data.</p>
+<div class="row"><button class="btn pri" data-go="s-overview">open overview</button></div>
+</div>
+
+<div class="card" data-ask="pc-14"><span class="ask">pc-14</span>
+<h3>one app everywhere</h3>
+<p class="note">the PC app is the same app as on the phone, shown bigger.</p>
+</div>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast" hidden><span id="toast-tx"></span><button id="toast-undo" hidden>undo</button></div>
+<script>
+(function(){
+  var nav=document.getElementById('nav'), main=document.getElementById('main');
+  function show(id){
+    var sec=document.getElementById(id); if(!sec) return;
+    main.querySelectorAll(':scope > section').forEach(function(s){ s.hidden=(s.id!==id); });
+    nav.querySelectorAll('.nbtn').forEach(function(b){
+      var on=b.getAttribute('data-s')===id; b.classList.toggle('on',on);
+      if(on){ b.setAttribute('aria-current','page'); if(b.scrollIntoView&&window.innerWidth<900) b.scrollIntoView({block:'nearest',inline:'center'}); }
+      else b.removeAttribute('aria-current');
+    });
+    try{ if(location.hash!=='#'+id) history.replaceState(null,'','#'+id); }catch(e){}  /* sandboxed previews (srcdoc) refuse history writes */
+  }
+  document.addEventListener('click',function(e){
+    var go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); show(go.getAttribute('data-go')); window.scrollTo(0,0); return; }
+    var nb=e.target.closest('.nbtn'); if(nb){ show(nb.getAttribute('data-s')); window.scrollTo(0,0); return; }
+    var t=e.target.closest('.tick'); if(t && !t.hasAttribute('data-static')){ t.classList.toggle('done'); return; }
+    var sb=e.target.closest('.seg button'); if(sb){
+      sb.parentNode.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===sb); });
+      var p=sb.getAttribute('data-show'), g=sb.parentNode.getAttribute('data-group');
+      if(p&&g){ document.querySelectorAll('[data-panel="'+g+'"]').forEach(function(el){ el.hidden=(el.id!==p); }); }
+    }
+    var sw=e.target.closest('.sw'); if(sw){ sw.setAttribute('aria-checked', sw.getAttribute('aria-checked')==='true'?'false':'true'); }
+    var ch=e.target.closest('.chip[data-pick]'); if(ch){ ch.parentNode.querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on',x===ch); }); }
+    var ex=e.target.closest('[data-expand]'); if(ex){ var el=document.getElementById(ex.getAttribute('data-expand')); if(el){ el.hidden=!el.hidden; if(ex.hasAttribute('aria-expanded')) ex.setAttribute('aria-expanded',el.hidden?'false':'true'); } }
+    var to=e.target.closest('[data-toast]'); if(to){ toast(to.getAttribute('data-toast'), to.hasAttribute('data-undo')); }
+  });
+  var tt=null;
+  function toast(msg,undo){
+    var t=document.getElementById('toast'); document.getElementById('toast-tx').textContent=msg;
+    document.getElementById('toast-undo').hidden=!undo; t.hidden=false; clearTimeout(tt); tt=setTimeout(function(){ t.hidden=true; },2600);
+  }
+  document.getElementById('toast-undo').addEventListener('click',function(){ toast('undone',false); });
+  var ab=document.getElementById('asks-btn');
+  ab.addEventListener('click',function(){ var on=!document.body.classList.contains('show-asks'); document.body.classList.toggle('show-asks',on); ab.setAttribute('aria-pressed',on?'true':'false'); });
+  window.LMCDEMO={show:show,toast:toast};
+  var h=(location.hash||'').slice(1); show(document.getElementById(h)?h:'s-overview');
+  document.querySelectorAll('a[data-keep-hash]').forEach(function(a){ a.addEventListener('click',function(){ a.href=a.href.split('#')[0]+location.hash; }); });
+})();
+</script>
+<script>
+/* charts.js — one interactive chart engine for LMC_DEMO_FULL_2112 (written by the mirror, 21.12, after his "the graphs … not interactable at all").
+   Every chart: a div.ch with data-type (line, bars, heat, stack, ring, wave, graph, route, tower) and data-h, holding its data as an application/json script tag.
+   Drawn at the container's real pixel width (text stays 11–12 px at any screen), redrawn on resize, hover/touch shows values. */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var C={or:'#e8820c',cy:'#38bdf8',vi:'#a78bfa',gr:'#22c55e',dim:'#8a8a90',dim2:'#6f6f76',line:'#26262a',line1:'#1f1f23',text:'#e8e8ea',soft:'#d7d7db',bg:'#0e0e10',panel:'#121214',red:'#d9606d'};
+  var RGBA={or:'232,130,12',cy:'56,189,248',vi:'167,139,250',gr:'34,197,94',dim:'138,138,144'};
+  var PL=(document.documentElement.lang||'').slice(0,2)==='pl';
+  var S=PL?{ago:' min temu',tpm:' tokenów / min',total:'razem',exp:'oczekiwane',none:'nic nie zapisano — to w porządku',done1:' rzecz zrobiona',doneN:' rzeczy zrobione',free:'wolne',stayed:'pobyt',day:'dzień ',err:'błąd danych wykresu'}
+             :{ago:' min ago',tpm:' tokens / min',total:'total',exp:'expected',none:'nothing logged — that is fine',done1:' thing done',doneN:' things done',free:'free',stayed:'stayed',day:'day ',err:'chart data error'};
+  function col(k){ return C[k]||k||C.or; }
+  function rgba(k,a){ return 'rgba('+(RGBA[k]||RGBA.dim)+','+a+')'; }
+  function E(n,a,p){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+  function T(p,x,y,s,a){ var o={x:x,y:y,'font-size':11,fill:C.dim,'font-family':"'Inter',system-ui,sans-serif"}; for(var k in (a||{})) o[k]=a[k]; var t=E('text',o,p); t.textContent=s; return t; }
+  function M(p,x,y,s,a){ a=a||{}; a['font-family']="'JetBrains Mono',ui-monospace,monospace"; return T(p,x,y,s,a); }
+  function fmt(v,d){ if(typeof v!=='number') return v; if(d==null) d=(Math.abs(v)<10&&Math.round(v)!==v)?1:0; var p=v.toFixed(d).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,PL?'\u00a0':','); return p.join(PL?',':'.'); }
+  function nice(lo,hi,count){ var raw=(hi-lo)/count, mag=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/mag, step=(f<1.5?1:f<3?2:f<7?5:10)*mag, out=[];
+    for(var v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) out.push(+v.toFixed(8)); return {t:out,d:step<1?1:0}; }
+  function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+  function tip(el,html,x,y){
+    var t=el.querySelector('.ch-tip'); t.innerHTML=html; t.hidden=false;
+    var W=el.clientWidth, tw=t.offsetWidth, left=Math.min(Math.max(4,x-tw/2),W-tw-4);
+    t.style.left=left+'px'; t.style.top=Math.max(0,y-t.offsetHeight-10)+'px';
+  }
+  function untip(el){ var t=el.querySelector('.ch-tip'); if(t) t.hidden=true; }
+  function det(el,html){ var d=el.querySelector('.ch-det'); if(d){ d.innerHTML=html; d.hidden=!html; } }
+  function legend(el,d,redraw){
+    var lg=el.querySelector('.ch-leg'); if(!lg) return;
+    var items=(d.series||d.stacks||[]); if(items.length<2 && !d.legend){ lg.hidden=true; return; }
+    lg.hidden=false; lg.innerHTML='';
+    items.forEach(function(s,i){
+      var b=document.createElement('button'); b.type='button'; b.className='ch-lb'+(s.off?' off':'');
+      b.innerHTML='<i style="background:'+col(s.color)+(s.dash?';opacity:.6':'')+'"></i>'+esc(s.name);
+      b.addEventListener('click',function(){ s.off=!s.off; if(items.every(function(x){return x.off;})) s.off=false; redraw(); });
+      lg.appendChild(b);
+    });
+  }
+  function ptr(svg,fn,leave){
+    function at(e){ var r=svg.getBoundingClientRect(); fn(e.clientX-r.left,e.clientY-r.top,e); }
+    svg.addEventListener('pointermove',at); svg.addEventListener('pointerdown',at);
+    svg.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse' && leave) leave(); });
+  }
+
+  /* ── line: series + optional band, target, marker; scrub shows every value at that point ── */
+  function line(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), L=d.padL||36, R=14, Tp=d.marker?24:12, B=24;
+    var n=d.x.length, sx=function(i){ return L+i*(W-L-R)/Math.max(1,n-1); };
+    var vals=[]; (d.series||[]).forEach(function(s){ if(!s.off) s.pts.forEach(function(v){ if(v!=null) vals.push(v); }); });
+    if(d.band){ vals=vals.concat(d.band.lo,d.band.hi); } if(d.target!=null) vals.push(d.target.y);
+    var lo=d.ymin!=null?d.ymin:Math.min.apply(null,vals), hi=d.ymax!=null?d.ymax:Math.max.apply(null,vals); if(hi===lo){ hi+=1; lo-=1; }
+    var pad=(hi-lo)*0.1; if(d.ymin==null) lo-=pad; if(d.ymax==null) hi+=pad;
+    var sy=function(v){ return Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo)); };
+    var nk=nice(lo,hi,3); nk.t.forEach(function(gv){ var gy=sy(gv); if(gy<Tp-2||gy>H-B+2) return; E('line',{x1:L,x2:W-R,y1:gy,y2:gy,stroke:C.line1},svg); M(svg,L-6,gy+4,fmt(gv,nk.d),{'text-anchor':'end','font-size':10,fill:C.dim2}); });
+    var step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L-R)/64))));
+    for(var i=0;i<n;i+=step) T(svg,sx(i),H-7,d.x[i],{'text-anchor':i===0?'start':'middle',fill:C.dim2});
+    if(d.band){ var pts=[]; d.band.hi.forEach(function(v,i){ pts.push(sx(i)+','+sy(v)); }); for(var j=n-1;j>=0;j--) pts.push(sx(j)+','+sy(d.band.lo[j]));
+      E('polygon',{points:pts.join(' '),fill:rgba(d.band.color||'dim',.12),stroke:rgba(d.band.color||'dim',.35),'stroke-width':1},svg);
+      if(d.band.name) T(svg,W-R-4,sy(d.band.hi[n-1])-6,d.band.name,{'text-anchor':'end'}); }
+    if(d.target!=null){ var ty=sy(d.target.y); E('line',{x1:L,x2:W-R,y1:ty,y2:ty,stroke:C.dim2,'stroke-dasharray':'4 4'},svg); T(svg,W-R,ty-5,d.target.label||'',{'text-anchor':'end'}); }
+    if(d.marker){ var mx=sx(d.marker.i); E('line',{x1:mx,x2:mx,y1:Tp-4,y2:H-B,stroke:col(d.marker.color||'dim2'),'stroke-dasharray':'3 4'},svg); T(svg,mx,Tp-8,d.marker.label,{'text-anchor':mx>W-60?'end':'middle',fill:col(d.marker.color||'dim')}); }
+    (d.series||[]).forEach(function(s){ if(s.off) return; var p='', last=null;
+      s.pts.forEach(function(v,i){ if(v==null) return; p+=(last==null?'M':'L')+sx(i).toFixed(1)+' '+sy(v).toFixed(1); last=i; });
+      if(s.area){ E('path',{d:p+'L'+sx(last)+' '+(H-B)+'L'+sx(s.pts.findIndex(function(v){return v!=null;}))+' '+(H-B)+'Z',fill:rgba(s.color||'or',.1),stroke:'none'},svg); }
+      E('path',{d:p,fill:'none',stroke:col(s.color),'stroke-width':s.w||2,'stroke-dasharray':s.dash?'5 5':'','stroke-linejoin':'round','stroke-linecap':'round',opacity:s.dash?.7:1},svg);
+      if(s.dot!==false && last!=null) E('circle',{cx:sx(last),cy:sy(s.pts[last]),r:3.5,fill:col(s.color)},svg); });
+    var cross=E('line',{y1:Tp,y2:H-B,stroke:C.dim2,opacity:0},svg), dots=[];
+    E('rect',{x:0,y:0,width:W,height:H,fill:'transparent'},svg);
+    ptr(svg,function(x){ var i=Math.round((x-L)/((W-L-R)/Math.max(1,n-1))); i=Math.max(0,Math.min(n-1,i));
+      cross.setAttribute('x1',sx(i)); cross.setAttribute('x2',sx(i)); cross.setAttribute('opacity',1);
+      dots.forEach(function(o){ o.remove(); }); dots=[];
+      var h='<b>'+esc(d.x[i])+'</b>';
+      if(d.band) h+='<span>'+esc(d.band.tip||S.exp)+' <b>'+fmt(d.band.lo[i],d.yd)+'–'+fmt(d.band.hi[i],d.yd)+'</b>'+(d.unit?' '+esc(d.unit):'')+'</span>';
+      (d.series||[]).forEach(function(s){ var v=s.pts[i]; if(s.off||v==null) return; dots.push(E('circle',{cx:sx(i),cy:sy(v),r:4.5,fill:col(s.color),stroke:C.bg,'stroke-width':2},svg));
+        h+='<span><i style="background:'+col(s.color)+'"></i>'+esc(s.name||'')+' <b>'+fmt(v,d.yd)+'</b>'+(d.unit?' '+esc(d.unit):'')+'</span>'; });
+      if(d.notes && d.notes[i]) h+='<span>'+esc(d.notes[i])+'</span>';
+      tip(el,h,sx(i),Tp+10);
+    },function(){ cross.setAttribute('opacity',0); dots.forEach(function(o){o.remove();}); untip(el); });
+    return svg;
+  }
+
+  /* ── bars: stacked or single, vertical or horizontal; tap a bar for its numbers ── */
+  function bars(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), st=d.stacks.filter(function(s){return !s.off;}), n=d.cats.length;
+    var tot=d.cats.map(function(_,i){ return st.reduce(function(a,s){ return a+(s.vals[i]||0); },0); });
+    var mx=d.max||Math.max.apply(null,tot.concat(d.target?[d.target.y]:[]))*1.08, rects=[];
+    if(d.horiz){
+      var L=d.padL||110, R=56, rh=Math.min(26,(H-8)/n), gap=rh*0.35;
+      d.cats.forEach(function(c,i){ var y=6+i*rh, x=L, bw=rh-gap; T(svg,L-10,y+bw/2+4,c,{'text-anchor':'end',fill:C.soft,'font-size':12});
+        E('rect',{x:L,y:y,width:W-L-R,height:bw,rx:3,fill:C.panel},svg);
+        st.forEach(function(s){ var w=(W-L-R)*(s.vals[i]||0)/mx; var r=E('rect',{x:x,y:y,width:Math.max(0,w),height:bw,rx:3,fill:col(s.color)},svg); x+=w; rects.push([r,i]); });
+        M(svg,W-R+8,y+bw/2+4,fmt(tot[i])+(d.unit?' '+d.unit:''),{fill:C.soft,'font-size':11}); });
+    } else {
+      var L2=d.padL||30, B=22, Tp=10, bwid=(W-L2-8)/n, bw2=Math.min(46,bwid*0.62), sy=function(v){ return (H-B-Tp)*v/mx; };
+      var nb=nice(0,mx/1.08,2); nb.t.forEach(function(v){ if(!v) return; var gy=H-B-sy(v); E('line',{x1:L2,x2:W-8,y1:gy,y2:gy,stroke:C.line1},svg); M(svg,L2-5,gy+4,fmt(v,nb.d),{'text-anchor':'end','font-size':10,fill:C.dim2}); });
+      var lstep=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L2)/40))));
+      d.cats.forEach(function(c,i){ var cx=L2+bwid*(i+0.5), y=H-B; if(i%lstep===0) T(svg,cx,H-6,c,{'text-anchor':'middle',fill:C.dim2});
+        st.forEach(function(s){ var h=sy(s.vals[i]||0); y-=h; var r=E('rect',{x:cx-bw2/2,y:y,width:bw2,height:Math.max(0,h),fill:col(s.color),rx:2},svg); rects.push([r,i]); }); });
+      if(d.target){ var ty=H-B-sy(d.target.y); E('line',{x1:L2,x2:W-8,y1:ty,y2:ty,stroke:C.dim,'stroke-dasharray':'4 4'},svg); T(svg,W-8,ty-5,d.target.label,{'text-anchor':'end'}); }
+    }
+    E('rect',{x:0,y:0,width:W,height:H,fill:'transparent'},svg);
+    function pick(i,x,y){ rects.forEach(function(o){ o[0].setAttribute('opacity',o[1]===i?1:.38); });
+      var h='<b>'+esc(d.cats[i])+'</b>'; st.forEach(function(s){ h+='<span><i style="background:'+col(s.color)+'"></i>'+esc(s.name)+' <b>'+fmt(s.vals[i]||0,d.yd)+'</b>'+(d.unit?' '+esc(d.unit):'')+'</span>'; });
+      if(st.length>1) h+='<span>'+S.total+' <b>'+fmt(tot[i],d.yd)+'</b>'+(d.unit?' '+esc(d.unit):'')+'</span>';
+      if(d.notes && d.notes[i]) h+='<span>'+esc(d.notes[i])+'</span>'; tip(el,h,x,y); }
+    ptr(svg,function(x,y){ var i;
+      if(d.horiz){ var rh=Math.min(26,(H-8)/n); i=Math.floor((y-6)/rh); } else { i=Math.floor((x-(d.padL||30))/((W-(d.padL||30)-8)/n)); }
+      if(i<0||i>=n) return; pick(i,x,y); },function(){ rects.forEach(function(o){ o[0].setAttribute('opacity',1); }); untip(el); });
+    return svg;
+  }
+
+  /* ── heat: a day grid that only grows; tap a day ── */
+  function heat(el,d,W,H){
+    var cols=7, rows=Math.ceil(d.vals.length/cols), gap=4, L=d.weeks?42:6, cs=Math.min(30,(Math.min(W,360)-L-gap*(cols-1))/cols), Tp=16;
+    var svg=E('svg',{width:W,height:Tp+rows*(cs+gap)+4,viewBox:'0 0 '+W+' '+(Tp+rows*(cs+gap)+4)});
+    var lv=['#1a1a1f','rgba(34,197,94,.28)','rgba(34,197,94,.52)','rgba(34,197,94,.78)','#22c55e'], cells=[];
+    (PL?'PWŚCPSN':'MTWTFSS').split('').forEach(function(ch,i){ T(svg,L+i*(cs+gap)+cs/2,11,ch,{'text-anchor':'middle',fill:C.dim2,'font-size':10}); });
+    for(var r=0;r<rows;r++){ T(svg,0,Tp+r*(cs+gap)+cs/2+4,d.weeks?d.weeks[r]:'',{fill:C.dim2,'font-size':10});
+      for(var c=0;c<cols;c++){ var k=r*cols+c; if(k>=d.vals.length) break;
+        cells.push(E('rect',{x:L+c*(cs+gap),y:Tp+r*(cs+gap),width:cs,height:cs,rx:4,fill:lv[d.vals[k]],stroke:'rgba(232,232,234,.06)'},svg)); } }
+    ptr(svg,function(x,y){ var c=Math.floor((x-L)/(cs+gap)), r=Math.floor((y-Tp)/(cs+gap)), k=r*cols+c; if(c<0||c>=cols||r<0||k>=d.vals.length) return;
+      cells.forEach(function(o,i){ o.setAttribute('stroke',i===k?C.text:'rgba(232,232,234,.06)'); });
+      tip(el,'<b>'+esc(d.days?d.days[k]:S.day+(k+1))+'</b><span>'+esc(d.notes&&d.notes[k]?d.notes[k]:(d.vals[k]?d.vals[k]+(d.vals[k]>1?S.doneN:S.done1):S.none))+'</span>',L+c*(cs+gap)+cs/2,Tp+r*(cs+gap));
+    },function(){ cells.forEach(function(o){ o.setAttribute('stroke','rgba(232,232,234,.06)'); }); untip(el); });
+    return svg;
+  }
+
+  /* ── stack: one bar split into parts (the 168 h week); tap a part ── */
+  function stack(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), tot=d.parts.reduce(function(a,p){return a+p.v;},0), x=0, segs=[];
+    d.parts.forEach(function(p){ var w=W*p.v/tot; segs.push([E('rect',{x:x+1,y:4,width:Math.max(0,w-2),height:H-8,rx:4,fill:col(p.color)},svg),p,x+w/2]);
+      var dark=['dim2','#26262a','dim','#5b5470'].indexOf(p.color)>=0; if(w>54) T(svg,x+w/2,H/2+4,p.name,{'text-anchor':'middle',fill:dark?C.soft:'#141417','font-weight':600}); x+=w; });
+    ptr(svg,function(px){ var s=segs.filter(function(o){ return px>=o[2]-W*o[1].v/tot/2 && px<=o[2]+W*o[1].v/tot/2; })[0]; if(!s) return;
+      segs.forEach(function(o){ o[0].setAttribute('opacity',o===s?1:.4); });
+      tip(el,'<b>'+esc(s[1].name)+'</b><span><b>'+fmt(s[1].v)+'</b> '+esc(d.unit||'')+' · '+Math.round(100*s[1].v/tot)+' %</span>'+(s[1].note?'<span>'+esc(s[1].note)+'</span>':''),s[2],4);
+    },function(){ segs.forEach(function(o){ o[0].setAttribute('opacity',1); }); untip(el); });
+    return svg;
+  }
+
+  /* ── ring: the day as a 24 h ring with blocks; tap an arc ── */
+  function ring(el,d,W,H){
+    var S=Math.min(W,H), cx=W/2, cy=S/2, r=S/2-16, svg=E('svg',{width:W,height:S,viewBox:'0 0 '+W+' '+S}), arcs=[];
+    function pt(h,rr){ var a=(h/24)*2*Math.PI-Math.PI/2; return [cx+rr*Math.cos(a),cy+rr*Math.sin(a)]; }
+    E('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:C.line,'stroke-width':14},svg);
+    for(var h=0;h<24;h+=6){ var p=pt(h,r+12); M(svg,p[0],p[1]+4,(h<10?'0':'')+h,{'text-anchor':'middle','font-size':10,fill:C.dim2}); }
+    d.arcs.forEach(function(a){ var p1=pt(a.from,r), p2=pt(a.to,r), big=((a.to-a.from+24)%24)>12?1:0;
+      arcs.push([E('path',{d:'M'+p1[0]+' '+p1[1]+' A'+r+' '+r+' 0 '+big+' 1 '+p2[0]+' '+p2[1],fill:'none',stroke:col(a.color),'stroke-width':14,'stroke-linecap':'butt'},svg),a]); });
+    if(d.snow){ for(var k=0;k<16;k++){ var sx0=cx-r+((k*53)%(2*r)), c0=E('circle',{cx:sx0,cy:-4,r:1.2+(k%3)*0.5,fill:'#d7d7db',opacity:.35},svg);
+      E('animate',{attributeName:'cy',from:-6,to:S+6,dur:(9+(k%5)*2)+'s',begin:(-k*1.3)+'s',repeatCount:'indefinite'},c0); } }
+    var hp=pt(d.now,r-18); E('line',{x1:cx,y1:cy,x2:hp[0],y2:hp[1],stroke:C.or,'stroke-width':2,'stroke-linecap':'round'},svg); E('circle',{cx:cx,cy:cy,r:3,fill:C.or},svg);
+    M(svg,cx,cy+22,d.nowLabel||'',{'text-anchor':'middle',fill:C.text,'font-size':13});
+    ptr(svg,function(x,y){ var a=Math.atan2(y-cy,x-cx)+Math.PI/2; if(a<0) a+=2*Math.PI; var h=a/(2*Math.PI)*24, dd=Math.hypot(x-cx,y-cy); if(dd>r+16) return;
+      var hit=arcs.filter(function(o){ var f=o[1].from,t=o[1].to; return f<=t?(h>=f&&h<=t):(h>=f||h<=t); })[0];
+      arcs.forEach(function(o){ o[0].setAttribute('opacity',!hit||o===hit?1:.35); });
+      var hh=Math.floor(h), mm=Math.floor((h-hh)*60); tip(el,hit?'<b>'+esc(hit[1].label)+'</b><span>'+esc(hit[1].time||'')+'</span>':'<b>'+(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+'</b><span>'+S.free+'</span>',x,y);
+    },function(){ arcs.forEach(function(o){ o[0].setAttribute('opacity',1); }); untip(el); });
+    return svg;
+  }
+
+  /* ── wave: the running timer as a smooth wave that keeps moving; scrub the last minutes ── */
+  function wave(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), path=E('path',{fill:'none',stroke:col(d.color),'stroke-width':2.5,'stroke-linecap':'round'},svg);
+    var base=E('line',{x1:0,x2:W,y1:H/2,y2:H/2,stroke:C.line1},svg), dot=E('circle',{r:5,fill:col(d.color)},svg), cross=E('line',{y1:6,y2:H-6,stroke:C.dim2,opacity:0},svg);
+    var mins=d.minutes||30, t0=performance.now(), held=null;
+    function rate(m){ return d.mid+d.amp*Math.sin(m/ (d.period||9) *2*Math.PI); }   // tokens per minute at minute m
+    function y(v){ return H/2-(v-d.mid)/d.amp*(H/2-14); }
+    function frame(){ if(!svg.isConnected) return; var now=d.at+(performance.now()-t0)/60000*(d.speed||6), p='';
+      for(var x=0;x<=W;x+=4){ var m=now-mins+mins*x/W; p+=(x?'L':'M')+x+' '+y(rate(m)).toFixed(1); }
+      path.setAttribute('d',p); dot.setAttribute('cx',W-2); dot.setAttribute('cy',y(rate(now)));
+      if(held!=null){ var m2=now-mins+mins*held/W; tip(el,'<b>'+fmt(Math.max(0,now-m2),0)+S.ago+'</b><span><b>'+fmt(rate(m2),0)+'</b>'+S.tpm+'</span>',held,y(rate(m2))); }
+      requestAnimationFrame(frame); }
+    ptr(svg,function(x){ held=x; cross.setAttribute('x1',x); cross.setAttribute('x2',x); cross.setAttribute('opacity',1); },function(){ held=null; cross.setAttribute('opacity',0); untip(el); });
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(frame); else { t0=performance.now(); frame(); }
+    return svg;
+  }
+
+  /* ── graph: nodes and links; tap a node to see what flows through it ── */
+  function graph(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), pos={}, nodes={}, eds=[];
+    d.nodes.forEach(function(n){ var tw=Math.max(50,n.label.length*7+22); pos[n.id]=[16+tw/2+(W-32-tw)*n.x, 18+(H-36)*n.y, tw]; });
+    d.edges.forEach(function(e){ var a=pos[e[0]], b=pos[e[1]]; eds.push([E('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.line,'stroke-width':1.5},svg),e]); });
+    d.nodes.forEach(function(n){ var p=pos[n.id], g=E('g',{style:'cursor:pointer'},svg), hh=n.round?34:28;
+      var r=E('rect',{x:p[0]-p[2]/2,y:p[1]-hh/2,width:p[2],height:hh,rx:n.round?hh/2:8,fill:C.panel,stroke:col(n.color||'dim2'),'stroke-width':1.5},g);
+      T(g,p[0],p[1]+4,n.label,{'text-anchor':'middle',fill:C.text,'font-size':12}); nodes[n.id]=[g,r,n];
+      g.addEventListener('click',function(){ pickN(n.id); }); });
+    function pickN(id){ var n=nodes[id][2];
+      eds.forEach(function(o){ var on=o[1][0]===id||o[1][1]===id; o[0].setAttribute('stroke',on?col(n.color||'or'):C.line1); o[0].setAttribute('stroke-width',on?2.5:1); });
+      Object.keys(nodes).forEach(function(k){ var on=k===id||d.edges.some(function(e){ return (e[0]===id&&e[1]===k)||(e[1]===id&&e[0]===k); }); nodes[k][0].setAttribute('opacity',on?1:.45); });
+      det(el,'<b>'+esc(n.label)+'</b>'+(n.note?' <span class="dim">· '+esc(n.note)+'</span>':'')+(n.items?'<ul>'+n.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>':'')); }
+    if(d.flow && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) d.edges.forEach(function(e,k){ var a=pos[e[0]], b=pos[e[1]];
+      var c0=E('circle',{r:3,fill:col(d.flowColor||'or'),opacity:.85},svg); E('animateMotion',{path:'M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1],dur:(3+k%3)+'s',begin:(-k*0.9)+'s',repeatCount:'indefinite'},c0); });
+    if(d.pick) pickN(d.pick);
+    return svg;
+  }
+
+  /* ── route: a small map with a trail and checkpoints; tap a stop for when and how long ── */
+  function route(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), P=function(p){ return [14+(W-28)*p[0],14+(H-28)*p[1]]; }, uid='m'+Math.random().toString(36).slice(2,7);
+    for(var gx=0;gx<6;gx++) E('line',{x1:14+(W-28)*gx/5,x2:14+(W-28)*gx/5,y1:0,y2:H,stroke:C.line1},svg);
+    for(var gy=0;gy<4;gy++) E('line',{x1:0,x2:W,y1:14+(H-28)*gy/3,y2:14+(H-28)*gy/3,stroke:C.line1},svg);
+    var tr=d.trail.map(P);
+    if(d.fog){ var m=E('mask',{id:uid},E('defs',{},svg)); E('rect',{x:0,y:0,width:W,height:H,fill:'white'},m);
+      tr.forEach(function(p){ E('circle',{cx:p[0],cy:p[1],r:22,fill:'black'},m); });
+      E('rect',{x:0,y:0,width:W,height:H,fill:'#0b0b0d',opacity:.86,mask:'url(#'+uid+')'},svg); }
+    E('polyline',{points:tr.map(function(p){return p[0]+','+p[1];}).join(' '),fill:'none',stroke:d.fog?C.dim:C.text,'stroke-width':d.fog?1.5:3,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':d.dash?'5 5':''},svg);
+    var st=[]; (d.stops||[]).forEach(function(s){ var p=P(s.at), g=E('g',{style:'cursor:pointer'},svg);
+      E('circle',{cx:p[0],cy:p[1],r:13,fill:'transparent'},g); var c=E('circle',{cx:p[0],cy:p[1],r:6,fill:col(s.color||'or'),stroke:C.bg,'stroke-width':2},g);
+      T(g,p[0]+(p[0]>W-80?-10:10),p[1]-9,s.label,{'text-anchor':p[0]>W-80?'end':'start',fill:C.soft}); st.push([c,s,p]);
+      g.addEventListener('click',function(){ pickS(s); }); });
+    function pickS(s){ st.forEach(function(o){ o[0].setAttribute('r',o[1]===s?8:6); });
+      det(el,'<b>'+esc(s.label)+'</b>'+(s.time?' <span class="mono">'+esc(s.time)+'</span>':'')+(s.stay?' · '+S.stayed+' <b class="mono">'+esc(s.stay)+'</b>':'')+(s.note?'<br><span class="dim">'+esc(s.note)+'</span>':'')); }
+    if(d.pick!=null && d.stops[d.pick]) pickS(d.stops[d.pick]);
+    return svg;
+  }
+
+  /* ── tower: the week as stacked iso layers; tap a layer for its summary ── */
+  function tower(el,d,W,H){
+    var svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H}), w=Math.min(200,W-20), cx=W/2, th=16, gap=14, n=d.layers.length, top=24, sl=[];
+    var dy=w/4, base=top+dy*2+ (n-1)*(th+gap);
+    d.layers.forEach(function(L,i){ var y0=base-i*(th+gap)-dy, g=E('g',{style:'cursor:pointer'},svg), c=col(L.color||'dim2');
+      var topF=[[cx,y0-dy],[cx+w/2,y0],[cx,y0+dy],[cx-w/2,y0]], left=[[cx-w/2,y0],[cx,y0+dy],[cx,y0+dy+th],[cx-w/2,y0+th]], right=[[cx,y0+dy],[cx+w/2,y0],[cx+w/2,y0+th],[cx,y0+dy+th]];
+      function pg(pts,f){ return E('polygon',{points:pts.map(function(p){return p.join(',');}).join(' '),fill:f,stroke:c,'stroke-width':1.3},g); }
+      pg(left,'#121214'); pg(right,'#0e0e10'); var tp=pg(topF,'#141417');
+      if(L.fill) E('polygon',{points:[[cx,y0-dy],[cx+w/2*L.fill,y0-dy+dy*L.fill],[cx,y0+dy*(2*L.fill-1)],[cx-w/2*L.fill,y0-dy+dy*L.fill]].map(function(p){return p.join(',');}).join(' '),fill:rgba(L.color||'dim',.25),stroke:'none'},g);
+      T(g,cx+w/2+8,y0+th/2+4,L.name,{fill:C.soft,'font-size':12});
+      sl.push([g,L]); g.addEventListener('click',function(){ pick(L); }); });
+    function pick(L){ sl.forEach(function(o){ o[0].setAttribute('opacity',o[1]===L?1:.45); o[0].setAttribute('transform',o[1]===L?'translate(0,-6)':''); });
+      det(el,'<b>'+esc(L.name)+'</b>'+(L.note?' · '+esc(L.note):'')+(L.items?'<ul>'+L.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>':'')); }
+    if(d.pick!=null) pick(d.layers[d.pick]);
+    return svg;
+  }
+
+  var R={tower:tower,line:line,bars:bars,heat:heat,stack:stack,ring:ring,wave:wave,graph:graph,route:route};
+  function draw(el){
+    var W=el.clientWidth; if(!W || W===el._w) return; el._w=W;
+    var d=el._d; if(!d){ try{ d=el._d=JSON.parse(el.querySelector('script').textContent); }catch(e){ el.textContent=S.err; return; } }
+    var H=+(el.getAttribute('data-h')||180), old=el.querySelector('svg'); if(old) old.remove(); untip(el);
+    var svg=R[el.getAttribute('data-type')](el,d,W,H); svg.setAttribute('class','ch-svg'); svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',el.getAttribute('aria-label')||'chart'); el.insertBefore(svg,el.querySelector('.ch-leg')||el.querySelector('.ch-det')||null);
+    legend(el,d,function(){ el._w=0; draw(el); });
+  }
+  function init(){
+    document.querySelectorAll('.ch').forEach(function(el){
+      ['ch-tip','ch-leg','ch-det'].forEach(function(k){ if(!el.querySelector('.'+k)){ var x=document.createElement('div'); x.className=k; x.hidden=true; el.appendChild(x); } });
+      if(window.ResizeObserver) new ResizeObserver(function(){ draw(el); }).observe(el); else draw(el);
+    });
+    window.addEventListener('resize',function(){ document.querySelectorAll('.ch').forEach(draw); });
+  }
+  window.LMCCHARTS={init:init,draw:draw};
+  init();
+})();
+
+</script>
+
+</body>
+</html>
