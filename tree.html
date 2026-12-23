@@ -1,0 +1,1204 @@
+<!doctype html>
+
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LMC · the tree</title>
+<style>
+:root{--bg:#0e0e10;--panel:#151518;--line:#26262b;--text:#ececee;--soft:#c6c6cc;--dim:#8f8f97;--acc:#e8820c;--blue:#38bdf8;--violet:#a78bfa;--green:#22c55e;--float:rgba(21,21,24,.94);--toast:#2a2a30;--track:#1d1d21;--dash:#55555d;--dash2:#3a3a41;--offc:#6f6f77;--thumb:#33333a;--onacc:#160c00;color-scheme:dark;--ui:Inter,"Segoe UI",Ubuntu,Roboto,system-ui,sans-serif}
+:root[data-look=light]{color-scheme:light;--bg:#f5f0e6;--panel:#fffaf0;--line:#dccfb9;--text:#2b2620;--soft:#4f473d;--dim:#756a5c;--acc:#b25000;--blue:#0a6fae;--violet:#6847c8;--green:#1a7f3c;--float:rgba(255,250,240,.95);--toast:#fffaf0;--track:#e6dbc7;--dash:#b0a189;--dash2:#cbbea7;--offc:#978a76;--thumb:#cdbfa6;--onacc:#fffaf0}
+:root[data-look=light] #say{border:1px solid var(--line);box-shadow:0 6px 20px rgba(70,50,20,.14)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font:16px/1.5 var(--ui);overflow:hidden;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button:active{opacity:.7} button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-height:44px;width:100%} textarea{resize:none;display:block}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;gap:10px 14px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:650;white-space:nowrap} #count{color:var(--dim);font-size:14px;margin-right:auto}
+.tabs{display:flex;gap:6px} .tabs button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#more{display:none} #find{width:210px} #hits{position:absolute;right:16px;top:64px;width:300px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none} #hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:9px 14px} #hits small{display:block;color:var(--dim)}
+#showb[aria-pressed=true],#logb[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.logrow{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center} .logrow .lm{min-width:0;flex:1} .logrow .lt{font-size:15px;overflow-wrap:anywhere} .logrow .ls,.logbtn .ls{color:var(--dim);font-size:13px} .logrow>.ls,.logbtn>.ls{white-space:nowrap;flex:none} .logrow button{min-height:36px;padding:0 11px;font-size:14px;flex:none}
+.logbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 0;min-height:44px} .logbtn:hover{color:var(--acc)}
+#showpop{position:absolute;right:16px;top:64px;width:248px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;display:none;flex-direction:column;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.3)} #showpop button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;border:1px solid transparent;border-radius:10px;background:none;padding:0 12px;text-align:left;font-size:15px} #showpop button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)} #showpop small{color:var(--dim);font-size:13px}
+main{flex:1;position:relative;min-height:0} .view{position:absolute;inset:0;display:none} .view.on{display:block}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#grow{position:absolute;left:16px;bottom:16px;display:flex;gap:10px;align-items:center;background:var(--float);border:1px solid var(--line);border-radius:14px;padding:6px 14px 6px 6px} #grow input{width:190px;min-height:0;padding:0;border:0;accent-color:var(--acc);background:none} #grow span{color:var(--soft);font-size:14px;min-width:74px}
+#mov{position:absolute;left:16px;top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:min(620px,calc(100% - 32px));color:var(--dim);font-size:14px;pointer-events:none} #mov button{pointer-events:auto;color:var(--text);min-height:44px;border-color:var(--acc);text-align:left;line-height:1.2;padding:4px 12px;font-size:15px} #mov small{display:block;color:var(--dim)}
+#only{position:absolute;left:16px;top:8px;z-index:3;display:none;align-items:center;gap:10px;background:var(--float);border:1px solid var(--acc);border-radius:14px;padding:4px 6px 4px 14px;font-size:14px;max-width:calc(100% - 32px)} #only span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #only button{min-height:36px;padding:0 12px;border-color:var(--acc);color:var(--acc)}
+#multi{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;display:none;flex-direction:column;gap:8px;background:var(--float);border:1px solid var(--acc);border-radius:16px;padding:10px 12px;max-width:calc(100% - 24px);box-shadow:0 8px 24px rgba(0,0,0,.35)} #multi .mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center} #multi .mcnt{color:var(--acc);font-weight:650;font-size:14px;margin-right:4px;white-space:nowrap} #multi button{min-height:40px;padding:0 12px;font-size:14px} #multi .mdform{display:flex;gap:6px;align-items:center} #multi .mdform input{min-height:40px;flex:1;min-width:150px}
+.topics{margin:0 0 10px} .topics .tc{display:flex;gap:10px;justify-content:space-between;align-items:baseline;width:100%;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);background:none;color:var(--soft);font-weight:600;padding:12px 0;min-height:44px} .topics .tc small{color:var(--dim);font-weight:400;white-space:nowrap} .topics .tc[aria-expanded=true] small{color:var(--acc)}
+.topics .tr{display:flex;gap:10px;align-items:flex-start;padding:7px 0} .topics .tr p{flex:1;margin:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere} .topics .tr p small{display:block;color:var(--dim);font-size:13px} .topics .tr button{flex:none;min-width:44px;min-height:36px;padding:4px 10px;font-size:14px;color:var(--dim)} .topics .tr button[data-s=seen]{color:var(--soft)} .topics .tr button[data-s=solid]{color:var(--acc);border-color:var(--acc)} .topics .tb{border:0;background:none;color:var(--dim);font-size:14px;padding:6px 0;min-height:36px}
+#tieb{position:absolute;left:16px;bottom:78px;z-index:2;background:var(--float);display:none;font-size:15px;padding:0 14px} #tieb b{color:var(--acc);font-weight:650}
+#ties{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:16px;width:min(480px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)} #ties h2{font-size:19px;font-weight:650;line-height:1.3;margin:2px 36px 4px 0;overflow-wrap:anywhere} #ties h2 i{color:var(--acc);font-style:normal;font-weight:400;padding:0 4px} #ties .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--dim);font-size:22px;padding:0;width:44px} #ties p{color:var(--soft);margin:0 0 12px} #ties .t3{display:flex;gap:8px} #ties .t3 button{flex:1;min-height:52px;font-size:16px} #ties .t3 button:last-child{flex:.7;color:var(--dim)}
+#plus{position:absolute;right:16px;bottom:16px;background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:650;min-height:52px;padding:0 20px}
+#side{position:absolute;z-index:4;background:var(--panel);border:1px solid var(--line);overflow:auto;padding:16px;display:none;right:16px;top:0;bottom:84px;width:372px;border-radius:16px}
+#side h2{font-size:22px;font-weight:650;line-height:1.25;margin:4px 40px 6px 0;overflow-wrap:anywhere} #side .x{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--dim);font-size:22px;padding:0;width:44px}
+.path{color:var(--dim);font-size:14px;margin-right:44px} .path button,.chip{min-height:34px;border-radius:9px;padding:2px 10px;font-size:14px;margin:0 4px 6px 0;text-align:left} .path button{border:0;background:none;padding:2px 0;margin:0;color:var(--soft)}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:10px 0;color:var(--soft)} .lab{color:var(--dim);font-size:14px;margin:14px 0 6px} .kv{margin:4px 0} .kv i{color:var(--dim);font-style:normal}
+.task{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between} .task small{color:var(--dim);white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px} .acts button{flex:1 1 44%} .form{display:grid;gap:8px;margin-top:12px} .go{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:650}
+.kinds{display:flex;flex-wrap:wrap;gap:6px} .kinds button[aria-pressed=true],.w button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#say{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:84px;background:var(--toast);border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px)} #say button{border:0;background:none;color:var(--acc)}
+#say.plain{padding-right:16px} #say.top{bottom:auto;top:6px}
+
+#choices{cursor:grab;user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:var(--thumb) transparent} #choices.drag{cursor:grabbing} #choices.drag *{pointer-events:none} #choices input{user-select:text;-webkit-user-select:text;cursor:text} #miles,#fill,#side{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+#choices,#miles,#fill{overflow:auto;padding:6px 16px 90px} .tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--dim);font-size:14px;flex-wrap:wrap} .tools button{min-height:38px;padding:0 12px} .tools button[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+#lane{position:relative} #lane svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.d{position:relative;z-index:1} .d h3{font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywhere} .d .when{color:var(--dim);font-size:14px} .d p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.w{display:flex;gap:2px;margin:4px 0 0 -8px} .w button{border:0;background:none;min-height:34px;padding:0 8px;font-size:14px;color:var(--dim)} .w button[aria-pressed=true]{color:var(--text);font-weight:650}
+.not{margin-top:12px;border-left:2px dashed var(--dash);padding:2px 0 2px 14px} .not>b{font-weight:600;color:var(--soft)} .not .thr{border-left:2px dashed var(--dash2);padding-left:12px;margin:6px 0 0 2px;color:var(--soft);font-size:15px}
+.add{border:0;background:none;color:var(--dim);padding:0;min-height:40px;font-size:15px} .in{display:flex;gap:6px;margin:4px 0} .in button{flex:0 0 auto}
+.dot{position:absolute;background:var(--bg);border:2px solid var(--text);transform:translate(-50%,-50%) rotate(45deg);z-index:2} .open .dot{border-color:var(--acc)}
+.spin{display:inline-block;color:var(--acc);font-weight:700;font-size:26px;line-height:1;animation:spin 2.6s linear infinite} @keyframes spin{to{transform:rotateY(360deg)}}
+#lane.right{display:flex;gap:0;padding-top:120px;width:max-content;min-height:100%} #lane.right .d{width:264px;padding:0 22px 0 0;flex:none}
+#lane.down{padding-left:64px;max-width:760px} #lane.down .d{padding:14px 0 30px}
+
+#miles .wrap,#fill .wrap{max-width:860px;margin:0 auto} .pair{margin:16px 0} .bar{height:10px;border-radius:5px;background:var(--track);position:relative;margin:8px 0 4px} .bar i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--green)} .bar i.run{background:repeating-linear-gradient(90deg,var(--acc) 0 8px,transparent 8px 14px)}
+.ends{display:flex;justify-content:space-between;color:var(--dim);font-size:14px} .mo{font-size:14px;color:var(--dim);margin:22px 0 4px} .m{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left;border-width:1px 0 0;border-radius:0;background:none;align-items:baseline} .m small{color:var(--dim);min-width:50px} .m.ahead b{color:var(--soft);font-weight:500}
+#miles h2,#fill h2{font-size:18px;font-weight:650;margin:26px 0 0} #miles .big,#fill .big{font-size:52px;font-weight:300;line-height:1}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .picks button{text-align:left} .picks button[aria-pressed=true]{border-color:var(--acc);color:var(--text)} .picks button[aria-pressed=false]{color:var(--offc);border-style:dashed;text-decoration:line-through}
+.fbar{position:sticky;bottom:0;display:flex;gap:8px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:var(--bg);margin-top:18px} .fbar .go{flex:1;min-height:54px;font-size:17px} .fbar button{min-height:54px} #f-more{margin-top:10px}
+#none{position:absolute;inset:0;display:none;place-items:center;color:var(--soft);text-align:center;padding:30px}
+@media (max-width:760px){header{padding:8px 12px;gap:8px} header h1{font-size:19px;white-space:nowrap} #count{display:none} #find{order:1;flex:1;width:auto;min-width:90px;min-height:44px} #more{display:block;order:2} #more[aria-expanded=true]{border-color:var(--acc);color:var(--acc)} .tabs{width:100%;order:3} .tabs button{flex:1;padding:0 4px} #fillb,#back,#showb,#logb,#lamp{order:4;flex:1} header:not(.open) :is(#fillb,#back,#logb,#lamp,#showb[aria-pressed=false]){display:none!important} #hits,#showpop{left:12px;right:12px;width:auto;top:var(--hh,112px)}
+ #side{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58%;border-radius:18px 18px 0 0;border-width:1px 0 0;padding-bottom:26px} #grow{left:12px;bottom:14px;padding-right:12px} #grow input{width:92px} #grow span{min-width:64px} #plus{right:12px;bottom:14px} #lane.right .d{width:236px}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style></head><body><div id="app">
+<header><a href="index.html" id="demo-back" aria-label="back to the demo" style="color:var(--dim,#8a8a90);text-decoration:none;font-size:20px;padding:0 6px;align-self:center">←</a><h1>the tree</h1><span id="count"></span><button id="fillb" class="go" style="display:none"></button><button id="back" style="display:none"></button>
+<div class="tabs"><button data-v="map">the map</button><button data-v="choices">choices</button><button data-v="miles">milestones</button></div><button id="showb" aria-expanded="false" aria-pressed="false">show</button><button id="logb" aria-pressed="false">log</button><button id="lamp" aria-label="change the look"></button><button id="more" aria-expanded="false" aria-label="more buttons">more</button><input id="find" type="search" placeholder="find" autocomplete="off" aria-label="find on the tree"></header><div id="hits"></div><div id="showpop" role="menu" aria-label="show only"></div>
+<main><div class="view" id="map"><canvas id="cv" aria-label="the map of what you know"></canvas><div id="mov" style="display:none"></div><div id="only"><span></span><button id="only-all">show all</button></div><div id="multi" role="toolbar" aria-label="several things"></div><button id="tieb"></button><div id="ties" role="group" aria-label="do these belong together"></div><div id="grow"><button id="play" aria-label="watch it grow">grow</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="go back in time"><span id="when">today</span></div></div>
+<div class="view" id="choices"></div><div class="view" id="miles"></div><div class="view" id="fill"></div><button id="plus">+ add</button><aside id="side" aria-live="polite"></aside><div id="none"></div><div id="say" role="status"><span></span><button>undo</button></div></main></div>
+<script>
+/* demo store: a made-up person. it answers the page's own requests; changes live in memory, a reload resets */
+(function () {
+var ALL = {"en":{"nodes":[{"id":"lt-kitchen","title":"Kitchen","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-06-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bread","title":"bread","kind":"topic","parent":"lt-kitchen","links":["noor","pavel","oldrec"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"sour","title":"sourdough","kind":"topic","parent":"bread","links":["ferm","noor"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"loaf","title":"first loaf that rose","kind":"milestone","parent":"sour","links":[],"date":"2023-03-12","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-03-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d5","title":"rye starter","kind":"choice","parent":"sour","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d6","title":"wheat starter","kind":"choice","parent":"sour","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2023-06-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"hyd","title":"hydration","kind":"topic","parent":"sour","links":["gluten"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"cold","title":"cold proofing","kind":"topic","parent":"sour","links":["early"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bag","title":"baguettes","kind":"topic","parent":"bread","links":["rose"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-02-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"score","title":"scoring the crust","kind":"topic","parent":"bag","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d11","title":"focaccia","kind":"topic","parent":"bread","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"thirty","title":"sold 30 loaves in one day","kind":"milestone","parent":"bread","links":[],"date":"2024-06-02","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"pastry","title":"pastry","kind":"topic","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"crois","title":"croissants","kind":"topic","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lam","title":"butter lamination","kind":"topic","parent":"crois","links":["gluten"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d16","title":"first batch without leaks","kind":"milestone","parent":"crois","links":[],"date":"2025-02-15","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-02-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d17","title":"choux","kind":"topic","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tart","title":"tarts","kind":"topic","parent":"pastry","links":["tomas"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-11-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d19","title":"lemon tart","kind":"topic","parent":"tart","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"cake","title":"wedding cake","kind":"topic","parent":"pastry","links":["scale"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"wed","title":"first wedding order","kind":"milestone","parent":"cake","links":["lind"],"date":"2025-08-23","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d22","title":"laminate by hand in 40 minutes","kind":"goal","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d23","title":"sauces","kind":"topic","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d24","title":"béchamel","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-03-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"caramel","title":"caramel","kind":"topic","parent":"d23","links":["heat"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d26","title":"stock from scratch","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d27","title":"vinaigrette","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d28","title":"hollandaise","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"knife","title":"knife work","kind":"topic","parent":"lt-kitchen","links":["wrist"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-11-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d30","title":"julienne","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-02-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d31","title":"boning a chicken","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d32","title":"sharpening","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d33","title":"butter over margarine","kind":"choice","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2023-02-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d34","title":"bought a planetary mixer","kind":"milestone","parent":"lt-kitchen","links":[],"date":"2025-11-02","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d35","title":"ready-made dough","kind":"choice","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2024-12-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lt-academics","title":"Study","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-physics","title":"food science","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-07T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"gluten","title":"gluten","kind":"topic","parent":"kt-physics","links":["lam","hyd"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ferm","title":"fermentation","kind":"topic","parent":"kt-physics","links":["sour"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"heat","title":"heat transfer","kind":"topic","parent":"kt-physics","links":["caramel"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d41","title":"sugar crystals","kind":"topic","parent":"kt-physics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-maths","title":"costing","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"portion","title":"cost per portion","kind":"topic","parent":"kt-maths","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"margin","title":"margins","kind":"topic","parent":"kt-maths","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-03-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"scale","title":"scaling recipes","kind":"topic","parent":"kt-maths","links":["cake"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d46","title":"waste log","kind":"topic","parent":"kt-maths","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-pol","title":"nutrition","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-16T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"allerg","title":"allergens","kind":"topic","parent":"kt-pol","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-24T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-eng","title":"French kitchen terms","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"mise","title":"mise en place","kind":"topic","parent":"kt-eng","links":["menu"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d51","title":"evening classes","kind":"choice","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2024-02-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d52","title":"a full-time course abroad","kind":"choice","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2024-07-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"school","title":"started culinary school","kind":"milestone","parent":"lt-academics","links":[],"date":"2023-09-04","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"trade","title":"passed the trade exam","kind":"milestone","parent":"lt-academics","links":[],"date":"2026-06-18","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-06-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"diploma","title":"pastry diploma","kind":"goal","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-body","title":"Body","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"swim","title":"swimming","kind":"topic","parent":"kt-body","links":["ride","ola"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-01-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d58","title":"front crawl","kind":"topic","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-02-25T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d59","title":"breaststroke","kind":"topic","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d60","title":"first kilometre without a stop","kind":"milestone","parent":"swim","links":[],"date":"2024-04-10","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d61","title":"2 km in one go","kind":"goal","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-11T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bike","title":"cycling","kind":"topic","parent":"kt-body","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-12-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ride","title":"the ride to the bakery","kind":"topic","parent":"bike","links":["swim"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-16T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d64","title":"fixing a flat","kind":"topic","parent":"bike","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d65","title":"80 km in a day","kind":"milestone","parent":"bike","links":[],"date":"2025-05-17","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"sleep","title":"sleep","kind":"topic","parent":"kt-body","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"early","title":"early nights before baking","kind":"topic","parent":"sleep","links":["cold"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-02-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"wrist","title":"back and wrists","kind":"topic","parent":"kt-body","links":["knife"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d69","title":"stretching at the bench","kind":"topic","parent":"wrist","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"gard","title":"Garden","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-01-24T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"herbs","title":"herbs","kind":"topic","parent":"gard","links":["greta"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"basil","title":"basil","kind":"topic","parent":"herbs","links":["orders"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"rose","title":"rosemary","kind":"topic","parent":"herbs","links":["bag"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d74","title":"mint","kind":"topic","parent":"herbs","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d75","title":"thyme","kind":"topic","parent":"herbs","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tom","title":"tomatoes","kind":"topic","parent":"gard","links":["greta"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d77","title":"first jar of passata","kind":"milestone","parent":"tom","links":[],"date":"2024-08-20","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"comp","title":"compost","kind":"topic","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-01-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d79","title":"a lemon tree","kind":"topic","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-06-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d80","title":"balcony boxes","kind":"choice","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2025-10-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d81","title":"an allotment","kind":"choice","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2025-08-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lang","title":"Languages","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-04-25T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ital","title":"Italian","kind":"topic","parent":"lang","links":["ines"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d84","title":"ordering at a market","kind":"topic","parent":"ital","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"oldrec","title":"reading old recipes","kind":"topic","parent":"ital","links":["bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d86","title":"kitchen verbs","kind":"topic","parent":"ital","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d87","title":"a whole week spoken in Italian","kind":"milestone","parent":"ital","links":[],"date":"2025-09-09","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-09-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"fren","title":"French","kind":"topic","parent":"lang","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"menu","title":"menu words","kind":"topic","parent":"fren","links":["mise"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d90","title":"B2 in Italian","kind":"goal","parent":"lang","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"mny","title":"Money","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-28T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"oven","title":"saving for a deck oven","kind":"topic","parent":"mny","links":["own"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-09-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d93","title":"a third saved","kind":"milestone","parent":"oven","links":[],"date":"2026-02-01","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-02-01T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d94","title":"the oven by summer","kind":"goal","parent":"oven","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"stall","title":"the market stall","kind":"topic","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-06-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d96","title":"first Saturday stall","kind":"milestone","parent":"stall","links":[],"date":"2024-05-05","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"price","title":"price list","kind":"topic","parent":"stall","links":["portion","margin","allerg"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d98","title":"card reader","kind":"topic","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d99","title":"paper bags","kind":"topic","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d100","title":"Saturdays only","kind":"choice","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2025-04-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d101","title":"a stall every day","kind":"choice","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2025-04-01T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"orders","title":"home orders","kind":"topic","parent":"mny","links":["basil"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-08-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d103","title":"order calendar","kind":"topic","parent":"orders","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"hundred","title":"the hundredth order","kind":"milestone","parent":"orders","links":[],"date":"2026-10-10","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d105","title":"stall before a shop","kind":"choice","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2026-05-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d106","title":"a loan for a shop","kind":"choice","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2026-01-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"own","title":"a small bakery of my own","kind":"goal","parent":"mny","links":["oven"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-07-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ppl","title":"People","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-06-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"noor","title":"Noor, who taught me bread","kind":"person","parent":"ppl","links":["sour","bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-11T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tomas","title":"Tomas, flatmate and taster","kind":"person","parent":"ppl","links":["tart"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-03-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ines","title":"Ines from the Italian class","kind":"person","parent":"ppl","links":["ital"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-09-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"pavel","title":"Pavel, the flour supplier","kind":"person","parent":"ppl","links":["bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-11-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"greta","title":"Greta, a neighbour with a garden","kind":"person","parent":"ppl","links":["herbs","tom"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-12-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lind","title":"Mrs Lind, the first big order","kind":"person","parent":"ppl","links":["wed"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-08-28T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ola","title":"Ola, swim buddy","kind":"person","parent":"ppl","links":["swim"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-11-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"dinners","title":"Sunday dinners","kind":"topic","parent":"ppl","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-09-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"twelve","title":"cooked for twelve","kind":"milestone","parent":"ppl","links":[],"date":"2023-12-24","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-12-24T12:00:00","by":"you","archived_at":null,"word_is":""}]},"pl":{"nodes":[{"id":"lt-kitchen","title":"Kuchnia","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-06-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bread","title":"chleb","kind":"topic","parent":"lt-kitchen","links":["noor","pavel","oldrec"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"sour","title":"zakwas","kind":"topic","parent":"bread","links":["ferm","noor"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"loaf","title":"pierwszy wyrośnięty bochenek","kind":"milestone","parent":"sour","links":[],"date":"2023-03-12","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-03-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d5","title":"zakwas żytni","kind":"choice","parent":"sour","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d6","title":"zakwas pszenny","kind":"choice","parent":"sour","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2023-06-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"hyd","title":"nawodnienie ciasta","kind":"topic","parent":"sour","links":["gluten"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"cold","title":"wyrastanie w chłodzie","kind":"topic","parent":"sour","links":["early"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bag","title":"bagietki","kind":"topic","parent":"bread","links":["rose"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-02-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"score","title":"nacinanie skórki","kind":"topic","parent":"bag","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d11","title":"focaccia","kind":"topic","parent":"bread","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"thirty","title":"30 bochenków w jeden dzień","kind":"milestone","parent":"bread","links":[],"date":"2024-06-02","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"pastry","title":"cukiernictwo","kind":"topic","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"crois","title":"rogaliki maślane","kind":"topic","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lam","title":"laminowanie masłem","kind":"topic","parent":"crois","links":["gluten"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d16","title":"pierwsza partia bez wycieków masła","kind":"milestone","parent":"crois","links":[],"date":"2025-02-15","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-02-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d17","title":"ciasto parzone","kind":"topic","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tart","title":"tarty","kind":"topic","parent":"pastry","links":["tomas"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-11-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d19","title":"tarta cytrynowa","kind":"topic","parent":"tart","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"cake","title":"tort weselny","kind":"topic","parent":"pastry","links":["scale"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"wed","title":"pierwsze zamówienie weselne","kind":"milestone","parent":"cake","links":["lind"],"date":"2025-08-23","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d22","title":"laminować ręcznie w 40 minut","kind":"goal","parent":"pastry","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d23","title":"sosy","kind":"topic","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-01-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d24","title":"beszamel","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-03-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"caramel","title":"karmel","kind":"topic","parent":"d23","links":["heat"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-07-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d26","title":"bulion od zera","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d27","title":"sos winegret","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d28","title":"sos holenderski","kind":"topic","parent":"d23","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"knife","title":"praca nożem","kind":"topic","parent":"lt-kitchen","links":["wrist"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-11-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d30","title":"julienne","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-02-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d31","title":"filetowanie kurczaka","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-10-21T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d32","title":"ostrzenie noży","kind":"topic","parent":"knife","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-04-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d33","title":"masło zamiast margaryny","kind":"choice","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2023-02-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d34","title":"kupiony mikser planetarny","kind":"milestone","parent":"lt-kitchen","links":[],"date":"2025-11-02","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d35","title":"gotowe ciasto","kind":"choice","parent":"lt-kitchen","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2024-12-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lt-academics","title":"Nauka","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-physics","title":"technologia żywności","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-07T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"gluten","title":"gluten","kind":"topic","parent":"kt-physics","links":["lam","hyd"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ferm","title":"fermentacja","kind":"topic","parent":"kt-physics","links":["sour"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"heat","title":"przenoszenie ciepła","kind":"topic","parent":"kt-physics","links":["caramel"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d41","title":"kryształy cukru","kind":"topic","parent":"kt-physics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-maths","title":"kalkulacje","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"portion","title":"koszt porcji","kind":"topic","parent":"kt-maths","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"margin","title":"marża","kind":"topic","parent":"kt-maths","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-03-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"scale","title":"przeliczanie przepisów","kind":"topic","parent":"kt-maths","links":["cake"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d46","title":"dziennik strat","kind":"topic","parent":"kt-maths","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-pol","title":"dietetyka","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-16T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"allerg","title":"alergeny","kind":"topic","parent":"kt-pol","links":["price"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-24T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-eng","title":"francuskie nazwy w kuchni","kind":"topic","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"mise","title":"mise en place","kind":"topic","parent":"kt-eng","links":["menu"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d51","title":"zajęcia wieczorowe","kind":"choice","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2024-02-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d52","title":"dzienny kurs za granicą","kind":"choice","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2024-07-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"school","title":"początek szkoły gastronomicznej","kind":"milestone","parent":"lt-academics","links":[],"date":"2023-09-04","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-09-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"trade","title":"zdany egzamin czeladniczy","kind":"milestone","parent":"lt-academics","links":[],"date":"2026-06-18","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-06-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"diploma","title":"dyplom cukiernika","kind":"goal","parent":"lt-academics","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"kt-body","title":"Ciało","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"swim","title":"pływanie","kind":"topic","parent":"kt-body","links":["ride","ola"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-01-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d58","title":"kraul","kind":"topic","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-02-25T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d59","title":"żabka","kind":"topic","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-09-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d60","title":"pierwszy kilometr bez przerwy","kind":"milestone","parent":"swim","links":[],"date":"2024-04-10","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-04-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d61","title":"2 km za jednym razem","kind":"goal","parent":"swim","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-06-11T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"bike","title":"rower","kind":"topic","parent":"kt-body","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-12-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ride","title":"dojazd do piekarni","kind":"topic","parent":"bike","links":["swim"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-16T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d64","title":"łatanie dętki","kind":"topic","parent":"bike","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-10-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d65","title":"80 km w jeden dzień","kind":"milestone","parent":"bike","links":[],"date":"2025-05-17","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-17T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"sleep","title":"sen","kind":"topic","parent":"kt-body","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"early","title":"wcześnie spać przed wypiekiem","kind":"topic","parent":"sleep","links":["cold"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-02-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"wrist","title":"plecy i nadgarstki","kind":"topic","parent":"kt-body","links":["knife"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d69","title":"rozciąganie przy stole","kind":"topic","parent":"wrist","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"gard","title":"Ogród","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-01-24T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"herbs","title":"zioła","kind":"topic","parent":"gard","links":["greta"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"basil","title":"bazylia","kind":"topic","parent":"herbs","links":["orders"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-19T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"rose","title":"rozmaryn","kind":"topic","parent":"herbs","links":["bag"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d74","title":"mięta","kind":"topic","parent":"herbs","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d75","title":"tymianek","kind":"topic","parent":"herbs","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tom","title":"pomidory","kind":"topic","parent":"gard","links":["greta"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-11-12T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d77","title":"pierwszy słoik passaty","kind":"milestone","parent":"tom","links":[],"date":"2024-08-20","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-08-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"comp","title":"kompost","kind":"topic","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-01-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d79","title":"drzewko cytrynowe","kind":"topic","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-06-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d80","title":"skrzynki na balkonie","kind":"choice","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2025-10-04T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d81","title":"działka za miastem","kind":"choice","parent":"gard","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2025-08-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lang","title":"Języki","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-04-25T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ital","title":"włoski","kind":"topic","parent":"lang","links":["ines"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d84","title":"zakupy na targu","kind":"topic","parent":"ital","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"oldrec","title":"czytanie starych przepisów","kind":"topic","parent":"ital","links":["bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d86","title":"czasowniki kuchenne","kind":"topic","parent":"ital","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-08-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d87","title":"cały tydzień po włosku","kind":"milestone","parent":"ital","links":[],"date":"2025-09-09","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-09-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"fren","title":"francuski","kind":"topic","parent":"lang","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-15T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"menu","title":"słownictwo z menu","kind":"topic","parent":"fren","links":["mise"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d90","title":"włoski na B2","kind":"goal","parent":"lang","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"mny","title":"Pieniądze","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-28T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"oven","title":"odkładanie na piec","kind":"topic","parent":"mny","links":["own"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-09-09T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d93","title":"jedna trzecia uzbierana","kind":"milestone","parent":"oven","links":[],"date":"2026-02-01","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-02-01T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d94","title":"piec do lata","kind":"goal","parent":"oven","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-12-14T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"stall","title":"stoisko na targu","kind":"topic","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-06-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d96","title":"pierwsza sobota na targu","kind":"milestone","parent":"stall","links":[],"date":"2024-05-05","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2024-05-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"price","title":"cennik","kind":"topic","parent":"stall","links":["portion","margin","allerg"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-07-08T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d98","title":"terminal płatniczy","kind":"topic","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-03T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d99","title":"torby papierowe","kind":"topic","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2025-03-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d100","title":"tylko soboty","kind":"choice","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2025-04-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d101","title":"stoisko codziennie","kind":"choice","parent":"stall","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2025-04-01T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"orders","title":"zamówienia do domu","kind":"topic","parent":"mny","links":["basil"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-08-27T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d103","title":"kalendarz zamówień","kind":"topic","parent":"orders","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-06T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"hundred","title":"setne zamówienie","kind":"milestone","parent":"orders","links":[],"date":"2026-10-10","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d105","title":"najpierw stoisko, potem lokal","kind":"choice","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":true,"weight":null,"source":"demo","created":"2026-05-10T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"d106","title":"kredyt na lokal","kind":"choice","parent":"mny","links":[],"date":null,"date_text":"","words":"","taken":false,"weight":null,"source":"demo","created":"2026-01-05T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"own","title":"mała własna piekarnia","kind":"goal","parent":"mny","links":["oven"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-07-18T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ppl","title":"Ludzie","kind":"topic","parent":null,"links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-06-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"noor","title":"Noor, od nauki chleba","kind":"person","parent":"ppl","links":["sour","bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-10-11T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"tomas","title":"Tomas, współlokator i tester","kind":"person","parent":"ppl","links":["tart"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-03-23T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ines","title":"Ines z kursu włoskiego","kind":"person","parent":"ppl","links":["ital"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-09-20T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"pavel","title":"Pavel, dostawca mąki","kind":"person","parent":"ppl","links":["bread"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-11-22T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"greta","title":"Greta, sąsiadka z ogrodem","kind":"person","parent":"ppl","links":["herbs","tom"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-12-02T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"lind","title":"pani Lind, pierwsze duże zamówienie","kind":"person","parent":"ppl","links":["wed"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-08-28T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"ola","title":"Ola, od basenu","kind":"person","parent":"ppl","links":["swim"],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-11-26T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"dinners","title":"niedzielne obiady","kind":"topic","parent":"ppl","links":[],"date":null,"date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2026-09-13T12:00:00","by":"you","archived_at":null,"word_is":""},{"id":"twelve","title":"kolacja dla dwunastu osób","kind":"milestone","parent":"ppl","links":[],"date":"2023-12-24","date_text":"","words":"","taken":null,"weight":null,"source":"demo","created":"2023-12-24T12:00:00","by":"you","archived_at":null,"word_is":""}]}}, PL = (new URLSearchParams(location.search).get('lang') || (navigator.language || '').slice(0, 2)) === 'pl';
+var N = ALL[PL ? 'pl' : 'en'].nodes, hist = [], seq = 0, T = function (en, pl) { return PL ? pl : en; };
+function tree(undo) { var kids = {}; N.forEach(function (n) { kids[n.parent] = (kids[n.parent] || 0) + 1; }); N.forEach(function (n) { n.children = kids[n.id] || 0; });
+  var t = { nodes: JSON.parse(JSON.stringify(N)) }; if (undo !== undefined) t.undo = undo; return t; }
+function day(k) { var d = new Date(Date.now() + k * 864e5); return d.toISOString().slice(0, 10); }
+var TASKS = [["sour", T("feed the starter", "dokarmić zakwas"), 0], ["cake", T("tasting plate for Mrs Lind", "talerz degustacyjny dla pani Lind"), 2], ["price", T("new price list", "nowy cennik"), 3],
+  ["swim", T("pool, 40 lengths", "basen, 40 długości"), 1], ["portion", T("cost the lemon tart", "policzyć koszt tarty"), 4], ["basil", T("repot the basil", "przesadzić bazylię"), 0]];
+function inflight() { return { ok: true, tree: TASKS.map(function (x, i) { return { id: x[0], title: x[1], n: 1, children: [], entries: [{ id: 't' + i, title: x[1], next_due: day(x[2]), state: 'today' }] }; }) }; }
+var TOPICS = { 'kt-physics': [[T("Dough", "Ciasto"), [T("how gluten forms", "jak powstaje gluten"), T("what yeast eats", "czym żywią się drożdże"), T("why salt slows rising", "dlaczego sól spowalnia wyrastanie")]], [T("Heat", "Ciepło"), [T("browning reactions", "reakcje brązowienia"), T("sugar stages", "stopnie gotowania cukru")]]],
+  'kt-maths': [[T("Money on a plate", "Pieniądze na talerzu"), [T("food cost percent", "procent kosztu surowca"), T("break-even", "próg rentowności")]]],
+  'kt-pol': [[T("Safety", "Bezpieczeństwo"), [T("the main allergens", "główne alergeny"), T("cold chain", "łańcuch chłodniczy")]]],
+  'kt-eng': [[T("At the bench", "Przy stole"), [T("cuts and shapes", "cięcia i kształty"), T("sauce families", "rodziny sosów")]]] };
+var ticks = {}, old = [{ id: 'l1', kind: 'goal', text: T("learn to make ice cream", "nauczyć się robić lody"), since: '2025', why: '' }, { id: 'l2', kind: 'choice', text: T("sell at the Christmas market", "sprzedawać na jarmarku świątecznym"), since: '2025', why: '' }, { id: 'l3', kind: 'topic', text: T("sushi rolling", "zwijanie sushi"), since: '2024', why: '' }];
+function ok(o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+function by(id) { return N.filter(function (n) { return n.id === id; })[0]; }
+function route(path, b) {
+  var u = new URL(path, 'http://demo'), p = u.pathname;
+  if (p === '/api/tree' && !b) return { ok: true, nodes: tree().nodes, by: 'you' };
+  if (p === '/api/inflight') return inflight();
+  if (p === '/api/events') return { ok: true, events: [] };
+  if (p === '/api/tree/levels' && !b) return { ok: true, levels: [] };
+  if (p === '/api/topics') { var ch = TOPICS[u.searchParams.get('node')] || []; return { ok: true, chapters: ch.map(function (c, i) { return { title: c[0], tests: [], topics: c[1].map(function (t, j) { var id = i + '.' + j + u.searchParams.get('node'); return { id: id, topic: t, state: ticks[id] || (j === 0 && i === 0 ? 'solid' : j === 1 ? 'seen' : ''), from: '', sure: true, basic: false }; }) }; }) }; }
+  if (p === '/api/topics/tick') { ticks[b.id] = b.state; return { ok: true }; }
+  if (p === '/api/lookback') { if (b && b.id) old = old.filter(function (x) { return x.id !== b.id; }); return { ok: true, items: old, answers: [], minutes: 1, undo: null }; }
+  if (!b) return { ok: true };
+  var w = p.split('/').pop(), ids = [], i;
+  if (p.indexOf('/api/tree/') !== 0) return { ok: true, items: old };
+  if (w === 'undo') { if (hist.length) N = hist.pop(); return { ok: true, tree: tree(null), undo: null, levels: [] }; }
+  hist.push(JSON.parse(JSON.stringify(N)));
+  var base = { links: [], date: b.date || null, date_text: b.date_text || '', words: '', taken: b.taken === undefined ? null : b.taken, weight: null, source: b.source || 'demo', created: new Date().toISOString().slice(0, 19), by: 'you', archived_at: null, word_is: '' };
+  if (w === 'add') { i = 'x' + (++seq); N.push(Object.assign({ id: i, title: b.title, kind: b.kind || 'topic', parent: b.parent || null }, base)); ids = [i];
+    (b.not_taken || []).forEach(function (x, k) { N.push(Object.assign({}, base, { id: i + '-' + k, title: x, kind: 'choice', parent: i, taken: false, links: [] })); }); }
+  else if (w === 'edit') { var n = by(b.id); if (n) Object.keys(b).forEach(function (k) { if (k !== 'id') n[k] = b[k]; }); }
+  else if (w === 'archive') N = N.filter(function (n) { return n.id !== b.id && n.parent !== b.id; });
+  else if (w === 'link') [[b.a, b.b], [b.b, b.a]].forEach(function (q) { var n = by(q[0]); if (!n) return; if (b.remove) n.links = n.links.filter(function (l) { return l !== q[1]; }); else if (n.links.indexOf(q[1]) < 0) n.links.push(q[1]); });
+  else if (w === 'move') { var m = by(b.id); if (m) m.parent = b.parent; }
+  return { ok: true, id: ids[0] || null, ids: ids, undo: 'op' + hist.length, tree: tree('op' + hist.length), levels: [] };
+}
+var real = window.fetch;
+window.fetch = function (path, opt) {
+  if (String(path).indexOf('/api/') !== 0) return real.apply(this, arguments);
+  var body = opt && opt.body ? JSON.parse(opt.body) : null;
+  return Promise.resolve(ok(route(String(path), body)));
+};
+})();
+</script>
+<script>
+"use strict";
+const LOOKS = {dark: {blue: "#38bdf8", violet: "#a78bfa", grey: "#b4b4bc", acc: "#e8820c", bg: "#0e0e10", trunk: "#8b8b93", rest: "#4a4a51", off: "#77777f", offName: "#9a9aa2", lit: "#ffb35c", umb: "#ececee", name: "#e2e2e6", badge: "#2b2b31", badgeName: "#d6d6db", onAcc: "#160c00", green: "#22c55e", link: "#ffffff", linkA: .19, thread: "#55555d"},
+  light: {blue: "#0a6fae", violet: "#6847c8", grey: "#8d8172", acc: "#b25000", bg: "#f5f0e6", trunk: "#6e6356", rest: "#cfc4b1", off: "#a3967f", offName: "#766b5b", lit: "#a34a00", umb: "#2b2620", name: "#3a332b", badge: "#e4d9c4", badgeName: "#4f473d", onAcc: "#fffaf0", green: "#1a7f3c", link: "#5a4d3c", linkA: .25, thread: "#b8aa92"}};
+let C, COL, GREY, ACC;
+function wear(name) { C = LOOKS[name] || LOOKS.dark; COL = {"lt-academics": C.blue, "kt-body": C.violet}; GREY = C.grey; ACC = C.acc; document.documentElement.dataset.look = LOOKS[name] ? name : "dark"; document.getElementById("lamp").textContent = name === "light" ? "dark" : "light"; }
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "demo_tree", calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let L = {}; try { L = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const keep = (k, v) => { L[k] = v; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} };
+wear(L.look === "light" ? "light" : "dark"); $("#lamp").onclick = () => { const to = document.documentElement.dataset.look === "light" ? "dark" : "light"; wear(to); keep("look", to); redraw(); };
+let N = new Map(), kids = new Map(), tasks = new Map(), imported = "", view = L.view || "map", sel = null, picking = null, sayT = 0, lastUndo = null, logOpen = false, localLog = [];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day = d => { const m = /^(\d{4})(?:-(\d\d)(?:-(\d\d))?)?/.exec(d || ""); return m ? new Date(+m[1], (m[2] || 1) - 1, +(m[3] || 1)) : null; };
+const nice = n => { if (!n.date) return n.date_text && n.date_text !== "date?" ? n.date_text : "no date yet"; const m = n.date.split("-"); return m.length === 3 ? `${+m[2]} ${MON[m[1] - 1]} ${m[0]}` : m.length === 2 ? `${MON[m[1] - 1]} ${m[0]}` : m[0]; };
+const TODAY = new Date(), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+async function ask(path, body) {
+  let r; try { r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {cache: "no-store"}); } catch (e) { throw Error("LMC is not reachable"); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || j.ok === false) throw Error(j.error || "LMC said no (" + r.status + ")");
+  return j;
+}
+function take(tree) {
+  N = new Map(tree.nodes.map(n => [n.id, n])); kids = new Map();
+  for (const n of tree.nodes) { const p = N.has(n.parent) ? n.parent : null; (kids.get(p) || kids.set(p, []).get(p)).push(n); }
+  if (sel && !N.has(sel)) sel = null;
+  if ("undo" in tree) lastUndo = tree.undo || null;
+  const week = Date.now() - 7 * 864e5, fresh = tree.nodes.filter(isNew).length;
+  $("#count").textContent = `${tree.nodes.length} things${fresh ? `, ${fresh} new this week` : ""}`;
+  updateShowBtn();
+}
+let seedAt = "";
+const isNew = n => n.created && n.created > seedAt && Date.parse(n.created) > Date.now() - 7 * 864e5;
+async function load() {
+  const j = await ask("/api/tree"), t = j.tree || j;
+  const c = t.nodes.map(n => n.created || "").sort(); seedAt = c.length ? c.reduce((a, x) => (a.n[x] = (a.n[x] || 0) + 1, a.n[x] > (a.n[a.b] || 0) ? a.b = x : 0, a), {n: {}, b: ""}).b : "";
+  take(t);
+  tasks = new Map(); loadLevels(); ask("/api/inflight?by=branch").then(f => { (function walk(bs) { for (const b of bs) { if (b.entries.length) tasks.set(b.id, b.entries); walk(b.children); } })(f.tree); draw(); }).catch(() => {});
+}
+function noteAction(what, text, nid = "") {
+  const d = new Date(), hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  localLog.unshift({at: `${d.getDate()} ${MON[d.getMonth()]} ${hm}`, what, text, nid, ts: Date.now()});
+  if (localLog.length > 60) localLog.length = 60;
+}
+async function write(path, body, said) {
+  try {
+    const r = await ask("/api/tree/" + path, body);
+    take(r.tree);
+    noteAction(path === "link" && body.remove ? "unlink" : path, said || path, body.id || body.a || r.id || "");
+    layout(); draw();
+    say(said, r.undo && (async () => { try { const u = await ask("/api/tree/undo", {op: r.undo}); take(u.tree); noteAction("undo", `undid: ${said || path}`, ""); redraw(); } catch (e) { say(e.message); } }));
+    return r;
+  } catch (e) { say(e.message); return null; }
+}
+function say(text, undo) {
+  clearTimeout(sayT);
+  const s = $("#say"), mb = $("#multi");
+  s.style.display = "flex";
+  s.classList.toggle("plain", !undo);
+  const mbOpen = mb && mb.style.display !== "none" && mb.style.display !== "";
+  s.classList.toggle("top", view === "fill" || mbOpen || Boolean(tie));
+  s.firstElementChild.textContent = text;
+  const b = s.lastElementChild;
+  b.style.display = undo ? "" : "none";
+  b.onclick = () => { s.style.display = "none"; undo(); };
+  sayT = setTimeout(() => { s.style.display = "none"; }, 7000);
+}
+
+const cv = $("#cv"), cx = cv.getContext("2d"), ROW = 40, LEAF = 31, GAP = 54, FONT = d => d === 1 ? [18, 650] : d === 2 ? [15, 600] : [14, 500];
+let P = new Map(), trunk = [], box = {x0: 0, x1: 1, y0: 0, y1: 1}, cam = {x: 0, y: 0, k: 1}, W = 1, H = 1, dpr = 1, raf = 0, G = 1, anim = null, labels = [], dragNode = null, foldHits = [];
+let folded = new Set(Array.isArray(L.fold) ? L.fold : []), focusRoot = null;
+let multi = new Set(), multiMode = false, multiDateOpen = false;
+let showFilter = null;
+const FILTERS = [
+  ["tasks", "open tasks", n => (tasks.get(n.id) || []).length > 0],
+  ["new", "new", n => Boolean(isNew(n))],
+  ["moving", "moving", n => isMoving(n)],
+  ["people", "people", n => n.kind === "person"],
+  ["ties", "connected", n => (n.links || []).some(l => N.has(l))],
+  ["alone", "alone", n => !(n.links || []).some(l => N.has(l))],
+  ["nodate", "no date", n => !n.date && (!n.date_text || n.date_text === "date?")],
+];
+function filterMatches(key) {
+  const f = FILTERS.find(x => x[0] === key);
+  const s = new Set();
+  if (!f) return s;
+  for (const n of N.values()) if (f[2](n)) s.add(n.id);
+  return s;
+}
+function updateShowBtn() {
+  const b = $("#showb");
+  if (!b) return;
+  const f = FILTERS.find(x => x[0] === showFilter);
+  if (f) {
+    const cnt = filterMatches(showFilter).size;
+    b.textContent = `show: ${f[1]} (${cnt})`;
+    b.setAttribute("aria-pressed", "true");
+  } else {
+    b.textContent = "show";
+    b.setAttribute("aria-pressed", "false");
+  }
+}
+function renderShowPop() {
+  const pop = $("#showpop");
+  pop.innerHTML = (showFilter ? `<button data-sf=""><span>everything</span><small>${N.size}</small></button>` : "") +
+    FILTERS.map(([k, lbl, fn]) => {
+      let c = 0; for (const n of N.values()) if (fn(n)) c++;
+      return `<button data-sf="${k}" aria-pressed="${showFilter === k}"><span>${lbl}</span><small>${c}</small></button>`;
+    }).join("");
+  $$("[data-sf]", pop).forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.sf || null;
+      showFilter = showFilter === k ? null : k;
+      pop.style.display = "none";
+      $("#showb").setAttribute("aria-expanded", "false");
+      updateShowBtn();
+      draw();
+    };
+  });
+}
+$("#showb").onclick = e => {
+  e.stopPropagation();
+  const pop = $("#showpop"), open = pop.style.display === "flex";
+  if (open) { pop.style.display = "none"; $("#showb").setAttribute("aria-expanded", "false"); return; }
+  if (view !== "map") show("map");
+  renderShowPop();
+  pop.style.display = "flex";
+  $("#showb").setAttribute("aria-expanded", "true");
+};
+document.addEventListener("click", e => {
+  const pop = $("#showpop");
+  if (pop.style.display === "flex" && !pop.contains(e.target) && e.target !== $("#showb")) {
+    pop.style.display = "none";
+    $("#showb").setAttribute("aria-expanded", "false");
+  }
+});
+function exitMulti() {
+  multi.clear(); multiMode = false; multiDateOpen = false;
+  updateMultiBar(); draw();
+}
+function toggleMulti(id) {
+  if (!id || !N.has(id)) return;
+  if (multi.has(id)) multi.delete(id);
+  else multi.add(id);
+  if (multi.size > 0) { multiMode = true; close(); }
+  updateMultiBar(); draw();
+}
+function updateMultiBar() {
+  const el = $("#multi"), active = view === "map" && (multiMode || multi.size > 0);
+  for (const id of [...multi]) if (!N.has(id)) multi.delete(id);
+  el.style.display = active ? "flex" : "none";
+  const g = $("#grow"), pl = $("#plus");
+  if (g) g.style.display = active ? "none" : "";
+  if (pl && view === "map") pl.style.display = active ? "none" : "";
+  if (!active) return;
+  const n = multi.size;
+  el.innerHTML = `<div class="mrow"><span class="mcnt">${n} picked</span><button data-mb="move"${n ? "" : " disabled"}>move</button><button data-mb="link"${n ? "" : " disabled"}>connect</button><button data-mb="date"${n ? "" : " disabled"}>date</button><button data-mb="gone"${n ? "" : " disabled"}>let go</button><button class="go" data-mb="done">done</button></div>${multiDateOpen ? `<div class="mdform"><input id="mb-d" placeholder="when: 2026, 2026-05, 24.12.2026" autocomplete="off" aria-label="date for picked things"><button class="go" id="mb-dgo">set</button></div>` : ""}`;
+  $$("[data-mb]", el).forEach(btn => {
+    btn.onclick = () => {
+      const a = btn.dataset.mb, ids = [...multi].filter(id => N.has(id));
+      if (a === "done") { exitMulti(); return; }
+      if (!ids.length) return;
+      if (a === "date") {
+        multiDateOpen = !multiDateOpen; updateMultiBar();
+        if (multiDateOpen) { $("#mb-d")?.focus(); }
+        return;
+      }
+      if (a === "move") {
+        startPick(`tap the branch to move ${ids.length} ${ids.length === 1 ? "thing" : "things"} to`, dst => {
+          const valid = ids.filter(id => id !== dst && !inside(dst, id) && N.get(id).parent !== dst);
+          if (!valid.length) { say("nothing to move there"); return; }
+          const dstTitle = N.get(dst)?.title || "";
+          batch(async w => {
+            for (const id of valid) await w("move", {id, parent: dst});
+          }, `${valid.length} now under ${dstTitle}`).then(ok => { if (ok) exitMulti(); });
+        });
+        return;
+      }
+      if (a === "link") {
+        if (ids.length === 1) {
+          startPick(`tap what "${N.get(ids[0]).title}" is connected to`, dst => {
+            if (dst === ids[0]) return;
+            const rm = (N.get(ids[0]).links || []).includes(dst);
+            batch(async w => { await w("link", {a: ids[0], b: dst, remove: rm}); }, rm ? `unconnected from ${N.get(dst)?.title || ""}` : `connected to ${N.get(dst)?.title || ""}`).then(ok => { if (ok) exitMulti(); });
+          });
+        } else {
+          const anchor = ids[0], toAdd = ids.slice(1).filter(b => !(N.get(anchor).links || []).includes(b));
+          if (toAdd.length) {
+            batch(async w => {
+              for (const b of toAdd) await w("link", {a: anchor, b});
+            }, `connected ${ids.length} things`).then(ok => { if (ok) exitMulti(); });
+          } else {
+            const toRm = ids.slice(1).filter(b => (N.get(anchor).links || []).includes(b));
+            batch(async w => {
+              for (const b of toRm) await w("link", {a: anchor, b, remove: true});
+            }, `unconnected ${ids.length} things`).then(ok => { if (ok) exitMulti(); });
+          }
+        }
+        return;
+      }
+      if (a === "gone") {
+        const top = ids.filter(id => !ids.some(other => other !== id && inside(id, other)));
+        batch(async w => {
+          for (const id of top) await w("archive", {id});
+        }, `${ids.length} off the tree`).then(ok => { if (ok) exitMulti(); });
+      }
+    };
+  });
+  if (multiDateOpen) {
+    const applyDate = () => {
+      const val = ($("#mb-d")?.value || "").trim(), d = when2(val), ids = [...multi].filter(id => N.has(id));
+      if (!val || !ids.length) { $("#mb-d")?.focus(); return; }
+      batch(async w => {
+        for (const id of ids) await w("edit", {id, date: d.date || null, date_text: d.date_text || ""});
+      }, `date set on ${ids.length} ${ids.length === 1 ? "thing" : "things"}`).then(ok => { if (ok) exitMulti(); });
+    };
+    $("#mb-dgo").onclick = () => { applyDate(); };
+    $("#mb-d").onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); applyDate(); }
+      if (e.key === "Escape") { e.preventDefault(); multiDateOpen = false; updateMultiBar(); }
+    };
+  }
+}
+const descCount = id => { let c = 0; for (const k of kids.get(id) || []) c += 1 + descCount(k.id); return c; };
+function updateOnlyBar() {
+  const el = $("#only");
+  if (focusRoot && N.has(focusRoot)) {
+    el.style.display = "flex";
+    el.firstElementChild.textContent = `only: ${N.get(focusRoot).title}`;
+  } else {
+    focusRoot = null;
+    el.style.display = "none";
+  }
+}
+function toggleFold(id) {
+  if (!N.has(id) || !(kids.get(id) || []).length) return;
+  if (folded.has(id)) folded.delete(id);
+  else {
+    folded.add(id);
+    if (sel && sel !== id && inside(sel, id)) close();
+  }
+  keep("fold", [...folded]);
+  layout(); draw();
+  if (sel === id) panel();
+}
+function setFocusRoot(id) {
+  focusRoot = id && N.has(id) ? id : null;
+  if (focusRoot && folded.has(focusRoot)) { folded.delete(focusRoot); keep("fold", [...folded]); }
+  updateOnlyBar();
+  layout(); fit(); draw();
+  if (sel) panel();
+}
+$("#only-all").onclick = () => { setFocusRoot(null); };
+const hash = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) | 0; return ((h >>> 0) % 1000) / 1000; };
+const ORDER = {topic: 0, person: 1, goal: 2, milestone: 3, choice: 4};
+const wide = (text, d) => { const [s, w] = FONT(d); cx.font = `${w} ${s}px Inter, "Segoe UI", Ubuntu, Roboto, system-ui, sans-serif`; return cx.measureText(text).width; };
+function layout() { strip(); updateOnlyBar(); tieN = openTies().length + openLevels().length;
+  const room = innerWidth < 760 ? [1, 1.25, 1.1] : [1, 2.1, 1.7];
+  P = new Map();
+  const visKids = id => folded.has(id) ? [] : (kids.get(id) || []);
+  const roots = focusRoot && N.has(focusRoot) ? [N.get(focusRoot)] : (kids.get(null) || []);
+  const high = (n, d) => { const c = visKids(n.id); return c.length ? c.reduce((a, x) => a + high(x, d + 1), 0) : d > 2 ? LEAF : ROW; };
+  const rows = n => { const c = visKids(n.id); return c.length ? c.reduce((a, x) => a + rows(x), 0) : 1; };
+  const sides = [[], []], sum = [0, 0]; for (const r of [...roots].sort((a, b) => rows(b) - rows(a) || a.title.localeCompare(b.title))) { const s = focusRoot ? 1 : (sum[0] <= sum[1] ? 0 : 1); sides[s].push(r); sum[s] += high(r, 1) + 40; }
+  const tall = Math.max(...sum, 300);
+  sides.forEach((list, si) => { const s = si ? 1 : -1; let y = -90 - (tall - sum[si]) / 2;
+    const order = list.filter((_, i) => i % 2).reverse().concat(list.filter((_, i) => i % 2 === 0));
+    for (const r of order.reverse()) { const col = COL[r.id] || (N.get(r.parent) ? COL[up(r)[0]?.id] || GREY : GREY);
+      (function put(n, d, x0, root) { const rawC = kids.get(n.id) || [], isFold = folded.has(n.id) && rawC.length > 0;
+        const w = wide(n.title, d) * (d < 3 ? room[d] : 1) + 14, me = {n, d, s, x0, x1: x0 + s * w, col, rows: rows(n), root, off: n.kind === "choice" && n.taken === false, hasKids: rawC.length > 0, foldedCount: isFold ? descCount(n.id) : 0}; P.set(n.id, me);
+        const c = isFold ? [] : [...rawC].sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (a.date || "") .localeCompare(b.date || ""));
+        if (!c.length) { const h = d > 2 ? LEAF : ROW; y -= (h - LEAF) / 2; me.y = y; y -= h - (h - LEAF) / 2; return me.y; }
+        const ys = c.map(k => put(k, d + 1, me.x1 + s * GAP, root)); return me.y = (ys[0] + ys[ys.length - 1]) / 2; })(r, 1, s * 128, r.id);
+      y -= 40; } });
+  let top = 0; for (const p of P.values()) top = Math.min(top, p.y);
+  trunk = []; for (let i = 0; i <= 40; i++) { const t = i / 40; trunk.push([Math.sin(t * 7.5) * 13 * (1 - t * .4), t * (top + 60), 15 * (1 - t) + 3]); }
+  box = {x0: -160, x1: 160, y0: top - 40, y1: 40}; for (const p of P.values()) { box.x0 = Math.min(box.x0, p.x0, p.x1); box.x1 = Math.max(box.x1, p.x0, p.x1); p.t = p.n.date ? day(p.n.date) : null; }
+  const from = Math.min(...[...P.values()].filter(p => p.t && p.t <= TODAY).map(p => +p.t), +TODAY - 864e5 * 30); span = [from, +TODAY];
+  for (const p of P.values()) { const born = p.t || (isNew(p.n) ? day(p.n.created) : null); p.b = born ? .35 + .6 * Math.min(1, Math.max(0, (born - span[0]) / (span[1] - span[0]))) : (p.d - 1) * .06; const up = P.get(p.n.parent); if (up) p.b = Math.max(p.b, up.b + .03); p.b = Math.min(p.b, .95); }
+}
+let span = [0, 1];
+const trunkAt = y => { const i = Math.max(0, Math.min(40, y / trunk[40][1] * 40)), a = trunk[Math.floor(i)], b = trunk[Math.ceil(i)], f = i % 1; return [a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f]; };
+const thick = p => 1.7 + 1.25 * Math.sqrt(p.rows - 1);
+function limb(p, g) {
+  const up = P.get(p.n.parent); let ax, ay, aw; if (up) { ax = up.x1; ay = up.y; aw = Math.min(thick(up), thick(p) * 1.5); } else { ay = Math.min(-24, p.y + 74); const t = trunkAt(ay); ax = t[0]; aw = Math.min(t[1], thick(p) * 1.7); }
+  const bx = p.x0, by = p.y, dx = (bx - ax) * .55, wob = (hash(p.n.id) - .5) * 14, bw = thick(p), pts = [], m = 16;
+  for (let i = 0; i <= m; i++) { const t = i / m * Math.min(1, g * 1.35), u = 1 - t; pts.push([u * u * u * ax + 3 * u * u * t * (ax + dx) + 3 * u * t * t * (bx - dx) + t * t * t * bx, u * u * u * ay + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * by + Math.sin(t * Math.PI) * wob, aw + (bw - aw) * t]); }
+  const e = Math.max(0, (g - .74) / .26); if (e > 0) for (let i = 1; i <= 4; i++) { const t = i / 4 * e; pts.push([bx + (p.x1 - bx) * t, by + Math.sin(t * Math.PI) * 1.6, bw + ((kids.get(p.n.id) ? bw * .9 : .8) - bw) * t]); }
+  return pts;
+}
+function ribbon(pts, fill, dash) {
+  if (dash) { cx.setLineDash([5, 5]); cx.lineWidth = 1.5; cx.strokeStyle = fill; cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke(); cx.setLineDash([]); return; }
+  const a = [], b = []; pts.forEach((p, i) => { const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = p[2] / 2; a.push([p[0] - dy / l * w, p[1] + dx / l * w]); b.push([p[0] + dy / l * w, p[1] - dx / l * w]); });
+  cx.fillStyle = fill; cx.beginPath(); a.forEach((p, i) => i ? cx.lineTo(...p) : cx.moveTo(...p)); b.reverse().forEach(p => cx.lineTo(...p)); cx.closePath(); cx.fill();
+}
+const seen = p => Math.max(0, Math.min(1, (G - p.b) / .05)), dueToday = id => (tasks.get(id) || []).some(e => e.next_due === iso(TODAY));
+function draw() { if (view === "map" && !raf) raf = requestAnimationFrame(() => { raf = 0; paint(); tieBtn(); }); }
+function paint() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); if (!P.size) return;
+  const k = cam.k, me = sel && P.get(sel), lit = new Set(); if (me) { for (let p = me; p; p = P.get(p.n.parent)) lit.add(p.n.id); }
+  const matched = showFilter ? filterMatches(showFilter) : null;
+  const matchAnc = new Set();
+  if (matched) { for (const id of matched) { const n = N.get(id); if (n) for (const a of up(n)) matchAnc.add(a.id); } }
+  const near = new Set(me ? [...lit, ...(me.n.links || []), ...(kids.get(sel) || []).map(n => n.id)] : multi.size ? [...multi] : tie ? [tie.a, tie.b] : matched ? [...matched] : []);
+  const run = me || multi.size || matched ? [] : [...N.values()].filter(isMoving);
+  const wake = p => multi.size ? multi.has(p.n.id) : tie && !me ? tie.lit.has(p.n.id) : matched ? (matched.has(p.n.id) || matchAnc.has(p.n.id)) : me ? near.has(p.n.id) : !run.length || p.d === 1 || run.some(r => inside(p.n.id, r.id) || inside(r.id, p.n.id));
+  cx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cam.x * k), dpr * (H / 2 - cam.y * k));
+  const g0 = Math.min(1, G / .3), cut = trunk.slice(0, Math.max(2, Math.ceil(g0 * 41))); ribbon(cut, me ? C.rest : C.trunk); for (const s of [-1, 1]) ribbon([[0, 0, 11], [s * 16, 14, 6], [s * 42, 22, 1.5]], me ? C.rest : C.trunk);
+  const all = [...P.values()].filter(p => seen(p) > 0);
+  for (const p of all) { cx.globalAlpha = wake(p) ? p.off ? .8 : Math.max(.55, 1 - (p.d - 1) * .13) : .22; ribbon(limb(p, seen(p)), lit.has(p.n.id) || (matched && matched.has(p.n.id)) ? ACC : p.off ? C.off : p.col, p.off); }
+  cx.globalAlpha = 1;
+  const arc = (a, b, c, al) => { cx.globalAlpha = al; cx.strokeStyle = c; cx.lineWidth = (c === ACC ? 2.2 : 1.6) / Math.max(k, .4); cx.setLineDash(c === ACC ? [] : [5, 5]); cx.beginPath(); const ax = (a.x0 + a.x1) / 2, bx = (b.x0 + b.x1) / 2, mx = (ax + bx) / 2, my = (a.y + b.y) / 2 - Math.min(160, Math.abs(a.y - b.y) * .3 + 30); cx.moveTo(ax, a.y); cx.quadraticCurveTo(mx, my, bx, b.y); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1; return [0.25 * ax + 0.5 * mx + 0.25 * bx, 0.25 * a.y + 0.5 * my + 0.25 * b.y]; };
+  const lineLabels = [];
+  if (me) for (const l of me.n.links || []) { const q = P.get(l); if (q && seen(q) === 1) { const mid = arc(me, q, ACC, .9), w = lineWord(me.n.id, l); if (w) lineLabels.push({x: mid[0], y: mid[1], text: w}); } } else if (tie && P.has(tie.a) && P.has(tie.b)) arc(P.get(tie.a), P.get(tie.b), ACC, .95); else if (k > .4 || showFilter === "ties") for (const p of all) for (const l of p.n.links || []) { const q = P.get(l); if (q && l > p.n.id && seen(q) === 1 && seen(p) === 1) arc(p, q, C.link, C.linkA); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "alphabetic"; labels = []; const deep = k < .09 ? 1 : k < .42 ? 2 : k < .62 ? 3 : 99, X = x => (x - cam.x) * k + W / 2, Y = y => (y - cam.y) * k + H / 2;
+  for (const p of all.sort((a, b) => near.has(b.n.id) - near.has(a.n.id) || a.d - b.d || b.rows - a.rows)) {
+    const v = seen(p); if (v < .8 || !near.has(p.n.id) && p.d > deep || !kids.get(p.n.id) && !(tie && (p.n.id === tie.a || p.n.id === tie.b)) && (p.d > 2 ? LEAF * k < 13 : p.d === 2 && ROW * k < 14)) continue; const [fs, fw] = FONT(p.d), f = p.d > 2 && !kids.get(p.n.id) ? Math.min(fs * 1.5, Math.max(11, LEAF * k * .48)) : Math.max(p.d === 1 ? 15 : 13, Math.min(fs * k, fs * 1.5)), sx = X(p.x0), sy = Y(p.y) - thick(p) * k / 2 - 5, tw = wide(p.n.title, p.d) * f / fs, n = (tasks.get(p.n.id) || []).length;
+    const r = {id: p.n.id, x: p.s > 0 ? sx - 2 : sx - tw - 2, y: sy - f, w: tw + 6 + (n ? 26 : 0), h: f + (p.d > 2 ? 1 : 6)}; if (n && p.s < 0) r.x -= 26;
+    if (r.x > W || r.x + r.w < 0 || r.y > H || r.y + r.h < 0) continue; if (labels.some(q => q.x < r.x + r.w + 4 && r.x < q.x + q.w + 4 && q.y < r.y + r.h && r.y < q.y + q.h)) continue;
+    labels.push(r);
+    if (multi.has(p.n.id)) {
+      cx.save(); cx.fillStyle = ACC; cx.globalAlpha = .16; cx.beginPath(); cx.roundRect(r.x - 4, r.y - 2, r.w + 8, r.h + 4, 7); cx.fill();
+      cx.globalAlpha = 1; cx.strokeStyle = ACC; cx.lineWidth = 1.8; cx.stroke(); cx.restore();
+    }
+    cx.globalAlpha = (wake(p) ? 1 : .35) * Math.min(1, (v - .8) * 5); cx.font = `${fw} ${f}px Inter, "Segoe UI", Ubuntu, Roboto, system-ui, sans-serif`; cx.textAlign = p.s > 0 ? "left" : "right";
+    cx.fillStyle = lit.has(p.n.id) || multi.has(p.n.id) ? C.lit : p.off ? C.offName : p.d === 1 ? p.col === GREY ? C.umb : p.col : C.name; const ink = cx.fillStyle; cx.strokeStyle = C.bg; cx.lineWidth = 5; cx.lineJoin = "round"; cx.strokeText(p.n.title, sx + (p.s > 0 ? 1 : -1), sy); cx.fillStyle = ink; cx.fillText(p.n.title, sx + (p.s > 0 ? 1 : -1), sy);
+    if (n) { const bx = p.s > 0 ? sx + tw + 15 : sx - tw - 15, on = dueToday(p.n.id); cx.textAlign = "center"; cx.font = `600 12px Inter, system-ui, sans-serif`; cx.fillStyle = on ? ACC : C.badge; cx.beginPath(); cx.arc(bx, sy - f * .36, 9.5, 0, 7); cx.fill(); cx.fillStyle = on ? C.onAcc : C.badgeName; cx.fillText(n, bx, sy - f * .36 + 4.2); }
+    if (isNew(p.n) && G === 1) { cx.fillStyle = ACC; cx.beginPath(); cx.arc(sx + (p.s > 0 ? -7 : 7), sy - f * .36, 3, 0, 7); cx.fill(); } }
+  for (const p of all) { if (seen(p) < 1 || k < .5 && p.d > 2) continue; const x = X(p.x1), y = Y(p.y), r = Math.max(2.5, 4.4 * Math.min(1, k)); cx.globalAlpha = wake(p) ? 1 : .3; const c = lit.has(p.n.id) ? ACC : p.off ? C.off : p.col; cx.lineWidth = 1.8;
+    if (p.n.kind === "goal") { cx.strokeStyle = c; cx.fillStyle = C.bg; cx.beginPath(); cx.arc(x, y, r + 1, 0, 7); cx.fill(); cx.stroke(); } else if (p.n.kind === "milestone" || p.n.done) { cx.fillStyle = p.t > TODAY ? C.bg : C.green; cx.strokeStyle = p.t > TODAY ? c : C.green; cx.beginPath(); cx.arc(x, y, r + 1, 0, 7); cx.fill(); cx.stroke(); }
+    else if (p.n.kind === "choice") { cx.fillStyle = p.off ? C.bg : c; cx.strokeStyle = c; cx.beginPath(); cx.moveTo(x, y - r - 2); cx.lineTo(x + r + 2, y); cx.lineTo(x, y + r + 2); cx.lineTo(x - r - 2, y); cx.closePath(); cx.fill(); cx.stroke(); } }
+  foldHits = [];
+  for (const p of all) {
+    if (!p.hasKids || seen(p) < .9) continue;
+    const isFold = p.foldedCount > 0;
+    if (!isFold && p.n.id !== sel && k < .85) continue;
+    if (!isFold && p.d > 2 && k < .55 && sel !== p.n.id) continue;
+    if (!isFold && p.d === 2 && k < .28 && sel !== p.n.id) continue;
+    const lr = labels.find(r => r.id === p.n.id);
+    const tipX = isFold && lr ? (p.s > 0 ? Math.max(X(p.x1), lr.x + lr.w) : Math.min(X(p.x1), lr.x)) : X(p.x1);
+    const x = tipX + p.s * (isFold ? 18 : 11), y = Y(p.y);
+    if (x < -30 || x > W + 30 || y < -20 || y > H + 20) continue;
+    const txt = isFold ? `+${p.foldedCount}` : "−";
+    cx.save(); cx.font = '600 12px Inter, system-ui, sans-serif';
+    const pw = isFold ? Math.max(28, cx.measureText(txt).width + 12) : 18, ph = 18;
+    const bx = isFold ? (p.s > 0 ? tipX + 6 : tipX - pw - 6) : x - pw / 2, by = y - ph / 2;
+    if (foldHits.some(h => Math.abs(h.cx - (bx + pw / 2)) < (h.pw + pw) / 2 && Math.abs(h.cy - y) < 16)) { cx.restore(); continue; }
+    foldHits.push({id: p.n.id, x: bx, y: by, w: pw, h: ph, cx: bx + pw / 2, cy: y, pw});
+    cx.globalAlpha = isFold ? 1 : (wake(p) ? .9 : .35);
+    cx.fillStyle = isFold ? ACC : C.badge;
+    cx.strokeStyle = isFold ? ACC : C.rest;
+    cx.lineWidth = 1;
+    cx.beginPath(); cx.roundRect(bx, by, pw, ph, 9); cx.fill(); cx.stroke();
+    cx.fillStyle = isFold ? C.onAcc : C.badgeName;
+    cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText(txt, bx + pw / 2, y + .5);
+    cx.restore();
+  }
+  for (const ll of lineLabels) {
+    const sx = X(ll.x), sy = Y(ll.y);
+    if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) continue;
+    cx.save(); cx.font = '500 12px Inter, "Segoe UI", Ubuntu, Roboto, system-ui, sans-serif';
+    const tw = cx.measureText(ll.text).width, pw = tw + 14, ph = 22;
+    cx.fillStyle = C.bg; cx.strokeStyle = ACC; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.roundRect(sx - pw / 2, sy - ph / 2, pw, ph, 9); cx.fill(); cx.stroke();
+    cx.fillStyle = C.lit; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText(ll.text, sx, sy + .5);
+    cx.restore();
+  }
+  if (dragNode && dragNode.active) {
+    const dn = N.get(dragNode.id), tn = dragNode.target ? N.get(dragNode.target) : null;
+    if (tn) {
+      const tr = labels.find(r => r.id === tn.id), tp = P.get(tn.id);
+      const tx = tr ? tr.x + tr.w / 2 : tp ? X(tp.x1) : dragNode.x, ty = tr ? tr.y + tr.h / 2 : tp ? Y(tp.y) : dragNode.y;
+      cx.save(); cx.strokeStyle = ACC; cx.lineWidth = 2; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(dragNode.x, dragNode.y); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]);
+      if (tr) { cx.fillStyle = ACC; cx.globalAlpha = .16; cx.beginPath(); cx.roundRect(tr.x - 5, tr.y - 3, tr.w + 10, tr.h + 6, 8); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = ACC; cx.lineWidth = 2; cx.stroke(); }
+      else if (tp) { cx.beginPath(); cx.arc(tx, ty, 11, 0, 7); cx.stroke(); }
+      cx.restore();
+    }
+    if (dn) {
+      const tag = tn ? `${dn.title} → ${tn.title}` : dn.title;
+      cx.save(); cx.font = '600 14px Inter, "Segoe UI", Ubuntu, Roboto, system-ui, sans-serif';
+      const tw = cx.measureText(tag).width, pw = tw + 22, ph = 32;
+      const py = dragNode.y - (dragNode.pointerType === "mouse" ? 46 : 52), px = Math.max(8, Math.min(W - pw - 8, dragNode.x - pw / 2));
+      cx.fillStyle = tn ? ACC : C.badge; cx.strokeStyle = ACC; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.roundRect(px, Math.max(8, py), pw, ph, 10); cx.fill(); cx.stroke();
+      cx.fillStyle = tn ? C.onAcc : C.umb; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(tag, px + pw / 2, Math.max(8, py) + ph / 2); cx.restore();
+    }
+  }
+  cx.globalAlpha = 1;
+}
+function tall() {
+  const h = document.documentElement; if (h.clientHeight > 120) { if (h.dataset.tall) { delete h.dataset.tall; for (const e of [h, document.body]) for (const k of ["height", "overflow"]) e.style.removeProperty(k); } return; }
+  const real = [window.visualViewport && visualViewport.height, window.outerHeight, screen.availHeight].find(v => v > 200); if (!real) return;
+  h.dataset.tall = "1"; for (const e of [h, document.body]) { e.style.setProperty("height", Math.floor(real) + "px", "important"); e.style.setProperty("overflow", "visible", "important"); }
+}
+function size() { tall(); document.documentElement.style.setProperty("--hh", $("header").offsetHeight + "px"); const r = $("#map").getBoundingClientRect(); if (!r.width) return; const first = W === 1, w0 = W, h0 = H; W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; if (first || (w0 !== W || h0 !== H) && !sel && !touched) fit(true); draw(); }
+let touched = false; for (const e of ["pointerdown", "wheel"]) cv.addEventListener(e, () => { touched = true; }, {capture: true, passive: true});
+const small = () => W < 760;
+$("#more").onclick = () => { const on = $("header").classList.toggle("open"); $("#more").setAttribute("aria-expanded", on); if (!on) { $("#showpop").style.display = "none"; } size(); };
+function fit(now) { const all = (W - 24) / (box.x1 - box.x0), high = (H - 90) / (box.y1 - box.y0), k = Math.min(1.1, high, small() ? Math.max(all, W / 1080) : all); fly({x: small() && k > all ? 0 : (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 + 30 / k, k}, now); }
+function fly(to, now) { cancelAnimationFrame(anim); if (now || calm) { cam = to; return draw(); } const a = {...cam}, t0 = performance.now(); (function step(t) { const u = Math.min(1, (t - t0) / 420), e = 1 - (1 - u) ** 3; cam = {k: Math.exp(Math.log(a.k) + (Math.log(to.k) - Math.log(a.k)) * e), x: a.x + (to.x - a.x) * e, y: a.y + (to.y - a.y) * e}; draw(); if (u < 1) anim = requestAnimationFrame(step); })(t0); }
+function goTo(id) { const p = P.get(id); if (!p) return; let x0 = Math.min(p.x0, p.x1), x1 = Math.max(p.x0, p.x1), y0 = p.y, y1 = p.y; for (const c of kids.get(id) || []) { const q = P.get(c.id); x0 = Math.min(x0, q.x0, q.x1); x1 = Math.max(x1, q.x0, q.x1); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+  const vw = small() ? W : W - 400, vh = small() ? H * .42 : H, k = Math.max(small() ? .72 : .8, Math.min(1.25, (vw - 40) / (x1 - x0 + 40), (vh - 50) / (y1 - y0 + 60))), mid = (x1 - x0) * k > vw - 30 ? p.x0 + p.s * (vw / 2 - 24) / k : (x0 + x1) / 2, my = (y1 - y0) * k > vh - 40 ? p.y : (y0 + y1) / 2;
+  fly({k, x: mid + (small() ? 0 : 200 / k), y: my + (small() ? H * .29 / k : 0)}); }
+function hitFold(x, y, pad = 6) {
+  let best = null, bd = 1e9;
+  for (const r of foldHits) {
+    const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h), d = Math.hypot(dx, dy);
+    if (d <= pad && d < bd) { bd = d; best = r.id; }
+  }
+  return best;
+}
+function hitLabel(x, y, pad = 4) {
+  let best = null, bd = 1e9;
+  for (const r of labels) {
+    const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h), d = Math.hypot(dx, dy);
+    if (d <= pad && d < bd) { bd = d; best = r.id; }
+  }
+  return best;
+}
+function hitDropTarget(x, y, dragId) {
+  const ok = id => id && id !== dragId && !inside(id, dragId);
+  let best = null, bd = 1e9;
+  for (const r of labels) {
+    if (!ok(r.id)) continue;
+    const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h), d = Math.hypot(dx, dy);
+    if (d <= 22 && d < bd) { bd = d; best = r.id; }
+  }
+  if (best) return best;
+  let near = 1e9;
+  for (const p of P.values()) {
+    if (seen(p) < 1 || !ok(p.n.id)) continue;
+    const sx = (p.x1 - cam.x) * cam.k + W / 2, sy = (p.y - cam.y) * cam.k + H / 2, d = Math.hypot(sx - x, sy - y);
+    if (d < near && d < 24) { near = d; best = p.n.id; }
+  }
+  return best;
+}
+{ const pt = new Map(); let moved = 0, gap = 0, v = [0, 0], last = 0, slide = 0; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const zoom = (f, x, y) => { const k = Math.max(.12, Math.min(3, cam.k * f)); cam = {k, x: cam.x + (x - W / 2) * (1 / cam.k - 1 / k), y: cam.y + (y - H / 2) * (1 / cam.k - 1 / k)}; draw(); };
+  const clearDrag = () => { if (dragNode && dragNode.timer) clearTimeout(dragNode.timer); dragNode = null; cv.style.cursor = ""; };
+  cv.onpointerdown = e => {
+    cancelAnimationFrame(anim); cancelAnimationFrame(slide);
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    const pos = at(e); pt.set(e.pointerId, pos);
+    if (pt.size === 1) {
+      moved = 0; v = [0, 0]; clearDrag();
+      if (!picking && (e.pointerType !== "mouse" || e.button === 0) && !hitFold(pos[0], pos[1], e.pointerType === "mouse" ? 6 : 12)) {
+        const hid = hitLabel(pos[0], pos[1], e.pointerType === "mouse" ? 4 : 12);
+        if (hid) {
+          const d = {id: hid, x: pos[0], y: pos[1], startX: pos[0], startY: pos[1], target: null, active: false, pid: e.pointerId, pointerType: e.pointerType, timer: 0};
+          if (e.pointerType !== "mouse") {
+            d.timer = setTimeout(() => {
+              if (dragNode === d && pt.size === 1 && moved < 10) {
+                d.active = true; d.target = hitDropTarget(d.x, d.y, d.id);
+                try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+                draw();
+              }
+            }, 350);
+          }
+          dragNode = d;
+        }
+      }
+    } else {
+      clearDrag();
+      const [a, b] = [...pt.values()]; gap = Math.hypot(a[0] - b[0], a[1] - b[1]); moved = 99;
+    }
+  };
+  cv.onpointermove = e => {
+    if (!pt.has(e.pointerId)) return;
+    const o = pt.get(e.pointerId), n = at(e); pt.set(e.pointerId, n);
+    if (pt.size === 1) {
+      const dx = n[0] - o[0], dy = n[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy);
+      if (dragNode && dragNode.pid === e.pointerId) {
+        dragNode.x = n[0]; dragNode.y = n[1];
+        if (!dragNode.active) {
+          if (dragNode.pointerType === "mouse" && moved >= 7) {
+            dragNode.active = true; cv.style.cursor = "grabbing";
+          } else if (dragNode.pointerType !== "mouse" && moved >= 10) {
+            clearDrag();
+          }
+        }
+        if (dragNode && dragNode.active) {
+          dragNode.target = hitDropTarget(n[0], n[1], dragNode.id);
+          draw(); return;
+        }
+      }
+      if (moved < 6) return;
+      cam = {...cam, x: cam.x - dx / cam.k, y: cam.y - dy / cam.k}; v = [dx * .6 + v[0] * .4, dy * .6 + v[1] * .4]; last = performance.now(); draw();
+    } else {
+      clearDrag();
+      const [a, b] = [...pt.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); cam = {...cam, x: cam.x - (n[0] - o[0]) / 2 / cam.k, y: cam.y - (n[1] - o[1]) / 2 / cam.k}; zoom(g / (gap || g), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); gap = g;
+    }
+  };
+  const up = e => {
+    if (!pt.delete(e.pointerId) || pt.size) return;
+    if (dragNode && dragNode.pid === e.pointerId) {
+      const d = dragNode; clearDrag();
+      if (d.active) {
+        draw();
+        if (e.type === "pointerup" && d.target && d.target !== d.id && !inside(d.target, d.id)) {
+          const cur = N.get(d.id), dst = N.get(d.target);
+          if (cur && dst && cur.parent !== dst.id) {
+            batch(async w => { await w("move", {id: cur.id, parent: dst.id}); }, `"${cur.title}" now under ${dst.title}`);
+          }
+        }
+        return;
+      }
+    }
+    if (moved < 8 && e.type === "pointerup") return tap(...at(e), Boolean(e.ctrlKey || e.metaKey || e.shiftKey));
+    if (!calm && performance.now() - last < 60) (function go() { if (Math.hypot(...v) < .4) return; cam = {...cam, x: cam.x - v[0] / cam.k, y: cam.y - v[1] / cam.k}; v = v.map(q => q * .93); draw(); slide = requestAnimationFrame(go); })();
+  };
+  cv.onpointerup = up; cv.onpointercancel = up; cv.onwheel = e => { e.preventDefault(); const [x, y] = at(e); if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), x, y); else { cam = {...cam, x: cam.x + e.deltaX / cam.k}; draw(); } };
+  cv.addEventListener("wheel", () => {}, {passive: false}); }
+function tap(x, y, mod = false) {
+  if (!picking && !mod) {
+    const fid = hitFold(x, y, small() ? 14 : 8);
+    if (fid) return toggleFold(fid);
+  }
+  let best = null, bd = 1e9; for (const r of labels) { const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = r.id; } }
+  if (bd > 16) { best = null; let near = 1e9; for (const p of P.values()) { if (seen(p) < 1) continue; const sx = (p.x1 - cam.x) * cam.k + W / 2, sy = (p.y - cam.y) * cam.k + H / 2, d = Math.hypot(sx - x, sy - y); if (d < near && d < 22) { near = d; best = p.n.id; } } }
+  if (picking) { const job = picking; if (!best) return; stopPick(); return job(best); }
+  if (mod || multiMode) {
+    if (!best) return;
+    if (mod && !multiMode && sel && N.has(sel) && sel !== best) multi.add(sel);
+    toggleMulti(best);
+    return;
+  }
+  best ? pick(best) : (close(), draw());
+}
+const pick = id => {
+  if (tie && id) endTies();
+  if (id && N.has(id)) {
+    let changed = false;
+    for (const anc of up(N.get(id))) {
+      if (folded.has(anc.id)) { folded.delete(anc.id); changed = true; }
+    }
+    if (focusRoot && id !== focusRoot && !inside(id, focusRoot)) { focusRoot = null; updateOnlyBar(); changed = true; }
+    if (changed) { keep("fold", [...folded]); layout(); }
+  }
+  sel = id; panel(); if (view === "map") goTo(id);
+};
+
+const when = () => { const g = (G - .35) / .6; $("#when").textContent = G >= .97 ? "today" : g <= 0 ? "the start" : (d => `${MON[d.getMonth()]} ${d.getFullYear()}`)(new Date(span[0] + (span[1] - span[0]) * g)); };
+$("#time").oninput = e => { cancelAnimationFrame(playing); playing = 0; G = .3 + e.target.value / 1000 * .7; when(); draw(); };
+let playing = 0; $("#play").onclick = () => { close(); fit(); cancelAnimationFrame(playing); const t0 = performance.now(), ms = calm ? 1 : 6500; (function step(t) { G = Math.min(1, (t - t0) / ms); $("#time").value = Math.max(0, (G - .3) / .7 * 1000); when(); draw(); playing = G < 1 ? requestAnimationFrame(step) : 0; })(t0); };
+
+const flat = n => n.detail && typeof n.detail === "object" ? n.detail : {}, until = n => flat(n).moving_until || "", isMoving = n => !!until(n);
+function lineWord(a, b) {
+  const na = N.get(a), nb = N.get(b);
+  return String((na && flat(na)["line:" + b]) || (nb && flat(nb)["line:" + a]) || "").trim();
+}
+async function setLineWord(a, b, text) {
+  const clean = String(text || "").trim();
+  const [hostId, otherId] = a < b ? [a, b] : [b, a];
+  const host = N.get(hostId), other = N.get(otherId);
+  if (!host || !other) return false;
+  const hd = {...flat(host)};
+  if (clean) hd["line:" + otherId] = clean;
+  else delete hd["line:" + otherId];
+  const od = {...flat(other)}, hadOther = Object.prototype.hasOwnProperty.call(od, "line:" + hostId);
+  if (hadOther) delete od["line:" + hostId];
+  return batch(async w => {
+    await w("edit", {id: hostId, detail: hd});
+    if (hadOther) await w("edit", {id: otherId, detail: od});
+  }, clean ? `line: "${clean}"` : "word removed from line");
+}
+function lineWordForm(n, other) {
+  const b = $("#side .slot"), cur = lineWord(n.id, other.id);
+  b.innerHTML = `<div class="form"><p class="lab" style="margin:0">word on line to ${esc(other.title)}</p><input id="lw-i" value="${esc(cur)}" placeholder="e.g. helps with, came from, leads to" autocomplete="off" aria-label="word on connection line"><div class="kinds">${["helps with", "came from", "leads to", "part of"].map(s => `<button type="button" data-lws="${s}">${s}</button>`).join("")}</div><div class="in"><button class="go" id="lw-go">save</button>${cur ? `<button id="lw-clr">clear</button>` : ""}</div></div>`;
+  b.scrollIntoView({block: "nearest"});
+  const inp = $("#lw-i"); inp.focus();
+  const save = async val => {
+    const ok = await setLineWord(n.id, other.id, val);
+    if (ok) { sel = n.id; panel(); draw(); }
+  };
+  $$("[data-lws]", b).forEach(btn => { btn.onclick = () => { inp.value = btn.dataset.lws; inp.focus(); }; });
+  $("#lw-go").onclick = () => { save(inp.value); };
+  if (cur) $("#lw-clr").onclick = () => { save(""); };
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); save(inp.value); } };
+}
+const PAIRS = [["noor","hyd","she showed me","showed it"],["greta","rose","from her garden","from her garden"],["ride","early","up early for it","early start"]];
+const later = new Set(); let tie = null, tieN = 0;
+let lev = [];
+async function loadLevels() { try { lev = (await ask("/api/tree/levels")).levels || []; } catch (e) { lev = []; } tieN = openTies().length + openLevels().length; tieBtn(); }
+const openLevels = () => lev.filter(l => N.has(l.id.split(">")[0]) && N.has(l.id.split(">")[1]));
+const told = (a, b) => (N.get(a).links || []).includes(b) || flat(N.get(a))["no:" + b] || flat(N.get(b))["no:" + a] || inside(a, b) || inside(b, a);
+function openTies() {
+  const out = PAIRS.filter(([a, b]) => N.has(a) && N.has(b) && !told(a, b)), have = new Set(PAIRS.map(([a, b]) => a + b)), names = [];
+  for (const n of N.values()) if (n.kind === "person" || inside(n.id, "n1797967302986") && !(kids.get(n.id) || []).length) for (const w of n.title.match(/\p{Lu}\p{L}{3,}/gu) || []) names.push([w, n]);
+  const once = names.filter(([w, n]) => !names.some(([v, m]) => v === w && m !== n));
+  for (const n of N.values()) { const f = flat(n), text = [n.words, n.date_text, f.met, f.note].filter(Boolean).join(" "); if (!text) continue;
+    for (const [w, m] of once) if (m !== n && !have.has(n.id + m.id) && !have.has(m.id + n.id) && !told(n.id, m.id) && new RegExp(`(?<!\\p{L})${w}\\p{L}{0,3}(?!\\p{L})`, "u").test(text)) { have.add(n.id + m.id); out.push([n.id, m.id, m.kind === "person" ? `you wrote "${w}" on that card` : "mentioned on that card", ""]); } }
+  return out;
+}
+function tieBtn() { const b = $("#tieb"), on = tieN && !tie && !sel && !logOpen && !multi.size && !multiMode && !focusRoot && !picking; b.style.display = on ? "block" : "none"; if (on) b.innerHTML = `connect things <b>${tieN}</b>`; }
+function endTies() { tie = null; $("#ties").style.display = "none"; $("#grow").style.visibility = $("#plus").style.visibility = ""; tieBtn(); draw(); }
+function nextTie() {
+  const wrong = openLevels(), L = wrong.find(l => !later.has(l.id)); if (L) return askLevel(L, wrong.length + openTies().length);
+  const all = openTies(), q = all.find(([a, b]) => !later.has(a + b)); if (!q) { const left = all.length; endTies(); later.clear(); say(left ? `${left} left for later` : "that was all of them"); return; }
+  const [a, b, why, word] = q, x = N.get(a), y = N.get(b); close(); for (const i of [a, b]) for (const u of up(N.get(i))) if (folded.has(u.id)) toggleFold(u.id);
+  tie = {a, b, word, lit: new Set([a, b, ...up(x).map(n => n.id), ...up(y).map(n => n.id)])};
+  const el = $("#ties"); el.style.display = "block"; $("#grow").style.visibility = $("#plus").style.visibility = "hidden"; $("#tieb").style.display = "none";
+  el.innerHTML = `<button class="x" aria-label="close">×</button><p style="color:var(--dim);font-size:14px;margin:0">do these belong together? ${all.length + wrong.length} left</p><h2>${esc(x.title)}<i>and</i>${esc(y.title)}</h2><p>${esc(why)}</p><div class="t3"><button class="go" data-t="yes">yes</button><button data-t="no">no</button><button data-t="later">later</button></div>`;
+  $(".x", el); el.querySelector(".x").onclick = endTies; el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => answerTie(b.dataset.t));
+  const p = P.get(a), r = P.get(b); if (p && r) { const x0 = Math.min(p.x0, p.x1, r.x0, r.x1), x1 = Math.max(p.x0, p.x1, r.x0, r.x1), y0 = Math.min(p.y, r.y), y1 = Math.max(p.y, r.y), low = 200, k = Math.min(1.1, (W - 60) / (x1 - x0 + 60), (H - low - 40) / (y1 - y0 + 90)); fly({k, x: (x0 + x1) / 2, y: (y0 + y1) / 2 + low / 2 / k}); }
+}
+function tieBox(html, a, b) {
+  const el = $("#ties"); el.style.display = "block"; $("#grow").style.visibility = $("#plus").style.visibility = "hidden"; $("#tieb").style.display = "none";
+  el.innerHTML = `<button class="x" aria-label="close">×</button>${html}<div class="t3"><button class="go" data-t="yes">yes</button><button data-t="no">no</button><button data-t="later">later</button></div>`;
+  el.querySelector(".x").onclick = endTies; el.querySelectorAll("[data-t]").forEach(b => { b.onclick = () => { answerTie(b.dataset.t); }; });
+  const p = P.get(a), r = P.get(b); if (p && r) { const x0 = Math.min(p.x0, p.x1, r.x0, r.x1), x1 = Math.max(p.x0, p.x1, r.x0, r.x1), y0 = Math.min(p.y, r.y), y1 = Math.max(p.y, r.y), low = 200, k = Math.min(1.1, (W - 60) / (x1 - x0 + 60), (H - low - 40) / (y1 - y0 + 90)); fly({k, x: (x0 + x1) / 2, y: (y0 + y1) / 2 + low / 2 / k}); }
+}
+function askLevel(l, left) {
+  const [a, b] = l.id.split(">"), x = N.get(a), y = N.get(b); close(); for (const i of [a, b]) for (const u of up(N.get(i))) if (folded.has(u.id)) toggleFold(u.id);
+  tie = {a, b, level: l, lit: new Set([a, b, ...up(x).map(n => n.id), ...up(y).map(n => n.id)])};
+  tieBox(`<p style="color:var(--dim);font-size:14px;margin:0">does it belong there? ${left} left</p><h2>${esc(x.title)}<i>on</i>${esc(y.title)}</h2><p>now it is on ${esc(l.from[l.from.length - 1] || "")}. ${esc(l.why)}</p>`, a, b);
+}
+async function answerLevel(how) {
+  const l = tie.level, x = N.get(tie.a), y = N.get(tie.b); if (how === "later") { later.add(l.id); return nextTie(); }
+  tieBusy = true;
+  try {
+    const r = await ask("/api/tree/levels", {id: l.id, yes: how === "yes"}); take(r.tree); lev = r.levels || []; redraw();
+    tieBusy = false; nextTie();
+    say(how === "yes" ? `"${x.title}" is on ${y.title} now` : "it stays, not asked again", async () => {
+      try { const u = how === "yes" ? await ask("/api/tree/undo", {op: r.undo}) : await ask("/api/tree/levels", {id: l.id, undo: true}); take(u.tree); redraw(); await loadLevels(); say("undone"); } catch (e) { say(e.message); } });
+  } catch (e) { tieBusy = false; say(e.message); }
+}
+let tieBusy = false;
+async function answerTie(how) {
+  if (tie && tie.level && !tieBusy) return answerLevel(how);
+  if (!tie || tieBusy) return; const {a, b, word} = tie, x = N.get(a), y = N.get(b); if (how === "later") { later.add(a + b); return nextTie(); }
+  tieBusy = true; const [h, o] = a < b ? [a, b] : [b, a];
+  const ok = await batch(async w => { if (how === "no") return void await w("edit", {id: a, detail: {...flat(x), ["no:" + b]: "1"}}); await w("link", {a, b}); if (word) await w("edit", {id: h, detail: {...flat(N.get(h)), ["line:" + o]: word}}); }, how === "no" ? "not together, not asked again" : `${x.title} and ${y.title} are connected`);
+  tieBusy = false; if (ok && tie) nextTie();
+}
+$("#tieb").onclick = nextTie;
+
+const inside = (id, top) => { for (let p = N.get(id), i = 0; p && i < 30; p = N.get(p.parent), i++) if (p.id === top) return true; return false; };
+const grew = n => [...N.values()].filter(x => x.id !== n.id && inside(x.id, n.id) && (x.created || "").slice(0, 19) > (flat(n).moving_at || "")).length;
+const daysTo = d => Math.round((day(d) - new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())) / 864e5), plusDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
+const runs = n => { const d = daysTo(until(n)); return d > 1 ? `${d} days left` : d === 1 ? "1 day left" : d === 0 ? "last day" : "time is up"; };
+function strip() { const list = [...N.values()].filter(isMoving).sort((a, b) => until(a).localeCompare(until(b))), el = $("#mov"); el.style.display = list.length ? "" : "none";
+  el.innerHTML = list.length ? `<span>moving</span>` + list.map(n => { const g = grew(n); return `<button data-go="${esc(n.id)}">${esc(n.title)}<small>${runs(n)}${g ? `, ${g} new` : ""}</small></button>`; }).join("") : ""; $$("[data-go]", el).forEach(b => b.onclick = () => pick(b.dataset.go)); }
+function setMoving(n, to) { const d = {...flat(n)}; if (to) { if (!isMoving(n)) { d.moving_from = iso(TODAY); d.moving_at = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19); } d.moving_until = to; } else { delete d.moving_until; delete d.moving_from; delete d.moving_at; }
+  return write("edit", {id: n.id, detail: d}, to ? `${n.title} is moving until ${nice({date: to})}` : `${n.title} rests`).then(r => r && pick(n.id)); }
+function doItForm(n) {
+  const b = $("#side .slot"), dow = TODAY.getDay(), wkOffset = dow === 0 || dow === 6 ? 0 : 6 - dow;
+  const pathTxt = [...up(n).map(p => p.title), n.title].join(" › ");
+  b.innerHTML = `<div class="form"><p class="lab" style="margin:0">put it on the plan</p><input id="do-t" value="${esc(n.title.replace(/,\s+/, " — "))}" aria-label="plan title" autocomplete="off"><div class="kinds"><button data-dod="${iso(TODAY)}">today</button><button data-dod="${plusDays(TODAY, 1)}">tomorrow</button><button data-dod="${plusDays(TODAY, wkOffset)}">weekend</button></div><div class="in"><input id="do-d" placeholder="or a day: 28.12.2026" autocomplete="off" aria-label="plan day"><button class="go" id="do-go">add</button></div></div>`;
+  b.scrollIntoView({block: "nearest"});
+  const submit = async dayIso => {
+    const title = ($("#do-t")?.value || "").trim() || n.title.replace(/,\s+/, " — ");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dayIso || "")) { say("pick a day, like 28.12.2026"); return; }
+    try {
+      const r = await ask("/api/plans/add", {title, date: dayIso, kind: "todo", note: `from the tree: ${pathTxt}`});
+      const pid = r.plan && r.plan.id;
+      try { const f = await ask("/api/inflight?by=branch"); tasks = new Map(); (function walk(bs) { for (const x of bs) { if (x.entries.length) tasks.set(x.id, x.entries); walk(x.children); } })(f.tree); } catch (e) {}
+      redraw();
+      say(`"${title}" on ${nice({date: dayIso})}`, pid ? async () => {
+        try {
+          await ask("/api/plans/update", {id: pid, status: "cancelled"});
+          try { const f = await ask("/api/inflight?by=branch"); tasks = new Map(); (function walk(bs) { for (const x of bs) { if (x.entries.length) tasks.set(x.id, x.entries); walk(x.children); } })(f.tree); } catch (e) {}
+          redraw();
+        } catch (e) { say(e.message); }
+      } : null);
+    } catch (e) { say(e.message); }
+  };
+  $$("[data-dod]", b).forEach(btn => { btn.onclick = () => { submit(btn.dataset.dod); }; });
+  const goCustom = () => { const d = when2($("#do-d").value).date; submit(d || ""); };
+  $("#do-go").onclick = () => { goCustom(); };
+  $("#do-d").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); goCustom(); } };
+  $("#do-t").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submit(iso(TODAY)); } };
+}
+function moveForm(n) { const b = $("#side .slot"), on = isMoving(n), base = on && until(n) > iso(TODAY) ? day(until(n)) : TODAY; b.innerHTML = `<div class="form"><p class="lab" style="margin:0">${on ? "how much longer" : "until when"}</p><div class="kinds">${[["2 weeks", 14], ["a month", 30], ["3 months", 91]].map(([t, d]) => `<button data-d="${d}">${on ? "+ " : ""}${t}</button>`).join("")}</div><input id="m-d" placeholder="or a day: 31.01.2027" autocomplete="off"><button class="go" id="m-go">move it</button>${on ? `<button id="m-off">let it rest</button>` : ""}</div>`; b.scrollIntoView({block: "nearest"});
+  $$("[data-d]", b).forEach(x => x.onclick = () => setMoving(n, plusDays(base, +x.dataset.d))); $("#m-go").onclick = () => { const d = when2($("#m-d").value).date; d && d.length === 10 && d > iso(TODAY) ? setMoving(n, d) : say("a day after today, like 31.01.2027"); }; if (on) $("#m-off").onclick = () => setMoving(n, ""); }
+
+const KIND = {topic: "known", choice: "you chose", person: "a person", goal: "wanted", milestone: "it happened"}, up = n => { const o = []; for (let p = N.get(n.parent); p; p = N.get(p.parent)) o.unshift(p); return o; };
+const due = d => { const x = day(d); if (!x) return ""; const n = Math.round((x - new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())) / 864e5); return n === 0 ? "today" : n === 1 ? "tomorrow" : n < 0 ? "" : `${x.getDate()} ${MON[x.getMonth()]}${x.getFullYear() !== TODAY.getFullYear() ? " " + x.getFullYear() : ""}`; };
+const DET = {what: "", knows: "you know", not_yet: "not yet", last: "last time", now: "now", note: "", who: "", where: "", c1: "", gym: ""};
+async function unconnect(a, b) {
+  const na = N.get(a), nb = N.get(b);
+  if (!na || !nb) return false;
+  const da = {...flat(na)}, hadA = Object.prototype.hasOwnProperty.call(da, "line:" + b);
+  if (hadA) delete da["line:" + b];
+  const db = {...flat(nb)}, hadB = Object.prototype.hasOwnProperty.call(db, "line:" + a);
+  if (hadB) delete db["line:" + a];
+  return batch(async w => {
+    await w("link", {a, b, remove: true});
+    if (hadA) await w("edit", {id: a, detail: da});
+    if (hadB) await w("edit", {id: b, detail: db});
+  }, `unconnected from ${nb.title}`);
+}
+function close() { sel = null; logOpen = false; $("#side").style.display = "none"; $("#logb")?.setAttribute("aria-pressed", "false"); }
+const ACT_LABEL = {add: "added", edit: "edited", move: "moved", link: "connected", unlink: "unconnected", archive: "let go", restore: "brought back", undo: "undid", import: "imported"};
+function fmtAt(isoStr) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/.exec(isoStr || "");
+  if (!m) return "";
+  return `${+m[3]} ${MON[+m[2] - 1]}${m[4] ? " " + m[4] : ""}`;
+}
+async function openLog() {
+  sel = null; logOpen = true;
+  const s = $("#side"); s.style.display = "block"; s.scrollTop = 0;
+  $("#logb").setAttribute("aria-pressed", "true");
+  s.innerHTML = `<button class="x" aria-label="close">×</button><h2>log</h2><p class="path">loading past actions…</p>`;
+  s.querySelector(".x").onclick = () => { close(); draw(); };
+  draw();
+  let arch = [], evs = [];
+  const [aRes, eRes] = await Promise.allSettled([
+    ask("/api/tree?archived=1"),
+    ask("/api/events?limit=120"),
+  ]);
+  if (!logOpen) return;
+  if (aRes.status === "fulfilled") {
+    const t = aRes.value.tree || aRes.value;
+    arch = Array.isArray(t.nodes) ? t.nodes : [];
+    if ("undo" in t) lastUndo = t.undo || null;
+  }
+  if (eRes.status === "fulfilled" && Array.isArray(eRes.value.events)) {
+    evs = eRes.value.events.filter(e => (e.source && e.source.store === "tree") || String(e.entry_id || "").startsWith("tree:"));
+  }
+  const archById = new Map(arch.map(a => [a.id, a]));
+  const nameOf = id => (N.get(id) || archById.get(id) || {}).title || "";
+  const srvRows = evs.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")) || String(b.id || "").localeCompare(String(a.id || ""))).map(e => {
+    const rawId = String(e.entry_id || "").replace(/^tree:/, "");
+    const what = (e.after && (e.after.what || (e.after.undone ? "undo" : ""))) || (e.source && e.source.fn ? e.source.fn.split(".").pop() : "edit");
+    const verb = e.after && e.after.undone ? `undid ${ACT_LABEL[e.after.undone] || e.after.undone}` : (ACT_LABEL[what] || what);
+    const title = nameOf(rawId) || "an item";
+    return {at: fmtAt(e.at), verb, title, nid: N.has(rawId) ? rawId : ""};
+  });
+  const locRows = localLog.map(x => ({at: x.at, label: x.text, nid: x.nid && N.has(x.nid) ? x.nid : "", ts: x.ts}));
+  const srvMapped = srvRows.map(r => ({at: r.at, label: `${r.verb} · ${r.title}`, nid: r.nid}));
+  const rows = srvMapped.length ? [...locRows.filter(l => Date.now() - l.ts < 30000), ...srvMapped].slice(0, 60) : locRows.slice(0, 60);
+  const undoLabel = lastUndo ? `undo last (${ACT_LABEL[lastUndo.what] || lastUndo.what})` : "";
+  s.innerHTML = `<button class="x" aria-label="close">×</button><h2>log</h2><p class="path">past actions on the tree</p>` +
+    (lastUndo ? `<div class="acts" style="margin-top:10px"><button class="go" id="log-undo">${esc(undoLabel)}</button></div>` : `<p class="lab">nothing left to undo</p>`) +
+    `<p class="lab">what was let go (${arch.length})</p>` +
+    (arch.length ? arch.map(a => `<div class="logrow"><div class="lm"><div class="lt">${esc(a.title)}</div><div class="ls">${a.parent && N.has(a.parent) ? esc(N.get(a.parent).title) + " · " : ""}${esc(fmtAt(a.archived_at))}</div></div><button data-rest="${esc(a.id)}">put back</button></div>`).join("") : `<p class="ls" style="color:var(--dim);font-size:14px">nothing let go right now.</p>`) +
+    `<p class="lab">past actions (${rows.length})</p>` +
+    (rows.length ? rows.map(r => r.nid
+      ? `<button class="logbtn" data-go="${esc(r.nid)}"><span class="lm"><span class="lt">${esc(r.label)}</span></span><small class="ls">${esc(r.at)}</small></button>`
+      : `<div class="logrow"><div class="lm"><div class="lt">${esc(r.label)}</div></div><small class="ls">${esc(r.at)}</small></div>`
+    ).join("") : `<p class="ls" style="color:var(--dim);font-size:14px">no past actions logged yet.</p>`);
+  s.querySelector(".x").onclick = () => { close(); draw(); };
+  $$("[data-go]", s).forEach(b => { b.onclick = () => { logOpen = false; $("#logb").setAttribute("aria-pressed", "false"); pick(b.dataset.go); }; });
+  const ub = $("#log-undo");
+  if (ub) {
+    ub.onclick = async () => {
+      try {
+        const u = await ask("/api/tree/undo", lastUndo && lastUndo.op ? {op: lastUndo.op} : {});
+        take(u.tree);
+        noteAction("undo", `undid ${u.undone || "last change"}`, "");
+        layout(); draw();
+        say(`undid ${ACT_LABEL[u.undone] || u.undone || "last change"}`);
+        openLog();
+      } catch (e) { say(e.message); }
+    };
+  }
+  $$("[data-rest]", s).forEach(b => {
+    b.onclick = async () => {
+      const rid = b.dataset.rest, a = archById.get(rid);
+      const r = await write("restore", {id: rid}, `"${a ? a.title : "item"}" is back`);
+      if (r && logOpen) openLog();
+    };
+  });
+}
+$("#logb").onclick = () => {
+  if (logOpen) { close(); draw(); return; }
+  if (view !== "map") show("map");
+  openLog();
+};
+const SUBJ = new Set(["kt-physics", "kt-maths", "kt-pol", "kt-eng"]), TOLD = {"": "+", seen: "came up", solid: "solid"}, NEXT = {"": "seen", seen: "solid", solid: ""};
+let top_ = null;
+async function topics(n) {
+  if (top_ && top_.id === n.id) { top_ = null; return drawTopics(); }
+  top_ = {id: n.id, j: null, open: new Set(), basic: new Set()}; drawTopics();
+  try { const j = await ask("/api/topics?node=" + encodeURIComponent(n.id)); if (top_ && top_.id === n.id) { top_.j = j; drawTopics(); } } catch (e) { top_ = null; drawTopics(); say(e.message); }
+}
+function drawTopics() {
+  const box = $("#side .topics"), b = $("#side [data-a=topics]"); if (!box) return; const on = top_ && top_.id === sel; b.setAttribute("aria-expanded", String(Boolean(on)));
+  if (!on) { box.innerHTML = ""; return; } if (!top_.j) { box.innerHTML = `<p class="lab">one moment</p>`; return; }
+  const row = t => `<div class="tr"><p>${esc(t.topic)}${t.state && t.from ? `<small>${esc(t.from)}</small>` : ""}</p><button data-s="${t.state}" data-tp="${esc(t.id)}" aria-label="${esc((t.state ? TOLD[t.state] : "not yet") + ": " + t.topic)}">${TOLD[t.state]}</button></div>`;
+  box.innerHTML = top_.j.chapters.length ? top_.j.chapters.map((c, i) => { const came = c.topics.filter(t => t.state).length, own = c.topics.filter(t => !t.basic), low = c.topics.filter(t => t.basic), op = top_.open.has(i), all = top_.basic.has(i) || !own.length;
+    return `<button class="tc" data-tc="${i}" aria-expanded="${op}"><span>${esc(c.title)}</span><small>${came ? `${came} came up` : ""}</small></button>${op ? `${c.tests.length ? `<p class="lab">${esc(c.tests.join(" · "))}</p>` : ""}${own.map(row).join("")}${low.length && !all ? `<button class="tb" data-tb="${i}">+ ${low.length} from the basic level</button>` : low.map(row).join("")}` : ""}`; }).join("") : `<p class="lab">the list is not here yet</p>`;
+  $$("[data-tc]", box).forEach(b => { b.onclick = () => { const i = Number(b.dataset.tc); top_.open.has(i) ? top_.open.delete(i) : top_.open.add(i); drawTopics(); }; });
+  $$("[data-tb]", box).forEach(b => { b.onclick = () => { top_.basic.add(Number(b.dataset.tb)); drawTopics(); }; });
+  $$("[data-tp]", box).forEach(b => { b.onclick = () => { tickTopic(b.dataset.tp, NEXT[b.dataset.s]); }; });
+}
+async function tickTopic(id, state) {
+  const j = top_.j, t = j.chapters.flatMap(c => c.topics).find(t => t.id === id), was = {state: t.state, from: t.from, sure: t.sure}, put = o => { Object.assign(t, o); if (top_ && top_.j === j) drawTopics(); };
+  put({state, from: "you, just now", sure: true});
+  try { const r = await ask("/api/topics/tick", {id, state}); say(state === "solid" ? "solid" : state === "seen" ? "it came up" : "not yet", async () => { try { await ask("/api/topics/tick", r.undo); put(was); say("undone"); } catch (e) { say(e.message); } }); } catch (e) { put(was); say(e.message); }
+}
+function panel() {
+  logOpen = false; $("#logb")?.setAttribute("aria-pressed", "false");
+  const n = N.get(sel), s = $("#side"); if (!n) return close(); s.style.display = "block"; s.scrollTop = 0;
+  const t = tasks.get(n.id) || [], links = (n.links || []).map(i => N.get(i)).filter(Boolean), c = kids.get(n.id) || [], d = n.detail && typeof n.detail === "object" ? Object.entries(n.detail).filter(([k, v]) => v && typeof v === "string" && k !== "checked" && k !== "met" && !k.startsWith("no:") && !k.startsWith("moving_") && !k.startsWith("line:") && !v.startsWith("hub:")) : [];
+  s.innerHTML = `<button class="x" aria-label="close">×</button><div class="path">${up(n).map(p => `<button data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(" › ") || "a main branch"}</div><h2>${esc(n.title)}</h2>
+  <p class="path">${n.kind === "choice" && n.taken === false ? "not taken" : n.kind === "milestone" && day(n.date) > TODAY ? "ahead" : KIND[n.kind]}${n.date || n.date_text ? (n.kind === "person" && n.date ? ", met " : ", ") + esc(nice(n)) : ""}</p>${isMoving(n) ? `<p style="color:var(--acc);margin:6px 0">moving since ${esc(nice({date: flat(n).moving_from}))}, ${runs(n)}. ${grew(n) ? `${grew(n)} new since.` : "nothing new on it yet."}</p>` : ""}${n.words ? `<p class="q">${esc(n.words)}</p>` : ""}${n.kind !== "person" ? "" : flat(n).met ? `<p class="lab">how we met</p><p style="white-space:pre-line;margin:2px 0 8px">${esc(flat(n).met)}</p>` : `<button class="chip" data-a="met">+ how we met</button>`}${SUBJ.has(n.id) ? `<button class="chip" data-a="topics" aria-expanded="false">what the exam asks</button><div class="topics"></div>` : ""}
+  ${d.map(([k, v]) => `<p class="kv">${DET[k] === undefined ? `<i>${esc(k.replace(/_/g, " "))}:</i> ` : DET[k] ? `<i>${DET[k]}:</i> ` : ""}${esc(v)}</p>`).join("")}
+  ${t.length ? `<p class="lab">open on this branch</p>${t.map(e => `<div class="task"><span>${esc(e.title)}</span><small>${esc(due(e.next_due))}</small></div>`).join("")}` : ""}
+  ${links.length ? `<p class="lab">connected to</p>${links.map(l => { const lw = lineWord(n.id, l.id); return `<span style="display:inline-flex;align-items:center;gap:2px;margin:0 4px 6px 0"><button class="chip" style="margin:0" data-go="${esc(l.id)}">${esc(l.title)}</button><button class="chip" style="margin:0;color:${lw ? "var(--acc)" : "var(--dim)"}" data-lw="${esc(l.id)}" aria-label="word on line to ${esc(l.title)}">${lw ? esc(lw) : "+ word"}</button><button class="chip" style="margin:0;color:var(--dim);padding:2px 8px" data-un="${esc(l.id)}" aria-label="unconnect ${esc(l.title)}" title="unconnect">×</button></span>`; }).join("")}` : ""}
+  ${c.length ? `<p class="lab">on this branch</p>${c.map(l => `<button class="chip" data-go="${esc(l.id)}">${esc(l.title)}</button>`).join("")}` : ""}
+  <div class="acts"><button data-a="doit">do it</button><button data-a="add">+ add here</button><button data-a="edit">edit</button><button data-a="link">connect</button><button data-a="run">${isMoving(n) ? "moving: change" : "set it moving"}</button><button data-a="move">other branch</button><button data-a="multi">pick several</button>${c.length ? `<button data-a="only">${focusRoot === n.id ? "show all" : "only this one"}</button>` : ""}<button data-a="split">split it</button><button data-a="gone">let it go</button></div><div class="slot"></div>${n.source && /^(?:you\b|your\b|LMC)/.test(n.source) && !/\.(?:html|md|json)\b/.test(n.source) ? `<p class="lab">from: ${esc(n.source)}</p>` : ""}`;
+  $(".x", s); s.querySelector(".x").onclick = () => { close(); draw(); }; $$("[data-go]", s).forEach(b => b.onclick = () => pick(b.dataset.go)); $$("[data-lw]", s).forEach(b => { b.onclick = () => { const o = N.get(b.dataset.lw); if (o) lineWordForm(n, o); }; }); $$("[data-un]", s).forEach(b => { b.onclick = () => { unconnect(n.id, b.dataset.un).then(ok => { if (ok) { sel = n.id; panel(); draw(); } }); }; });
+  if (SUBJ.has(n.id)) drawTopics();
+  const act = {topics: () => topics(n), doit: () => doItForm(n), split: () => { if (c.length > 1) return splitForm(n); form(n); $("#f-t").placeholder = "the parts of it, one per line"; $("#f-t").setAttribute("aria-label", "the parts of it"); }, run: () => moveForm(n), add: () => form(n), edit: () => editor(n), met: () => { editor(n); $("#e-m").focus(); }, only: () => setFocusRoot(focusRoot === n.id ? null : n.id), multi: () => { multi.clear(); multi.add(n.id); multiMode = true; multiDateOpen = false; close(); updateMultiBar(); draw(); }, gone: () => write("archive", {id: n.id}, `"${n.title}" is off the tree`).then(r => r && (close(), redraw())),
+    link: () => startPick(`tap what "${n.title}" is connected to`, b => b !== n.id && write("link", {a: n.id, b, remove: (n.links || []).includes(b)}, (n.links || []).includes(b) ? "not connected any more" : `connected to ${N.get(b).title}`).then(() => pick(n.id))),
+    move: () => startPick(`tap the branch "${n.title}" belongs to`, b => b !== n.id && write("move", {id: n.id, parent: b}, `now under ${N.get(b).title}`).then(() => pick(n.id)))};
+  $$("[data-a]", s).forEach(b => b.onclick = act[b.dataset.a]);
+}
+function startPick(text, fn) { if (view !== "map") show("map"); picking = fn; $("#side").style.display = "none"; clearTimeout(sayT); const s = $("#say"); s.style.display = "flex"; s.classList.remove("plain"); const mb = $("#multi"); s.classList.toggle("top", Boolean(mb && mb.style.display !== "none" && mb.style.display !== "")); s.firstElementChild.textContent = text; const b = s.lastElementChild; b.style.display = ""; b.textContent = "cancel"; b.onclick = () => { stopPick(); if (sel) panel(); }; }
+function stopPick() { picking = null; const b = $("#say").lastElementChild; b.textContent = "undo"; $("#say").style.display = "none"; }
+async function batch(fn, said) { const ops = [], w = async (path, body) => { const r = await ask("/api/tree/" + path, body); ops.push(r.undo); take(r.tree); return (r.ids || [r.id])[0]; };
+  const back = async () => { for (const op of ops.reverse()) take((await ask("/api/tree/undo", {op})).tree); noteAction("undo", `undid: ${said || "change"}`, ""); redraw(); };
+  try { const text = await fn(w); noteAction("edit", text || said || "updated", sel || ""); redraw(); say(text || said, () => back().catch(e => say(e.message))); return true; } catch (e) { const why = e.message; try { await back(); } catch (e2) {} say(why + ". nothing was changed"); return false; } }
+function splitForm(n) {
+  const b = $("#side .slot"), c = kids.get(n.id) || [], on = new Set(); b.innerHTML = `<div class="form"><p class="lab" style="margin:0">tap what goes together</p><div class="picks" style="margin:0">${c.map(x => `<button data-s="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div><input id="s-n" placeholder="name of the new branch" autocomplete="off"><button class="go" id="s-go"></button></div>`; b.scrollIntoView({block: "nearest"});
+  const mark = () => { $$("[data-s]", b).forEach(x => { x.style.borderColor = on.has(x.dataset.s) ? "var(--acc)" : ""; x.style.color = on.has(x.dataset.s) ? "var(--acc)" : ""; x.setAttribute("aria-label", x.textContent + (on.has(x.dataset.s) ? ", goes in" : "")); }); $("#s-go").textContent = on.size ? `put ${on.size} into it` : "make the branch"; }; mark();
+  $$("[data-s]", b).forEach(x => x.onclick = () => { on.has(x.dataset.s) ? on.delete(x.dataset.s) : on.add(x.dataset.s); mark(); });
+  const go = async () => { const name = $("#s-n").value.trim(); if (!name) return $("#s-n").focus(); const ok = await batch(async w => { const id = await w("add", {title: name, kind: "topic", parent: n.id, source: "you, on the map"}); for (const i of on) await w("move", {id: i, parent: id}); }, on.size ? `${on.size} now under ${name}` : `${name} is there`); if (ok) { sel = n.id; panel(); if ((kids.get(n.id) || []).length > 2) splitForm(N.get(n.id)); goTo(n.id); } };
+  $("#s-go").onclick = go; $("#s-n").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+function form(parent, kind0) {
+  const s = $("#side"); s.style.display = "block"; let box = s.querySelector(".slot"); if (!parent || !box) { sel = null; s.innerHTML = `<button class="x" aria-label="close">×</button><h2>add to the tree</h2><div class="slot"></div>`; s.querySelector(".x").onclick = close; box = s.querySelector(".slot"); }
+  const crowd = parent && parent.kind === "topic" && [...up(parent), parent].some(p => p.id === "lt-people");
+  let kind = kind0 || (crowd ? "person" : "topic"), under = parent ? parent.id : L.under && N.has(L.under) ? L.under : (kids.get(null) || [{}])[0].id; const roots = kids.get(null) || [];
+  box.innerHTML = `<div class="form"><textarea id="f-t" rows="1" placeholder="what is it? Enter adds it, then type the next"></textarea><div class="kinds">${[["topic", "i know this"], ["milestone", "it happened"], ["goal", "i want this"], ["choice", "i chose this"], ["person", "a person"]].map(([k, t]) => `<button data-k="${k}">${t}</button>`).join("")}</div>
+   <div id="f-c" style="display:none"><input id="f-n" placeholder="not taken (can stay empty)" autocomplete="off"></div><input id="f-d" placeholder="when: 2024, 2024-05, 24.12.2024" autocomplete="off" inputmode="numeric">
+   ${parent ? "" : `<p class="lab" style="margin:4px 0 0">on which branch</p><div class="kinds">${roots.map(r => `<button data-u="${esc(r.id)}">${esc(r.title.toLowerCase())}</button>`).join("")}</div>`}<button class="go" id="f-go">add</button></div>`;
+  const mark = () => { $$("[data-k]", box).forEach(b => b.setAttribute("aria-pressed", b.dataset.k === kind)); $$("[data-u]", box).forEach(b => b.setAttribute("aria-pressed", b.dataset.u === under)); $("#f-c").style.display = kind === "choice" ? "" : "none"; $("#f-t").placeholder = `${kind === "person" ? "who is it" : "what is it"}? Enter adds it, then type the next`; }; mark();
+  $$("[data-k]", box).forEach(b => b.onclick = () => { kind = b.dataset.k; mark(); }); $$("[data-u]", box).forEach(b => b.onclick = () => { under = b.dataset.u; keep("under", under); mark(); }); $("#f-t").focus(); box.scrollIntoView({block: "nearest"});
+  const t = $("#f-t"); t.oninput = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; const n = t.value.split("\n").filter(x => x.trim()).length; $("#f-go").textContent = n > 1 ? `add ${n}` : "add"; };
+  const go = async () => { const lines = t.value.split("\n").map(x => x.trim()).filter(Boolean); if (!lines.length) return t.focus(); const not = $("#f-n").value.trim(), d = when2($("#f-d").value); let first = "", n = 0;
+    const ok = await batch(async w => { for (const raw of lines) { const c = /^([^:]{2,40}):\s+(\S.*,.*)$/.exec(raw), src = {source: "you, on the map"};
+        const id = await w("add", {title: c ? c[1].trim() : raw, kind, parent: under, ...d, ...(kind === "choice" ? {taken: true, ...(not ? {not_taken: [not]} : {})} : {}), ...src}); first = first || id; n++; if (c) for (const x of c[2].split(",").map(x => x.trim()).filter(Boolean)) { await w("add", {title: x, kind: "topic", parent: id, ...src}); n++; } } return n > 1 ? `${n} added` : `"${lines[0]}" is on the tree`; });
+    if (!ok) return; if (view !== "map") return close(); sel = parent ? parent.id : null; if (parent) panel(); form(parent ? N.get(parent.id) : null, kind); goTo(under); };
+  $("#f-go").onclick = go; for (const i of ["#f-t", "#f-d", "#f-n"]) $(i).onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } if (e.key === "Escape") { e.preventDefault(); if (sel) panel(); else close(); } };
+}
+const when2 = v => { v = v.trim(); let m; if (!v) return {}; if (m = /^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/.exec(v)) return {date: `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`}; if (m = /^(\d{1,2})[.\/](\d{4})$/.exec(v)) return {date: `${m[2]}-${m[1].padStart(2, "0")}`}; return /^\d{4}(-\d\d(-\d\d)?)?$/.test(v) ? {date: v} : {date_text: v}; };
+function editor(n) { const b = $("#side .slot"); b.innerHTML = `<div class="form"><input id="e-t" value="${esc(n.title)}" aria-label="name">${n.kind === "person" ? `<textarea id="e-m" rows="4" placeholder="how we met: where, when, through whom" aria-label="how we met">${esc(flat(n).met || "")}</textarea>` : ""}<textarea id="e-w" rows="2" placeholder="${n.kind === "person" ? "what we are to each other" : "in my words"}" aria-label="my words">${esc(n.words)}</textarea><input id="e-d" value="${esc(n.date || n.date_text)}" placeholder="${n.kind === "person" ? "the date we met: 2024-09" : "when"}" aria-label="when"><button class="go" id="e-go">save</button></div>`; b.scrollIntoView({block: "nearest"});
+  $("#e-go").onclick = async () => { const title = $("#e-t").value.trim(), d = when2($("#e-d").value); if (!title) return; if (await write("edit", {id: n.id, title, words: $("#e-w").value.trim(), date: d.date || null, date_text: d.date_text || "", ...(n.kind === "person" && $("#e-m").value.trim() !== (flat(n).met || "") ? {detail: {...flat(n), met: $("#e-m").value.trim()}} : {})}, "saved")) pick(n.id); }; }
+
+const real = n => n.kind === "choice" && !(N.get(n.parent) && N.get(n.parent).kind === "choice"), isOpen = n => n.taken === null || n.taken === undefined;
+function choices() {
+  const el = $("#choices"), mode = L.time || (innerWidth < 760 ? "down" : "right"), all = [...N.values()].filter(real), past = all.filter(n => !isOpen(n)).sort((a, b) => (a.date || (/\d{4}/.exec(a.date_text) || [""])[0] || "0").localeCompare(b.date || (/\d{4}/.exec(b.date_text) || [""])[0] || "0")), open = all.filter(isOpen);
+  const thr = (n, deep) => (kids.get(n.id) || []).map(c => `<div class="thr">${esc(c.title)}${thr(c, deep + 1)}<div><button class="add" data-then="${esc(c.id)}">+ and then</button></div></div>`).join("");
+  const card = n => { const c = (kids.get(n.id) || []).filter(x => x.kind === "choice"), o = isOpen(n); return `<section class="d${o ? " open" : ""}" data-id="${esc(n.id)}"><i class="dot"></i><div class="when">${o ? "not decided" : esc(nice(n))}</div><h3>${o ? `<span class="spin">?</span> ` : ""}${esc(n.title)}</h3>${n.words ? `<p>“${esc(n.words)}”</p>` : ""}
+    <div class="w">${["small", "medium", "big"].map(w => `<button data-w="${w}" aria-pressed="${n.weight === w}">${w}</button>`).join("")}</div>${c.map(x => `<div class="not"><b>${o ? `<span class="spin" style="font-size:18px">?</span> ` : ""}${esc(x.title)}</b>${thr(x, 0)}<div><button class="add" data-then="${esc(x.id)}">+ ${o ? "a step on it" : "and then"}</button>${o ? ` <button class="chip" data-take="${esc(x.id)}">take this one</button>` : ""}</div></div>`).join("")}
+    <div><button class="add" data-not="${esc(n.id)}">+ ${o ? "another way" : "not taken"}</button></div></section>`; };
+  const y = el.scrollTop, x = el.scrollLeft, was = el.dataset.mode;
+  el.innerHTML = `<div class="tools"><span>time</span><button data-m="right" aria-pressed="${mode === "right"}">to the right</button><button data-m="down" aria-pressed="${mode === "down"}">down</button><button data-new>+ something undecided</button></div><div id="lane" class="${mode}"><svg></svg>${past.map(card).join("")}${open.map(card).join("")}</div>`; el.dataset.mode = mode;
+  $$("[data-m]", el).forEach(b => b.onclick = () => { keep("time", b.dataset.m); delete el.dataset.mode; choices(); });
+  $$("[data-w]", el).forEach(b => b.onclick = () => { const id = b.closest(".d").dataset.id, on = N.get(id).weight === b.dataset.w; write("edit", {id, weight: on ? null : b.dataset.w}, on ? "no weight" : `${b.dataset.w} choice`).then(r => r && choices()); });
+  const ask1 = (b, place, fn) => { const f = document.createElement("div"); f.className = "in"; f.innerHTML = `<input placeholder="${place}" autocomplete="off"><button class="go">add</button>`; b.parentElement.replaceWith(f); const i = f.firstChild; i.focus(); const go = () => i.value.trim() ? fn(i.value.trim()) : choices(); f.lastChild.onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); if (e.key === "Escape") choices(); }; };
+  const under = (id, title, taken) => write("add", {title, kind: "choice", parent: id, ...(taken === undefined ? {} : {taken}), source: "you, on the map"}, `"${title}" is written down`).then(r => r && choices());
+  $$("[data-not]", el).forEach(b => b.onclick = () => ask1(b, "in a few words", t => under(b.dataset.not, t, isOpen(N.get(b.dataset.not)) ? undefined : false))); $$("[data-then]", el).forEach(b => b.onclick = () => ask1(b, "what would have come next", t => under(b.dataset.then, t, isOpen(N.get(b.dataset.then)) ? undefined : false)));
+  $$("[data-take]", el).forEach(b => b.onclick = () => decide(b.dataset.take));
+  el.querySelector("[data-new]").onclick = e => { const t = e.target, f = document.createElement("div"); f.className = "in"; f.style.flex = "1 1 300px"; f.innerHTML = `<input placeholder="what is the question"><button class="go">add</button>`; t.replaceWith(f); f.firstChild.focus(); const go = () => f.firstChild.value.trim() ? write("add", {title: f.firstChild.value.trim(), kind: "choice", parent: (kids.get(null) || [{}])[0].id, source: "you, on the map"}, "it spins until decided").then(r => r && choices()) : choices(); f.lastChild.onclick = go; f.firstChild.onkeydown = e => { if (e.key === "Enter") go(); }; };
+  line(mode, past.length); if (was !== mode) { mode === "right" ? el.scrollLeft = 1e6 : el.scrollTop = 0; } else { el.scrollTop = y; el.scrollLeft = x; }
+}
+async function decide(id) {
+  const x = N.get(id), n = N.get(x.parent), ops = [];
+  const back = async () => { for (const op of ops.reverse()) { const u = await ask("/api/tree/undo", {op}); take(u.tree); } redraw(); };
+  const steps = (kids.get(n.id) || []).map(c => ({id: c.id, taken: c.id === id})); steps.push({id: n.id, taken: true, date: iso(TODAY)});
+  try { for (const s of steps) { const r = await ask("/api/tree/edit", s); ops.push(r.undo); take(r.tree); } redraw(); say(`taken: ${x.title}`, () => back().catch(e => say(e.message))); }
+  catch (e) { const why = e.message; try { await back(); } catch (e2) {} say(why); }
+}
+function line(mode, nPast) {
+  const lane = $("#lane"), svg = lane.querySelector("svg"), ds = $$(".d", lane), pts = ds.map((d, i) => { const h = hash(d.dataset.id), size = {small: 9, medium: 13, big: 19}[N.get(d.dataset.id).weight] || 11, dot = d.querySelector(".dot"), p = mode === "right" ? [d.offsetLeft + 12, 34 + h * 52] : [18 + h * 26, d.offsetTop + 28]; dot.style.cssText = `width:${size}px;height:${size}px;left:${p[0] - d.offsetLeft}px;top:${p[1] - d.offsetTop}px`; return p; });
+  if (!pts.length) return; const r = mode === "right", path = (a, b) => r ? `C${a[0] + (b[0] - a[0]) * .5} ${a[1]} ${a[0] + (b[0] - a[0]) * .5} ${b[1]} ${b[0]} ${b[1]}` : `C${a[0]} ${a[1] + (b[1] - a[1]) * .5} ${b[0]} ${a[1] + (b[1] - a[1]) * .5} ${b[0]} ${b[1]}`;
+  const run = pts.slice(0, nPast), ahead = pts.slice(Math.max(0, nPast - 1)); svg.setAttribute("width", lane.scrollWidth); svg.setAttribute("height", lane.scrollHeight);
+  svg.innerHTML = `<path d="M${r ? run[0]?.[0] - 40 : run[0]?.[0]} ${r ? run[0]?.[1] : run[0]?.[1] - 30}L${run[0]}${run.slice(1).map((p, i) => path(run[i], p)).join("")}" fill="none" stroke="${ACC}" stroke-width="3.5" stroke-linecap="round"/>` + (ahead.length > 1 ? `<path d="M${ahead[0]}${ahead.slice(1).map((p, i) => path(ahead[i], p)).join("")}" fill="none" stroke="${ACC}" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>` : "") +
+    (r ? ds.map((d, i) => `<path d="M${pts[i]}L${pts[i][0]} 112" stroke="${C.thread}" stroke-width="1.5" stroke-dasharray="3 5"/>`).join("") : "");
+}
+
+{
+  const el = $("#choices"); let on = null, v = [0, 0], last = 0, slide = 0;
+  el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button || e.target.closest("button,input,textarea")) return; const r = el.getBoundingClientRect(); if (e.clientX - r.left > el.clientWidth || e.clientY - r.top > el.clientHeight) return; cancelAnimationFrame(slide); on = [e.clientX, e.clientY]; v = [0, 0]; el.classList.add("drag"); });
+  addEventListener("pointermove", e => { if (!on) return; const dx = e.clientX - on[0], dy = e.clientY - on[1]; on = [e.clientX, e.clientY]; el.scrollLeft -= dx; el.scrollTop -= dy; v = [dx * .6 + v[0] * .4, dy * .6 + v[1] * .4]; last = performance.now(); });
+  const up = () => { if (!on) return; on = null; el.classList.remove("drag"); if (!calm && performance.now() - last < 60) (function go() { if (Math.hypot(...v) < .5) return; el.scrollLeft -= v[0]; el.scrollTop -= v[1]; v = v.map(q => q * .93); slide = requestAnimationFrame(go); })(); };
+  addEventListener("pointerup", up); addEventListener("blur", up);
+  el.addEventListener("wheel", e => { if (el.dataset.mode !== "right" || e.shiftKey || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; if (el.scrollHeight - el.clientHeight > 40 && e.clientY - el.getBoundingClientRect().top > 190) return; e.preventDefault(); el.scrollLeft += e.deltaY; }, {passive: false}); }
+
+function miles() {
+  const el = $("#miles"), M = [...N.values()].filter(n => n.kind === "milestone"), goals = [...N.values()].filter(n => n.kind === "goal"), past = M.filter(n => n.date && day(n.date) <= TODAY).sort((a, b) => b.date.localeCompare(a.date)), used = new Set(), strip = t => t.replace(/^wanted:\s*/i, "");
+  const pairs = goals.filter(g => g.date).map(g => { const l = [], q = [...(g.links || [])]; for (let i = 0; i < q.length && i < 40; i++) { const n = N.get(q[i]); if (n && n.kind === "milestone" && n.date) { l.push(n); for (const x of n.links || []) if (!q.includes(x)) q.push(x); } } const hit = l.filter(n => day(n.date) <= TODAY && /happened/.test(n.title)).sort((a, b) => a.date.localeCompare(b.date))[0]; return {g, hit, next: l.filter(n => day(n.date) > TODAY)[0]}; }).sort((a, b) => !!b.hit - !!a.hit || a.g.date.localeCompare(b.g.date));
+  const lo = Math.min(...pairs.map(p => +day(p.g.date)), +TODAY - 864e5), hi = +TODAY, pc = d => Math.max(0, Math.min(100, (d - lo) / (hi - lo) * 100)), long = (a, b) => { const w = Math.round((b - a) / 6048e5); return w < 1 ? "days" : w === 1 ? "1 week" : `${w} weeks`; };
+  const row = (n, ahead) => `<button class="m${ahead ? " ahead" : ""}" data-go="${esc(n.id)}"><small>${ahead ? esc(nice(n)) : `${+n.date.slice(8, 10) || ""} ${MON[n.date.slice(5, 7) - 1] || ""}`}</small><b>${esc(n.title)}</b></button>`;
+  let mo = ""; el.innerHTML = `<div class="wrap"><p class="big">${past.length}</p><p class="ends">things that happened</p>${pairs.length ? `<h2>wanted</h2>` : ""}${pairs.map(({g, hit, next}) => { const a = +day(g.date), b = hit ? +day(hit.date) : hi; return `<div class="pair"><b>${esc(strip(g.title))}</b><div class="bar"><i class="${hit ? "" : "run"}" style="left:${pc(a)}%;width:${Math.max(1.5, pc(b) - pc(a))}%"></i></div><div class="ends"><span>${esc(nice(g))}</span><span>${hit ? `happened after ${long(a, b)}` : next ? "on the way, " + esc(nice(next)) : "on the way"}</span></div></div>`; }).join("")}
+    ${M.some(n => day(n.date) > TODAY) || goals.some(g => !g.date) ? `<h2>ahead</h2>${M.filter(n => day(n.date) > TODAY).map(n => row(n, 1)).join("")}${goals.filter(g => !g.date).map(n => row(n, 1)).join("")}` : ""}<h2>happened</h2>${past.map(n => { const m = `${MON[n.date.slice(5, 7) - 1] || ""} ${n.date.slice(0, 4)}`, h = m !== mo ? `<p class="mo">${m}</p>` : ""; mo = m; return h + row(n); }).join("")}</div>`;
+  $$("[data-go]", el).forEach(b => b.onclick = () => { show("map"); pick(b.dataset.go); });
+}
+
+let old = [];
+async function lookback() { try { const j = await ask("/api/lookback"); old = (j.items || []).filter(x => !/^fact/.test(x.id) && x.kind !== "fact"); } catch (e) { old = []; } const b = $("#back"); b.style.display = old.length ? "" : "none"; b.textContent = "look back"; b.onclick = look; }
+function look() {
+  sel = null; const s = $("#side"), x = old[0]; s.style.display = "block"; s.scrollTop = 0; draw();
+  if (!x) { s.innerHTML = `<button class="x" aria-label="close">×</button><h2>That's all for this week.</h2><p class="path">Three more come next week.</p>`; s.querySelector(".x").onclick = () => { close(); draw(); }; $("#back").style.display = "none"; return; }
+  const tree = x.kind === "choice" || x.kind === "milestone";
+  s.innerHTML = `<button class="x" aria-label="close">×</button><p class="path">${old.length > 1 ? `${old.length} old things, one at a time` : "the last one"}</p><h2>${esc(x.text)}</h2>${x.words && x.words !== x.text ? `<p class="q">${esc(x.words)}</p>` : ""}<p class="path">${esc(x.why)}${x.since ? `, from ${esc(x.since.length === 10 ? nice({date: x.since}) : x.since)}` : ""}</p>
+  ${tree ? `<input id="b-d" style="margin-top:12px" placeholder="when was it, if you remember" autocomplete="off" aria-label="when">` : ""}<div class="acts"><button class="go" data-b="true">still true</button><button data-b="wrong">wrong</button><button data-b="gone">let it go</button></div><div class="slot"></div>`;
+  s.querySelector(".x").onclick = () => { close(); draw(); };
+  const send = async (answer, text) => { const ops = [], d = tree ? when2($("#b-d").value) : {}; try {
+      if (answer !== "gone" && (d.date || d.date_text)) ops.push((await ask("/api/tree/edit", {id: x.id.slice(5), ...d})).undo);
+      const r = await ask("/api/lookback", {id: x.id, answer, ...(text ? {text} : {})}); const was = old.slice(); old.shift(); await load(); redraw(); look();
+      say(answer === "true" ? "good, it stays" : answer === "wrong" ? "set right" : "let go", async () => { try { await ask("/api/lookback/undo", {id: r.id}); for (const op of ops) await ask("/api/tree/undo", {op}); old = was; $("#back").style.display = ""; await load(); redraw(); look(); } catch (e) { say(e.message); } });
+    } catch (e) { for (const op of ops) try { await ask("/api/tree/undo", {op}); } catch (e2) {} say(e.message); } };
+  $$("[data-b]", s).forEach(b => b.onclick = () => { if (b.dataset.b !== "wrong") return send(b.dataset.b); const f = s.querySelector(".slot"); f.innerHTML = `<div class="form"><textarea id="b-t" rows="3" aria-label="what is right">${esc(x.text)}</textarea><button class="go" id="b-go">this is right</button></div>`; const t = $("#b-t"); t.focus(); t.select(); $("#b-go").onclick = () => t.value.trim() && send("wrong", t.value.trim()); });
+}
+
+const FILL = [];
+const same = t => String(t).trim().toLowerCase().replace(/[.!?]+$/, ""), onTree = t => [...N.values()].some(n => same(n.title) === same(t));
+const thing = x => Array.isArray(x) ? {t: x[0], ...x[1], t2: x[1].t, title: x[0]} : {title: x}, keyOf = (f, p, x) => `${f.u}|${p}|${thing(x).title}`;
+const umbrella = f => N.get(f.u) || [...N.values()].find(n => !n.parent && same(n.title) === same(f.u));
+const leftOf = f => f.rows.map(([p, xs]) => [p, xs.filter(x => !(thing(x).dup ? umbrella(f) && (kids.get(umbrella(f).id) || []).some(n => same(n.title) === same(thing(x).title)) : onTree(thing(x).title)) && !(L.no || []).includes(keyOf(f, p, x)))]).filter(r => r[1].length);
+const toFill = () => [...N.values()].some(n => (n.source || "").startsWith("LMC's own records")) ? [] : FILL.filter(f => !(L.filled || []).includes(f.u) && leftOf(f).some(r => r[1].some(x => !thing(x).off)));
+const pathName = p => p.split("|").map(s => N.has(s) ? N.get(s).title : s).join(" › ");
+function fillButton() { const n = toFill().length, b = $("#fillb"); b.style.display = n ? "" : "none"; b.textContent = "fill it in"; }
+function fill() {
+  const el = $("#fill"), todo = toFill(), f = todo[0], off = new Set();
+  if (!f) { el.innerHTML = `<div class="wrap"><p class="big">${N.size}</p><p class="ends">things on your tree</p><h2>That's all LMC knew.</h2><p class="lab">What's still missing only you know. "+ add" is there for it.</p><button class="go" id="f-map">show me the tree</button></div>`; $("#f-map").onclick = () => { show("map"); $("#play").click(); }; return fillButton(); }
+  const u = umbrella(f), rows = leftOf(f), name = u ? u.title : f.u; for (const [p, xs] of rows) for (const x of xs) if (thing(x).off) off.add(keyOf(f, p, x));
+  const total = rows.reduce((a, r) => a + r[1].length, 0);
+  el.innerHTML = `<div class="wrap"><p class="ends"><span>${FILL.length - todo.length + 1} of ${FILL.length}</span><span>${f.neu && !u ? "a new branch" : "already there, this is missing"}</span></p><h1 style="font-size:30px;white-space:normal">${esc(name)}</h1><p class="lab" style="margin-top:4px">Tap away what is wrong.</p>
+   ${rows.map(([p, xs]) => `${p ? `<h2 style="margin-top:20px">${esc(pathName(p))}</h2>` : ""}<div class="picks">${xs.map(x => `<button data-k="${esc(keyOf(f, p, x))}">${esc(thing(x).title)}</button>`).join("")}</div>`).join("")}
+   <h2 style="margin-top:26px">what else?</h2><textarea id="f-more" rows="2" placeholder="write it as it comes, one per line. a small branch with things on it: cooking: pasta, eggs"></textarea>
+   <div class="fbar"><button id="f-skip">later</button><button class="go" id="f-put"></button></div></div>`; el.scrollTop = 0;
+  const count = () => { $$("[data-k]", el).forEach(b => b.setAttribute("aria-pressed", !off.has(b.dataset.k))); const more = $("#f-more").value.split("\n").filter(s => s.trim()).length, n = total - off.size + more; $("#f-put").textContent = n ? `put ${n} on the tree` : "nothing here, next"; };
+  $$("[data-k]", el).forEach(b => b.onclick = () => { off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); count(); }); const m = $("#f-more"); m.oninput = () => { m.style.height = "auto"; m.style.height = m.scrollHeight + 2 + "px"; count(); }; count();
+  $("#f-skip").onclick = () => { FILL.push(FILL.splice(FILL.indexOf(f), 1)[0]); fill(); };
+  $("#f-put").onclick = async () => {
+    const b = $("#f-put"), ops = [], plan = rows.map(([p, xs]) => [p, xs.filter(x => !off.has(keyOf(f, p, x))).map(thing)]).filter(r => r[1].length); b.disabled = true;
+    for (const raw of m.value.split("\n").map(s => s.trim()).filter(Boolean)) { const c = /^([^:]{2,40}):\s*(\S.*)$/.exec(raw); c ? plan.push([c[1].trim(), c[2].split(",").map(s => ({title: s.trim(), mine: 1})).filter(x => x.title)]) : plan.push(["", [{title: raw, mine: 1}]]); }
+    const add = async o => { const r = await ask("/api/tree/add", o); ops.push(r.undo); take(r.tree); return (r.ids || [r.id])[0]; }, back = async () => { for (const op of ops.reverse()) take((await ask("/api/tree/undo", {op})).tree); keep("filled", (L.filled || []).filter(x => x !== f.u)); keep("no", (L.no || []).filter(k => !off.has(k))); layout(); view === "fill" ? fill() : redraw(); fillButton(); };
+    let n = 0; try {
+      if (plan.length) { let root = u ? u.id : await add({title: f.u, kind: "topic", source: "you, filling it in"});
+        for (const [p, xs] of plan) { let at = root; for (const s of p ? p.split("|") : []) at = N.has(s) ? s : ((kids.get(at) || []).find(k => same(k.title) === same(s)) || {}).id || await add({title: s, kind: "topic", parent: at, source: "you, filling it in"});
+          for (const x of xs) { await add({title: x.title, kind: x.k || "topic", parent: at, ...(x.d ? {date: x.d} : {}), ...(x.t2 ? {date_text: x.t2} : {}), ...(x.w ? {words: x.w} : {}), source: x.mine ? "you, filling it in" : "LMC knew it, you said yes"}); n++; b.textContent = `${n} …`; } } }
+      keep("filled", [...(L.filled || []), f.u]); keep("no", [...new Set([...(L.no || []), ...off])].slice(-400)); layout(); fill(); fillButton(); say(n ? `${n} more on ${name}` : "left out", () => back().catch(e => say(e.message)));
+    } catch (e) { const why = e.message; try { await back(); } catch (e2) {} say(why + ". nothing was added"); if ($("#f-put")) $("#f-put").disabled = false; }
+  };
+}
+
+function redraw() { layout(); if (view === "map") draw(); else view === "choices" ? choices() : view === "fill" ? 0 : miles(); if (logOpen) openLog(); else if (sel) panel(); else if (view === "map") close(); }
+function show(v) { view = v; if (v !== "fill") keep("view", v); close(); if (v !== "map" && (multiMode || multi.size)) exitMulti(); $("#showpop").style.display = "none"; $("#showb").style.display = v === "map" ? "" : "none"; $("#logb").style.display = v === "map" ? "" : "none"; $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); $$(".view").forEach(e => e.classList.toggle("on", e.id === v)); $("#plus").style.display = v === "miles" || v === "fill" ? "none" : ""; if (v === "map") { size(); updateMultiBar(); updateShowBtn(); draw(); } else v === "choices" ? choices() : v === "fill" ? fill() : miles(); }
+$$(".tabs button").forEach(b => b.onclick = () => show(b.dataset.v)); $("#plus").onclick = () => form(view === "map" && sel ? N.get(sel) : null);
+$("#find").oninput = e => { const q = e.target.value.trim().toLowerCase(), h = $("#hits"); const got = q ? [...N.values()].filter(n => (n.title + " " + (n.words || "")).toLowerCase().includes(q)).sort((a, b) => b.title.toLowerCase().startsWith(q) - a.title.toLowerCase().startsWith(q)).slice(0, 7) : []; h.style.display = q ? "block" : "none"; h.innerHTML = got.map(n => `<button data-go="${esc(n.id)}">${esc(n.title)}<small>${esc(up(n).map(p => p.title).join(" › "))}</small></button>`).join("") || `<button disabled>nothing with that name</button>`;
+  $$("[data-go]", h).forEach(b => b.onclick = () => { h.style.display = "none"; $("#find").value = ""; $("#find").blur(); if (view !== "map") show("map"); pick(b.dataset.go); }); };
+$("#find").onkeydown = e => { if (e.key === "Enter") $("#hits button[data-go]")?.click(); if (e.key === "Escape") { e.target.value = ""; $("#hits").style.display = "none"; e.target.blur(); } };
+function walkArrow(key) {
+  if (!sel || !N.has(sel) || !P.has(sel)) {
+    const first = (kids.get(focusRoot || null) || []).find(n => P.has(n.id));
+    if (first) pick(first.id);
+    return;
+  }
+  const cur = N.get(sel), p = P.get(sel);
+  const byY = arr => [...arr].filter(n => P.has(n.id)).sort((a, b) => P.get(a.id).y - P.get(b.id).y);
+  if (key === "ArrowUp" || key === "ArrowDown") {
+    const parKey = N.has(cur.parent) ? cur.parent : null;
+    let sibs = byY((kids.get(parKey) || []).filter(n => P.has(n.id) && P.get(n.id).s === p.s));
+    if (sibs.length <= 1) sibs = byY(kids.get(parKey) || []);
+    const idx = sibs.findIndex(n => n.id === cur.id);
+    if (key === "ArrowUp" && idx > 0) { pick(sibs[idx - 1].id); return; }
+    if (key === "ArrowDown" && idx >= 0 && idx < sibs.length - 1) { pick(sibs[idx + 1].id); return; }
+    const cand = [...P.values()].filter(q => q.n.id !== cur.id && q.s === p.s && (key === "ArrowUp" ? q.y < p.y - 2 : q.y > p.y + 2))
+      .sort((a, b) => Math.abs(a.y - p.y) + Math.abs(a.x0 - p.x0) * .25 - (Math.abs(b.y - p.y) + Math.abs(b.x0 - p.x0) * .25));
+    if (cand[0]) pick(cand[0].n.id);
+    return;
+  }
+  const outward = (p.s > 0 && key === "ArrowRight") || (p.s < 0 && key === "ArrowLeft");
+  if (outward) {
+    const rawKids = kids.get(cur.id) || [];
+    if (!rawKids.length) return;
+    if (folded.has(cur.id)) toggleFold(cur.id);
+    const ch = byY(kids.get(cur.id) || []);
+    if (ch.length) pick(ch[Math.floor(ch.length / 2)].id);
+  } else {
+    if (cur.parent && N.has(cur.parent) && P.has(cur.parent)) { pick(cur.parent); return; }
+    const otherRoots = byY((kids.get(null) || []).filter(r => P.has(r.id) && P.get(r.id).s !== p.s));
+    if (otherRoots.length) {
+      otherRoots.sort((a, b) => Math.abs(P.get(a.id).y - p.y) - Math.abs(P.get(b.id).y - p.y));
+      pick(otherRoots[0].id);
+    }
+  }
+}
+addEventListener("keydown", e => {
+  const ae = document.activeElement;
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (ae && (/INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("#find").focus(); return; }
+  if (e.key === "Escape") {
+    if ($("#showpop").style.display === "flex") { $("#showpop").style.display = "none"; $("#showb").setAttribute("aria-expanded", "false"); }
+    else if (picking) { stopPick(); if (sel) panel(); }
+    else if (tie) endTies();
+    else if (multiMode || multi.size) { exitMulti(); }
+    else if (logOpen || sel) { close(); draw(); }
+    else if (showFilter) { showFilter = null; updateShowBtn(); draw(); }
+    return;
+  }
+  if (tie && view === "map") { const how = {y: "yes", n: "no", ArrowRight: "later"}[e.key]; if (how) { e.preventDefault(); answerTie(how); return; } }
+  if (view !== "map" || picking) return;
+  const onUiBtn = Boolean(ae && ae.tagName === "BUTTON" && ae.closest("#side, header, #multi, #only, #grow, #say, #showpop"));
+  if (e.key === "Tab" && sel && N.has(sel)) {
+    e.preventDefault();
+    form(N.get(sel));
+    return;
+  }
+  if (e.key === "Enter" && !onUiBtn && sel && N.has(sel)) {
+    e.preventDefault();
+    const cur = N.get(sel);
+    const par = cur.parent && N.has(cur.parent) ? N.get(cur.parent) : null;
+    form(par);
+    return;
+  }
+  if ((e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") && !onUiBtn) {
+    e.preventDefault();
+    walkArrow(e.key);
+    return;
+  }
+  if ((e.key === "Delete" || e.key === "Backspace") && !onUiBtn) {
+    if (multi.size > 0) {
+      e.preventDefault();
+      const ids = [...multi].filter(id => N.has(id));
+      const top = ids.filter(id => !ids.some(other => other !== id && inside(id, other)));
+      batch(async w => { for (const id of top) await w("archive", {id}); }, `${ids.length} off the tree`).then(ok => { if (ok) exitMulti(); });
+      return;
+    }
+    if (sel && N.has(sel)) {
+      e.preventDefault();
+      const cur = N.get(sel), parId = cur.parent && N.has(cur.parent) ? cur.parent : null;
+      batch(async w => { await w("archive", {id: cur.id}); }, `"${cur.title}" is off the tree`).then(ok => {
+        if (ok) { if (parId && N.has(parId)) pick(parId); else { close(); draw(); } }
+      });
+    }
+  }
+});
+new ResizeObserver(() => { size(); if (view === "choices" && $("#lane")) line($("#lane").className, $$(".d:not(.open)").length); }).observe($("main"));
+document.addEventListener("visibilitychange", async () => { if (document.hidden || sel || picking || view === "fill" || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; try { await load(); redraw(); } catch (e) {} });
+(async () => { try { await load(); } catch (e) { const n = $("#none"); n.style.display = "grid"; n.innerHTML = `<div><p>${esc(e.message)}.</p><p style="color:var(--dim)">Your tree lives in LMC, so this page needs it. Nothing is lost.</p></div>`; return; }
+  lookback(); fillButton(); $("#fillb").onclick = () => show("fill"); if (!N.size) { $("#none").style.display = "grid"; $("#none").textContent = "nothing on the tree yet"; } layout(); show(["map", "choices", "miles"].includes(view) ? view : "map"); if (view === "map" && !L.grown && !calm) { keep("grown", 1); $("#play").click(); } })();
+</script><script>if(window.top!==window){var b=document.getElementById("demo-back");if(b)b.style.display="none"}</script>
+<script>
+/* snow: behind everything, leans with the phone, on a computer with the mouse. December to February, off with reduced motion */
+(function () {
+  var m = new Date().getMonth();
+  if ((m > 1 && m < 11 && !/[?&]snow/.test(location.search)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas'), x = c.getContext('2d'), w, h, k, lean = 0, want = 0, last = 0, on = false;
+  c.setAttribute('aria-hidden', 'true');
+  c.id = 'snow';
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.appendChild(c);
+  function noise(i, n) { var v = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }
+  var SIZE = [1.1, 1.6, 2.3], FALL = [12, 19, 28], ALPHA = [.22, .32, .45], flakes = [];
+  function size() {
+    k = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; c.width = w * k; c.height = h * k;
+    var cols = Math.max(3, Math.round(w / 130)), rows = 6; flakes = [];
+    for (var d = 0; d < 3; d++) for (var i = 0; i < cols * rows; i++) {
+      var n = d * 1000 + i;
+      flakes.push({ x: (i % cols + .05 + .9 * noise(n, 1)) / cols * w, y: (Math.floor(i / cols) + .05 + .9 * noise(n, 2)) / rows * h, d: d, p: .8 + .4 * noise(n, 3) });
+    }
+  }
+  function draw(t) {
+    if (!on) return;
+    requestAnimationFrame(draw);
+    if (t - last < 33) return;
+    var s = Math.min(.1, (t - last) / 1000); last = t; lean += (want - lean) * .06;
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.x = (f.x + lean * 170 * FALL[f.d] / 28 * f.p * s + w) % w; f.y = (f.y + FALL[f.d] * f.p * s) % h;
+      x.globalAlpha = ALPHA[f.d]; x.fillStyle = '#8a8a90'; x.beginPath(); x.arc(f.x, f.y, SIZE[f.d], 0, 6.283); x.fill();
+    }
+  }
+  function go() { var was = on; on = !document.hidden; if (on && !was) { last = performance.now(); requestAnimationFrame(draw); } }
+  addEventListener('resize', size);
+  addEventListener('deviceorientation', function (e) { if (e.gamma !== null) want = Math.sin(Math.max(-45, Math.min(45, e.gamma)) * Math.PI / 180); });
+  addEventListener('mousemove', function (e) { want = (e.clientX / w - .5) * .5; });
+  document.addEventListener('visibilitychange', go);
+  size(); go();
+})();
+</script>
+</body></html>

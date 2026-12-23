@@ -174,7 +174,7 @@ details summary::-webkit-details-marker{display:none}
 .tl-i.done > i{background:var(--gr);border-color:var(--gr)}
 
 /* ask tags (hidden until "ask #s" is pressed) */
-.ask{display:none;font-family:var(--mono);font-size:11px;color:var(--dim2);border:1px dashed var(--line2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.ask{display:none;font-family:var(--mono);visibility:hidden;font-size:11px;color:var(--dim2);border:1px dashed var(--line2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 body.show-asks .ask{display:inline-block}
 body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset:2px}
 
@@ -222,6 +222,43 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 .tr-dot{width:8px;height:8px;border-radius:50%;flex:none}
 .tr-kids{margin-left:15px;padding-left:10px;border-left:1px solid var(--line2);display:flex;flex-direction:column;gap:3px}
 .tr-kids .tick.sub{margin-left:0;width:100%}
+
+/* demo-alive 23.12: clear outlines, line icons, quiet motion, wide screens */
+:root{--line2:#34343b;--bd:rgba(232,232,234,.14);--bd-top:rgba(232,232,234,.2);--bd-hi:rgba(232,232,234,.34);--mono:var(--ui)}
+body{font-variant-numeric:tabular-nums}
+.asks-btn,.nbtn .n{display:none}
+.nbtn{border-color:var(--line2)!important;box-shadow:none!important;justify-content:flex-start;gap:9px;position:relative;z-index:1}
+.nbtn.on{border-color:var(--or)!important}
+.nav.has-ring .nbtn.on{border-color:transparent!important}
+.nbtn:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+.nbtn.on:focus-visible{outline:none}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nbtn.on .ico{stroke:var(--or)}
+.sec-head .ico{width:19px;height:19px;stroke:var(--or);align-self:center}
+.ovc .ico{width:18px;height:18px;stroke:var(--dim)}
+.nav{position:sticky}
+#ring{position:absolute;left:0;top:0;border:1px solid var(--or);border-radius:var(--r-in);pointer-events:none;z-index:2;box-sizing:border-box}
+.card,.ovc,.notif,.stat,.tick{transition:border-color 160ms}
+.card:hover,.ovc:hover{border-color:var(--bd-hi)}
+.card{border-color:var(--bd)} .card.lit{border-color:var(--or)}
+@media (min-width:900px){ .main{max-width:1440px;margin:0 auto;padding:28px 40px 80px} .sec{max-width:1060px;margin:0 auto;width:100%} }
+@media (min-width:1500px){
+  /* two columns that fill up by themselves: a grid left holes beside tall cards */
+  .sec{max-width:1360px;display:block;columns:2;column-gap:16px}
+  .sec>*{min-width:0;break-inside:avoid;margin-top:0;margin-bottom:16px}
+  .sec>.sec-head,.sec>.lede,.sec>.grid2,.sec>.grid3,.sec>.ov,.sec>.stats,.sec>.tree-card,#s-overview>*{column-span:all}
+  .sec>.sec-head+.card:has(+.grid2),.sec>.sec-head+.card:has(+.grid3){column-span:all}
+  .sec>*+.grid2,.sec>*+.grid3,.sec>*+.stats{margin-top:16px}
+}
+.tree-card iframe{width:100%;height:min(72vh,720px);border:1px solid var(--line2);border-radius:var(--r-in);background:var(--bg);display:block}
+/* the tick draws itself and the line strikes through */
+.tick .box{position:relative}
+.tick .box::after{content:'';position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid #06210f;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform 180ms ease-out}
+.tick.done .box::after{transform:rotate(45deg) scale(1)}
+.tick .tx{text-decoration:line-through;text-decoration-color:transparent;transition:text-decoration-color 220ms,color 220ms}
+.tick.done .tx{text-decoration-color:var(--dim2)}
+@keyframes rise{from{transform:translateY(12px)}to{transform:none}}
+.rise{animation:rise 230ms ease-out backwards}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -229,35 +266,35 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="banner"><a class="back" href="index.html?lang=pl">← wróć</a><span class="dot"></span><b>LMC, gotowe — tak jak zaplanowane</b><span>przykładowe dane · nic nie jest podłączone · każdy ekran da się klikać</span><span class="sp"></span><a class="back" href="LMC_DEMO_FULL_2112.html" data-keep-hash>EN</a><button class="asks-btn" id="asks-btn" aria-pressed="false">nr próśb</button></div>
 <div class="app">
 <nav class="nav" id="nav" aria-label="Ekrany">
-<button class="nbtn" data-s="s-overview">Przegląd <span class="n">15</span></button>
+<button class="nbtn" data-s="s-overview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Przegląd</button>
 <div class="nav-grp">Dzień</div>
-<button class="nbtn" data-s="s-today">Dziś <span class="n">24</span></button>
-<button class="nbtn" data-s="s-push">Powiadomienia <span class="n">19</span></button>
-<button class="nbtn" data-s="s-blocks">Bloki i tydzień <span class="n">24</span></button>
-<button class="nbtn" data-s="s-timer">Stoper i tokeny <span class="n">19</span></button>
-<button class="nbtn" data-s="s-lists">Listy i zrzuty <span class="n">15</span></button>
+<button class="nbtn" data-s="s-today"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>Dziś</button>
+<button class="nbtn" data-s="s-push"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2.5V10a4.500 4.500 0 0 0-9 0v4.500z"/><path d="M10 20h4"/></svg>Powiadomienia</button>
+<button class="nbtn" data-s="s-blocks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Bloki i tydzień</button>
+<button class="nbtn" data-s="s-timer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M9 3h6M12 6v2M12 13l3-2"/></svg>Stoper i tokeny</button>
+<button class="nbtn" data-s="s-lists"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Listy i zrzuty</button>
 <div class="nav-grp">Życie</div>
-<button class="nbtn" data-s="s-plans">Plany i rejestr <span class="n">19</span></button>
-<button class="nbtn" data-s="s-school">Szkoła i egzaminy <span class="n">16</span></button>
-<button class="nbtn" data-s="s-body">Ciało, siłownia, sen <span class="n">24</span></button>
-<button class="nbtn" data-s="s-money">Pieniądze <span class="n">8</span></button>
-<button class="nbtn" data-s="s-people">Ludzie <span class="n">10</span></button>
-<button class="nbtn" data-s="s-projects">Projekty i drzewo <span class="n">20</span></button>
+<button class="nbtn" data-s="s-plans"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg>Plany i rejestr</button>
+<button class="nbtn" data-s="s-school"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M20 19v-4"/></svg>Szkoła i egzaminy</button>
+<button class="nbtn" data-s="s-body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 0 1-10-10 8 8 0 1 0 10 10z"/></svg>Ciało, siłownia, sen</button>
+<button class="nbtn" data-s="s-money"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Pieniądze</button>
+<button class="nbtn" data-s="s-people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><circle cx="17" cy="9.500" r="2.200"/><path d="M15.500 14.500c2 0 4 1.300 4.500 4.500"/></svg>Ludzie</button>
+<button class="nbtn" data-s="s-projects"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.200"/><circle cx="18" cy="7" r="2.200"/><circle cx="12" cy="17" r="2.200"/><path d="M8 7h8M7.200 9l3.800 6M16.800 9L13 15"/></svg>Projekty i drzewo</button>
 <div class="nav-grp">System</div>
-<button class="nbtn" data-s="s-chat">Czat <span class="n">21</span></button>
-<button class="nbtn" data-s="s-look">Wygląd i odczucie <span class="n">13</span></button>
-<button class="nbtn" data-s="s-settings">Ustawienia i poziomy <span class="n">15</span></button>
-<button class="nbtn" data-s="s-pc">Aplikacja na PC <span class="n">14</span></button>
+<button class="nbtn" data-s="s-chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H8l-4 3V6z"/></svg>Czat</button>
+<button class="nbtn" data-s="s-look"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.500 14.500c1 1.300 2.200 2 3.500 2s2.500-.7 3.500-2"/><path d="M9.500 10h.01M14.500 10h.01"/></svg>Wygląd i odczucie</button>
+<button class="nbtn" data-s="s-settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></svg>Ustawienia i poziomy</button>
+<button class="nbtn" data-s="s-pc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Aplikacja na PC</button>
 </nav>
 <main class="main" id="main">
-<section class="sec" id="s-overview" hidden><div class="sec-head"><span class="snum">00</span><h2 class="sec-title">LMC, gotowe</h2><span class="sec-sub">konsola do życia: trzyma cały dzień, żeby dało się po prostu robić swoje</span></div><p class="lede">Tak ma wyglądać LMC po skończeniu: jedna aplikacja na dzień, tydzień, szkołę, ciało, pieniądze, ludzi i projekty. Najpierw telefon; na dużym ekranie ta sama aplikacja dostaje pasek boczny. Wszystko tutaj to przykładowe dane.</p><div class="card"><div class="row sp"><h3>Twój tydzień</h3><span class="note"><span class="mono">15</span> ekranów · <span class="mono">261</span> pokazanych funkcji</span></div><div class="ch" data-type="bars" data-h="170" aria-label="Twój tydzień"><script type="application/json">{"cats": ["wt 05", "śr 06", "czw 07", "pt 08", "sob 09", "nd 10", "pn 11"], "unit": "min", "notes": ["", "", "", "", "weekendowe nadrabianie", "", "dziś, na razie"], "stacks": [{"name": "nauka", "color": "cy", "vals": [95, 120, 60, 80, 180, 30, 38]}, {"name": "siłownia", "color": "vi", "vals": [75, 0, 70, 0, 0, 45, 0]}, {"name": "obowiązki", "color": "dim2", "vals": [20, 35, 15, 40, 60, 25, 10]}]}</script></div><p class="ch-hint">dotknij dnia</p></div><p class="note">Wybierz ekran. Kółka można odhaczać, przełączniki przełączać, nic nigdzie nie jest wysyłane.</p><div class="ov"><button class="ovc" data-go="s-today"><span class="mono">01</span><b>Dziś</b><span class="ovd">następne: siłownia <span class="mono">17:30</span> · zrobione <span class="mono">2</span> z <span class="mono">5</span></span><span>jeden ekran, który otwierasz rano</span></button><button class="ovc" data-go="s-push"><span class="mono">02</span><b>Powiadomienia</b><span class="ovd">następne: wieczorny przegląd <span class="mono">21:30</span> · cisza <span class="mono">23:30</span>–<span class="mono">06:30</span></span><span>co trafia na telefon i kiedy jest cisza</span></button><button class="ovc" data-go="s-blocks"><span class="mono">03</span><b>Bloki i tydzień</b><span class="ovd">siłownia <span class="mono">17:30</span> ±<span class="mono">15</span> · <span class="mono">3</span> ułożone w niedzielę</span><span>tydzień w spokojnych blokach, z miejscem na oddech</span></button><button class="ovc" data-go="s-timer"><span class="mono">04</span><b>Stoper i tokeny</b><span class="ovd"><span class="mono">38:10</span> w toku · fizyka ×<span class="mono">18</span></span><span>jeden stoper do pracy w skupieniu, liczony w twojej własnej jednostce</span></button><button class="ovc" data-go="s-lists"><span class="mono">05</span><b>Listy i zrzuty</b><span class="ovd">zrzut podzielony na <span class="mono">4</span> · <span class="mono">1</span> do zatwierdzenia</span><span>wyrzuć wszystko z głowy naraz; LMC to posortuje</span></button><button class="ovc" data-go="s-plans"><span class="mono">06</span><b>Plany i rejestr</b><span class="ovd"><span class="mono">68</span> otwartych · <span class="mono">4</span> zajmie mniej niż <span class="mono">2</span> min</span><span>wszystko, co jest w toku, z zasadą i datą</span></button><button class="ovc" data-go="s-school"><span class="mono">07</span><b>Szkoła i egzaminy</b><span class="ovd">matura za <span class="mono">110</span> dni · w tempie</span><span>tempo do matury, z zapasem</span></button><button class="ovc" data-go="s-body"><span class="mono">08</span><b>Ciało, siłownia, sen</b><span class="ovd">sen <span class="mono">7,1</span> h · tętno spoczynkowe <span class="mono">54</span></span><span>to, co opaska i dziennik treningów już wiedzą, bez upominania</span></button><button class="ovc" data-go="s-money"><span class="mono">09</span><b>Pieniądze</b><span class="ovd"><span class="mono">812</span> zł w tym miesiącu · ktoś jest ci winien <span class="mono">30</span> zł</span><span>jedno spokojne spojrzenie i kto komu ile</span></button><button class="ovc" data-go="s-people"><span class="mono">10</span><b>Ludzie</b><span class="ovd">czekasz na <span class="mono">3</span> odpowiedzi</span><span>na kogo czekasz i do kogo warto się odezwać</span></button><button class="ovc" data-go="s-projects"><span class="mono">11</span><b>Projekty i drzewo</b><span class="ovd">bieg <span class="mono">6,1</span> km → <span class="mono">7</span> km, prognoza <span class="mono">22.01</span></span><span>gdzie każde zadanie jest na większym drzewie i co rusza następne</span></button><button class="ovc" data-go="s-chat"><span class="mono">12</span><b>Czat</b><span class="ovd">jedna wiadomość przesunęła <span class="mono">3</span> rzeczy · można cofnąć</span><span>powiedz raz; LMC to zrobi i pokaże każdy krok</span></button><button class="ovc" data-go="s-look"><span class="mono">13</span><b>Wygląd i odczucie</b><span class="ovd">ciemny motyw · <span class="mono">4</span> kolory</span><span>ciemny motyw, czytelne kolory i to, jak leży w dłoni</span></button><button class="ovc" data-go="s-settings"><span class="mono">14</span><b>Ustawienia i poziomy</b><span class="ovd"><span class="mono">4</span> z <span class="mono">5</span> urządzeń online</span><span>ile LMC może robić samo i w jakim stanie jest każde urządzenie.</span></button><button class="ovc" data-go="s-pc"><span class="mono">15</span><b>Aplikacja na PC</b><span class="ovd">ta sama aplikacja, z paskiem bocznym</span><span>ta sama aplikacja na dużym ekranie, wszystko na widoku.</span></button></div></section>
+<section class="sec" id="s-overview" hidden><div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><h2 class="sec-title">LMC, gotowe</h2><span class="sec-sub">konsola do życia: trzyma cały dzień, żeby dało się po prostu robić swoje</span></div><p class="lede">Tak ma wyglądać LMC po skończeniu: jedna aplikacja na dzień, tydzień, szkołę, ciało, pieniądze, ludzi i projekty. Najpierw telefon; na dużym ekranie ta sama aplikacja dostaje pasek boczny. Wszystko tutaj to przykładowe dane.</p><div class="card"><div class="row sp"><h3>Twój tydzień</h3></div><div class="ch" data-type="bars" data-h="170" aria-label="Twój tydzień"><script type="application/json">{"cats": ["wt 05", "śr 06", "czw 07", "pt 08", "sob 09", "nd 10", "pn 11"], "unit": "min", "notes": ["", "", "", "", "weekendowe nadrabianie", "", "dziś, na razie"], "stacks": [{"name": "nauka", "color": "cy", "vals": [95, 120, 60, 80, 180, 30, 38]}, {"name": "siłownia", "color": "vi", "vals": [75, 0, 70, 0, 0, 45, 0]}, {"name": "obowiązki", "color": "dim2", "vals": [20, 35, 15, 40, 60, 25, 10]}]}</script></div><p class="ch-hint">dotknij dnia</p></div><p class="note">Wybierz ekran. Kółka można odhaczać, przełączniki przełączać, nic nigdzie nie jest wysyłane.</p><div class="ov"><button class="ovc" data-go="s-today"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><b>Dziś</b><span class="ovd">następne: siłownia <span class="mono">17:30</span> · zrobione <span class="mono">2</span> z <span class="mono">5</span></span><span>jeden ekran, który otwierasz rano</span></button><button class="ovc" data-go="s-push"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2.5V10a4.500 4.500 0 0 0-9 0v4.500z"/><path d="M10 20h4"/></svg><b>Powiadomienia</b><span class="ovd">następne: wieczorny przegląd <span class="mono">21:30</span> · cisza <span class="mono">23:30</span>–<span class="mono">06:30</span></span><span>co trafia na telefon i kiedy jest cisza</span></button><button class="ovc" data-go="s-blocks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><b>Bloki i tydzień</b><span class="ovd">siłownia <span class="mono">17:30</span> ±<span class="mono">15</span> · <span class="mono">3</span> ułożone w niedzielę</span><span>tydzień w spokojnych blokach, z miejscem na oddech</span></button><button class="ovc" data-go="s-timer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M9 3h6M12 6v2M12 13l3-2"/></svg><b>Stoper i tokeny</b><span class="ovd"><span class="mono">38:10</span> w toku · fizyka ×<span class="mono">18</span></span><span>jeden stoper do pracy w skupieniu, liczony w twojej własnej jednostce</span></button><button class="ovc" data-go="s-lists"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><b>Listy i zrzuty</b><span class="ovd">zrzut podzielony na <span class="mono">4</span> · <span class="mono">1</span> do zatwierdzenia</span><span>wyrzuć wszystko z głowy naraz; LMC to posortuje</span></button><button class="ovc" data-go="s-plans"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><b>Plany i rejestr</b><span class="ovd"><span class="mono">68</span> otwartych · <span class="mono">4</span> zajmie mniej niż <span class="mono">2</span> min</span><span>wszystko, co jest w toku, z zasadą i datą</span></button><button class="ovc" data-go="s-school"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M20 19v-4"/></svg><b>Szkoła i egzaminy</b><span class="ovd">matura za <span class="mono">110</span> dni · w tempie</span><span>tempo do matury, z zapasem</span></button><button class="ovc" data-go="s-body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 0 1-10-10 8 8 0 1 0 10 10z"/></svg><b>Ciało, siłownia, sen</b><span class="ovd">sen <span class="mono">7,1</span> h · tętno spoczynkowe <span class="mono">54</span></span><span>to, co opaska i dziennik treningów już wiedzą, bez upominania</span></button><button class="ovc" data-go="s-money"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><b>Pieniądze</b><span class="ovd"><span class="mono">812</span> zł w tym miesiącu · ktoś jest ci winien <span class="mono">30</span> zł</span><span>jedno spokojne spojrzenie i kto komu ile</span></button><button class="ovc" data-go="s-people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><circle cx="17" cy="9.500" r="2.200"/><path d="M15.500 14.500c2 0 4 1.300 4.500 4.500"/></svg><b>Ludzie</b><span class="ovd">czekasz na <span class="mono">3</span> odpowiedzi</span><span>na kogo czekasz i do kogo warto się odezwać</span></button><button class="ovc" data-go="s-projects"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.200"/><circle cx="18" cy="7" r="2.200"/><circle cx="12" cy="17" r="2.200"/><path d="M8 7h8M7.200 9l3.800 6M16.800 9L13 15"/></svg><b>Projekty i drzewo</b><span class="ovd">bieg <span class="mono">6,1</span> km → <span class="mono">7</span> km, prognoza <span class="mono">22.01</span></span><span>gdzie każde zadanie jest na większym drzewie i co rusza następne</span></button><button class="ovc" data-go="s-chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H8l-4 3V6z"/></svg><b>Czat</b><span class="ovd">jedna wiadomość przesunęła <span class="mono">3</span> rzeczy · można cofnąć</span><span>powiedz raz; LMC to zrobi i pokaże każdy krok</span></button><button class="ovc" data-go="s-look"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.500 14.500c1 1.300 2.200 2 3.500 2s2.500-.7 3.500-2"/><path d="M9.500 10h.01M14.500 10h.01"/></svg><b>Wygląd i odczucie</b><span class="ovd">ciemny motyw · <span class="mono">4</span> kolory</span><span>ciemny motyw, czytelne kolory i to, jak leży w dłoni</span></button><button class="ovc" data-go="s-settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></svg><b>Ustawienia i poziomy</b><span class="ovd"><span class="mono">4</span> z <span class="mono">5</span> urządzeń online</span><span>ile LMC może robić samo i w jakim stanie jest każde urządzenie.</span></button><button class="ovc" data-go="s-pc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><b>Aplikacja na PC</b><span class="ovd">ta sama aplikacja, z paskiem bocznym</span><span>ta sama aplikacja na dużym ekranie, wszystko na widoku.</span></button></div></section>
 <section class="sec" id="s-today" hidden>
-<div class="sec-head"><span class="snum">01</span><h2 class="sec-title">Dziś</h2><span class="sec-sub">jeden ekran, który otwierasz rano</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><h2 class="sec-title">Dziś</h2><span class="sec-sub">jeden ekran, który otwierasz rano</span></div>
 
 <div class="card" id="today-bw" data-ask="today-4 today-5 today-6">
   <div class="row sp"><span class="lbl">przepustowość</span><span class="note">pn 11.01</span></div>
   <div class="seg" data-group="today-bw"><button class="on">pełna</button><button>niska</button><button>brak</button></div>
-  <p class="note">zmienisz ją też z telefonu. tylko zdejmuje rzeczy z listy, nigdy nie oznacza ich jako opuszczone. bez potwierdzenia przez 2 dni sama schodzi o stopień (pełna → niska → brak).</p>
+  
   <span class="ask">today-4</span><span class="ask">today-5</span><span class="ask">today-6</span>
 </div>
 
@@ -265,13 +302,13 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card inset" data-ask="today-7"><p class="lede">Werdykt: zwykły poniedziałek. Jeden blok szkolny, jedna siłownia, nic nie wymaga wysiłku ponad siły.</p><span class="ask">today-7</span></div>
 
-<div class="card inset" data-ask="today-8"><p class="lede">Po 15:00 weź parasol.</p><span class="note">pogoda słowami, a nie goły procent</span><span class="ask">today-8</span></div>
+<div class="card inset" data-ask="today-8"><p class="lede">Po 15:00 weź parasol.</p><span class="ask">today-8</span></div>
 
 <div class="card inset" data-ask="today-15"><p>Czy mogę dziś przycisnąć? Trochę. Zostaw 25 minut luzu po szkole i skończ o 21:00.</p><span class="ask">today-15</span></div>
 
 <div class="card" data-ask="today-1">
   <h3>Najważniejsze dziś</h3>
-  <p class="note">trzy rzeczy na wierzchu, reszta o jedno dotknięcie dalej</p>
+  
   <div class="stack">
     <button class="tick"><span class="box"></span><span class="tx">Angielski: przeczytaj opowiadanie</span><span class="tm">15:30</span></button>
     <button class="tick"><span class="box"></span><span class="tx">Spakowana torba na siłownię</span><span class="tm">16:00</span></button>
@@ -324,7 +361,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <button class="tick sub"><span class="box"></span><span class="tx">bidon</span></button>
     <button class="tick sub"><span class="box"></span><span class="tx">czysta koszulka</span></button>
   </div>
-  <p class="note">ta sama lista za każdym razem; odhacz to, co już jest w torbie</p>
+  
   <span class="ask">today-16</span>
 </div>
 
@@ -360,13 +397,13 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="today-20 today-21">
   <h3>Pociąg</h3>
   <div class="row sp"><span>następny: <span class="mono">14:38</span>, peron 2</span><span class="c-or mono">+6 min</span></div>
-  <p class="note">opóźnienie przychodzi na żywo, tu są przykładowe dane. spóźniony pociąg przesuwa powyższy plan o tyle samo minut.</p>
+  
   <span class="ask">today-20</span><span class="ask">today-21</span>
 </div>
 
 <div class="card" data-ask="today-22">
   <h3>Jaki był dzień</h3>
-  <p class="note">jedno dotknięcie oznacza dzień wyraźnie zły albo dobry, nic więcej</p>
+  
   <div class="seg" data-group="today-day"><button>−</button><button class="on">0</button><button>+</button></div>
   <span class="ask">today-22</span>
 </div>
@@ -380,7 +417,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card lit" data-ask="today-23">
   <h3>Minęło, nadal otwarte</h3>
   <button class="tick"><span class="box"></span><span class="tx">Wyślij szkic wypracowania z angielskiego</span><span class="tm">12:00</span></button>
-  <p class="note">godzina minęła, zadanie nie. zostaje nieodhaczone, dopóki nie zdecydujesz.</p>
+  
   <div class="row">
     <button class="btn" data-toast="przeniesione na dziś (przykład)">dziś</button>
     <button class="btn" data-toast="przeniesione na jutro (przykład)">+1 dzień</button>
@@ -392,7 +429,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="today-14">
   <h3>Już zrobione</h3>
-  <p class="note">wszystko, co udało się skończyć. bez serii, zły dzień niczego nie zabiera.</p>
+  <p class="note">wszystko, co udało się skończyć.</p>
   <div class="list">
     <div class="li"><span class="li-tm">4</span><span class="li-tx">sesje nad projektami</span></div>
     <div class="li"><span class="li-tm">2</span><span class="li-tx">rzeczy kupione i zatrzymane</span></div>
@@ -432,16 +469,16 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <span class="ask">today-13</span>
 </div>
 
-<a class="card inset" data-toast="spokojna strona jest o jedno dotknięcie stąd (przykład)" style="text-decoration:none" data-ask="today-24"><span>spokojna strona, gdy dzień się sypie</span><span class="note">przeciwwaga, bez żadnych liczb</span><span class="ask">today-24</span></a>
+<a class="card inset" data-toast="spokojna strona jest o jedno dotknięcie stąd (przykład)" style="text-decoration:none" data-ask="today-24"><span>spokojna strona, gdy dzień się sypie</span><span class="ask">today-24</span></a>
 
 </section>
 
 <section class="sec" id="s-push" hidden>
-<div class="sec-head"><span class="snum">02</span><h2 class="sec-title">Powiadomienia</h2><span class="sec-sub">co trafia na telefon i kiedy jest cisza</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2.5V10a4.500 4.500 0 0 0-9 0v4.500z"/><path d="M10 20h4"/></svg><h2 class="sec-title">Powiadomienia</h2><span class="sec-sub">co trafia na telefon i kiedy jest cisza</span></div>
 
 <div class="card" data-ask="push-1 push-2">
   <h3>07:20 · poranna lista</h3>
-  <p class="note">każda rzecz to osobne powiadomienie, a nie ściana tekstu</p>
+  
   <div class="stack">
     <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Torba na siłownię: buty, ręcznik, woda</div></div></div>
     <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Fizyka: zadanie domowe, strony 40–42</div></div></div>
@@ -453,7 +490,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="push-6">
   <h3>Pobudka</h3>
   <div class="setrow"><span>cisza nocna</span><span class="mono">23:30 – 06:30</span></div>
-  <p class="note">lista o 07:20 przychodzi zaraz po ciszy nocnej</p>
+  
   <span class="ask">push-6</span>
 </div>
 
@@ -469,14 +506,14 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <div class="setrow"><span>powiadomienia co 30 minut</span><button class="sw" role="switch" aria-checked="false" aria-label="powiadomienia co 30 minut"></button></div>
   <div class="setrow"><span>kopia kalendarza</span><button class="sw" role="switch" aria-checked="false" aria-label="kopia kalendarza"></button></div>
   <div class="setrow"><span>przypomnienia</span><button class="sw" role="switch" aria-checked="false" aria-label="przypomnienia"></button></div>
-  <p class="note">bez powiadomień co 30 minut. bez kopii kalendarza. bez przypomnień, dopóki żadnego nie włączysz.</p>
+  
   <span class="ask">push-3</span><span class="ask">push-4</span>
 </div>
 
 <div class="card" data-ask="push-5">
   <h3>Po posiłku</h3>
   <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 13:20</div><div class="nb">Po obiedzie: jeden suplement</div></div></div>
-  <p class="note">jedno albo dwa dziennie, tylko po posiłku</p>
+  
   <span class="ask">push-5</span>
 </div>
 
@@ -517,7 +554,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="push-18">
   <h3>Wolne od szkoły</h3>
   <p class="lede">bez szkoły <span class="mono">18.12–03.01</span></p>
-  <p class="note">jeden zakres, a nie dzień po dniu</p>
+  
   <span class="ask">push-18</span>
 </div>
 
@@ -538,21 +575,21 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="push-15">
   <h3>Długie tytuły</h3>
   <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 16:05</div><div class="nb">Matematyka i historia zamieniają się miejscami w tym tygodniu, nowa sala jest na tablicy w szkole</div></div></div>
-  <p class="note">tytuły zawijają się między słowami, nigdy w środku słowa</p>
+  
   <span class="ask">push-15</span>
 </div>
 
 <div class="card" data-ask="push-17">
   <h3>Co jest w treści</h3>
   <div class="notif"><span class="ic"><i></i></span><div><div class="nt">LMC · 07:20</div><div class="nb">Parasol po 15:00</div></div></div>
-  <p class="note">bez technicznych napisów w podglądzie, bez nazw plików i numerów wersji</p>
+  
   <span class="ask">push-17</span>
 </div>
 
 <div class="card" data-ask="push-12 push-13">
   <h3>Tylko to, co ważne</h3>
-  <p class="note" data-ask="push-12">bez linijek o kolegach z klasy i o rzeczach, które już znasz<span class="ask">push-12</span></p>
-  <p class="note" data-ask="push-13">powiadamia tylko to, z czym można coś zrobić: zadanie, lekcja, torba<span class="ask">push-13</span></p>
+  <p class="note" data-ask="push-12" hidden><span class="ask">push-12</span></p>
+  <p class="note" data-ask="push-13" hidden><span class="ask">push-13</span></p>
 </div>
 
 </section>
@@ -571,7 +608,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </script>
 
 <section class="sec" id="s-blocks" hidden>
-<div class="sec-head"><span class="snum">03</span><h2 class="sec-title">Bloki i tydzień</h2><span class="sec-sub">tydzień w spokojnych blokach, z miejscem na oddech</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><h2 class="sec-title">Bloki i tydzień</h2><span class="sec-sub">tydzień w spokojnych blokach, z miejscem na oddech</span></div>
 
 <div data-ask="blocks-2" class="card inset"><span class="ask">blocks-2</span><span class="lbl">jak powstaje blok</span><p class="note">dotknij pustego miejsca, żeby dodać · przytrzymaj blok, żeby go przenieść · przeciągnij krawędź, żeby zmienić długość</p></div>
 
@@ -632,11 +669,11 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div data-ask="blocks-9" class="card"><span class="ask">blocks-9</span><span class="lbl">do ułożenia w tym tygodniu · jeszcze bez godziny</span>
 <div class="chips"><span class="chip">siłownia · <span class="mono">1 h</span></span><span class="chip">korepetycje · <span class="mono">1 h</span></span><span class="chip">nauka własna · <span class="mono">1 h</span></span></div>
-<p class="note">tu czekają cele bez godziny. dostają miejsce, gdy się zwolni.</p></div>
+</div>
 
 <div data-ask="blocks-3 blocks-10" class="card"><span class="ask">blocks-3</span><span class="ask">blocks-10</span><span class="lbl">cele na tydzień</span>
 <div class="chips"><span class="chip">szkoła · cel <span class="mono">5</span></span><span class="chip">siłownia · cel <span class="mono">4</span></span><span class="chip">korepetycje · cel <span class="mono">4</span></span><span class="chip">nauka własna · cel <span class="mono">3</span></span></div>
-<p class="note">cele, a nie braki. krótszy tydzień to po prostu krótszy tydzień.</p></div>
+</div>
 
 <div data-ask="blocks-11" class="card"><span class="ask">blocks-11</span><span class="lbl">przynajmniej raz w tygodniu</span>
 <div class="list">
@@ -692,7 +729,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div data-ask="blocks-22" class="card"><span class="ask">blocks-22</span><span class="lbl">odwiedzone miejsca</span>
 <div class="ch" data-type="route" data-h="200" aria-label="odwiedzone miejsca, reszta we mgle"><script type="application/json">{"fog": true, "pick": 2, "trail": [[0.1, 0.8], [0.2, 0.7], [0.3, 0.6], [0.36, 0.3], [0.5, 0.42], [0.62, 0.52], [0.7, 0.62], [0.8, 0.72], [0.88, 0.84], [0.62, 0.52], [0.7, 0.35], [0.78, 0.2], [0.36, 0.3], [0.24, 0.18]], "stops": [{"label": "szkoła", "at": [0.36, 0.3], "color": "cy", "note": "84 wizyty"}, {"label": "siłownia", "at": [0.62, 0.52], "color": "vi", "note": "31 wizyt"}, {"label": "nad jeziorem", "at": [0.78, 0.2], "color": "gr", "note": "nowe 03.01 — tu mapa urosła"}, {"label": "stare miasto", "at": [0.24, 0.18], "color": "or", "note": "2 wizyty"}]}</script></div><p class="ch-hint">dotknij miejsca</p>
-<p class="note">mgła znika tylko tam, gdzie prowadziła trasa. mapa rośnie razem z tobą.</p></div>
+<p class="note">mgła znika tam, gdzie się było.</p></div>
 
 <div data-ask="blocks-23" class="card"><span class="ask">blocks-23</span><span class="lbl">dojazdy</span>
 <div class="list">
@@ -704,9 +741,9 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-timer" hidden>
-<div class="sec-head"><span class="snum">04</span><h2 class="sec-title">Stoper i tokeny</h2><span class="sec-sub">jeden stoper do pracy w skupieniu, liczony w twojej własnej jednostce</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M9 3h6M12 6v2M12 13l3-2"/></svg><h2 class="sec-title">Stoper i tokeny</h2><span class="sec-sub">jeden stoper do pracy w skupieniu, liczony w twojej własnej jednostce</span></div>
 
-<div data-ask="timer-1" class="card inset"><span class="ask">timer-1</span><p class="note">token to twoja własna jednostka wysiłku: trudna minuta liczy się bardziej niż łatwa.</p></div>
+<div data-ask="timer-1" class="card inset"><span class="ask">timer-1</span><p class="note">trudna minuta liczy się bardziej niż łatwa.</p></div>
 
 <div data-ask="timer-6 timer-9" class="card lit">
   <span class="ask">timer-6</span>
@@ -724,7 +761,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tm">00:00</span><span class="li-tx">czytanie <span class="mono">×5</span></span><span class="li-tag">zostaje ×5</span></div>
     <div class="li"><span class="li-tm">00:12</span><span class="li-tx">fizyka <span class="mono">×18</span></span><span class="li-tag">od teraz</span></div>
   </div>
-  <p class="note">wcześniejsze minuty zachowują swoją cenę po zmianie trudności.</p></div>
+  </div>
   <div class="row"><button class="btn" data-expand="timer-note">notatka</button><button class="btn" data-toast="odrzucono" data-undo>odrzuć</button><button class="btn" data-toast="wstrzymano">pauza</button><button class="btn pri" data-toast="zapisano">zakończ i zapisz</button></div>
   <textarea id="timer-note" class="inp" hidden placeholder="krótka notatka"></textarea>
 </div>
@@ -738,7 +775,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div data-ask="timer-3" class="card"><span class="ask">timer-3</span><span class="lbl">spalanie to nie prosta</span>
 <div class="ch" data-type="line" data-h="170" aria-label="krzywa spalania z załamaniem"><script type="application/json">{"x": ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110", "120 min"], "unit": "tokenów / min", "yd": 1, "marker": {"i": 5, "label": "załamanie · 50 min", "color": "or"}, "series": [{"name": "cena minuty", "color": "or", "pts": [5, 5, 5.2, 5.5, 6, 6.8, 8, 9.6, 11.5, 13.8, 16.4, 19.3, 22.5]}]}</script></div>
-<p class="note">po pierwszym odcinku cena minuty rośnie.</p></div>
+</div>
 
 <div data-ask="timer-11" class="card"><span class="ask">timer-11</span><span class="lbl">punkty odniesienia</span>
 <div class="list">
@@ -748,15 +785,15 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </div>
 <span class="lbl">nastrój dnia</span>
 <div class="seg"><button>spokój <span class="mono">×0,9</span></button><button class="on">normalnie <span class="mono">×1</span></button><button>zmęczenie <span class="mono">×1,2</span></button></div>
-<p class="note">dzisiejszy mnożnik jest pokazany jako liczba.</p></div>
+</div>
 
 <div data-ask="timer-12 timer-18" class="card"><span class="ask">timer-12</span><span class="ask">timer-18</span><span class="lbl">cały dzień</span>
 <div class="ch" data-type="ring" data-h="240" aria-label="dzień jako pierścień 24 godzin"><script type="application/json">{"now": 14.33, "nowLabel": "14:20", "snow": true, "arcs": [{"from": 23.5, "to": 6.5, "label": "sen", "time": "23:30–06:30", "color": "dim2"}, {"from": 8, "to": 14.0, "label": "szkoła", "time": "08:00–14:00", "color": "cy"}, {"from": 14.33, "to": 15.5, "label": "nauka fizyki — teraz", "time": "14:20–15:30", "color": "or"}, {"from": 17.5, "to": 18.75, "label": "siłownia", "time": "17:30–18:45", "color": "vi"}, {"from": 19, "to": 20, "label": "korepetytor", "time": "19:00–20:00", "color": "cy"}]}</script></div><p class="ch-hint">dotknij pierścienia</p>
-<p class="note">zegar działa cały dzień. pierścień pokazuje, w którym miejscu dnia jesteś.</p></div>
+</div>
 
 <div data-ask="timer-13" class="card"><span class="ask">timer-13</span><span class="lbl">24 godziny, średnio w tygodniu</span>
 <div class="ch" data-type="bars" data-h="160" aria-label="średnia liczba minut na godzinę w tygodniu"><script type="application/json">{"cats": ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"], "unit": "min", "stacks": [{"name": "nauka ze stoperem", "color": "cy", "vals": [0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 36, 0, 0, 36, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"name": "inne", "color": "dim2", "vals": [0, 0, 0, 0, 0, 0, 0, 5, 25, 0, 0, 32, 25, 0, 0, 34, 30, 27, 0, 0, 0, 0, 9, 0]}, {"name": "bez stopera, telefon", "color": "vi", "vals": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 47, 52, 56, 0, 0]}], "notes": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "zaczyna się wieczorny odpływ", "wieczorny odpływ", "wieczorny odpływ", "wieczorny odpływ", "", ""]}</script></div><p class="ch-hint">dotknij godziny</p>
-<p class="note">wieczorny odpływ widać w większość dni. to wzór do zauważenia, a nie ocena.</p></div>
+<p class="note">wieczorny odpływ widać w większość dni.</p></div>
 
 <div data-ask="timer-15" class="card"><span class="ask">timer-15</span><span class="lbl">biometria</span>
 <div class="stats">
@@ -774,19 +811,19 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div data-ask="timer-16 timer-17" class="card"><span class="ask">timer-16</span><span class="ask">timer-17</span><span class="lbl">czas połowicznego rozpadu · dawka</span>
 <div class="chips"><span class="chip on" data-pick>dawka o <span class="mono">09:40</span></span><span class="chip" data-pick>dawka o <span class="mono">13:00</span></span></div>
 <div class="ch" data-type="line" data-h="160" aria-label="przewidywany poziom po dawce"><script type="application/json">{"x": ["09:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40", "17:40", "18:40", "19:40", "20:40", "21:40"], "unit": "%", "marker": {"i": 5, "label": "teraz", "color": "or"}, "target": {"y": 30, "label": "poniżej 30 % przed snem"}, "series": [{"name": "przewidywany poziom", "color": "vi", "area": true, "pts": [100, 89, 79, 71, 63, 56, 50, 45, 40, 35, 32, 28, 25]}]}</script></div>
-<p class="note">osobna aplikacja, podłączona. tutaj widać tylko krzywą dla godziny dawki.</p></div>
+</div>
 
 <div data-ask="timer-19" class="card"><span class="ask">timer-19</span><span class="lbl">spalanie i zwrot, dwie liczby</span>
 <div class="grid2">
 <div class="stat"><span>spalone dziś</span><b class="big" style="font-size:22px">212 tok.</b></div>
 <div class="stat"><span>zwrot · zrobione bloki</span><b class="big" style="font-size:22px">3</b></div>
 </div>
-<p class="note">dwie liczby obok siebie, bez liczenia stosunku między nimi.</p></div>
+</div>
 
 </section>
 
 <section class="sec" id="s-lists" hidden>
-<div class="sec-head"><span class="snum">05</span><h2 class="sec-title">Listy i zrzuty</h2><span class="sec-sub">wyrzuć wszystko z głowy naraz; LMC to posortuje</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><h2 class="sec-title">Listy i zrzuty</h2><span class="sec-sub">wyrzuć wszystko z głowy naraz; LMC to posortuje</span></div>
 
 <div class="card" data-ask="lists-1"><span class="ask">lists-1</span>
   <h3>Zrzut</h3>
@@ -795,7 +832,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <div class="row sp"><span class="note"><b class="mono">4</b> kawałki po podziale</span><button class="btn pri" data-toast="podzielono na 4 kawałki">podziel</button></div>
 </div>
 
-<div class="row" data-ask="lists-10"><span class="ask">lists-10</span><button class="btn" data-toast="demo: nic się nie nagrywa" aria-label="nagraj głosem">mikrofon: przytrzymaj i mów</button><span class="note">możesz to powiedzieć, podział działa tak samo</span></div>
+<div class="row" data-ask="lists-10"><span class="ask">lists-10</span><button class="btn" data-toast="demo: nic się nie nagrywa" aria-label="nagraj głosem">mikrofon: przytrzymaj i mów</button></div>
 
 <div class="card" data-ask="lists-8"><span class="ask">lists-8</span>
   <h3>Podzielone na 4 części</h3>
@@ -819,7 +856,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <button class="tick sub"><span class="box"></span><span class="tx">włącz pranie</span></button>
     <button class="tick sub done"><span class="box"></span><span class="tx">rozwieś</span></button>
   </div>
-  <p class="note">każdy mały krok odhaczasz osobno, w środku zadania.</p>
+  
 </div>
 
 <div class="card" data-ask="lists-5"><span class="ask">lists-5</span>
@@ -853,7 +890,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="lists-9"><span class="ask">lists-9</span>
   <h3>Zakupy na weekend</h3>
-  <p class="note">wraca w każdą sobotę · przez resztę tygodnia nie przeszkadza</p>
+  
   <div class="list">
     <button class="tick"><span class="box"></span><span class="tx">mleko</span></button>
     <button class="tick"><span class="box"></span><span class="tx">jajka</span></button>
@@ -873,7 +910,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card inset" data-ask="lists-2 lists-3"><span class="ask">lists-2</span><span class="ask">lists-3</span>
   <h4>Notatki trafiają do sejfu</h4>
   <p>zwykłe pliki markdown, takie same na każdym urządzeniu. nie trafiają do żadnej innej aplikacji.</p>
-  <p class="note">jedno miejsce na notatki, bez kopii gdzie indziej</p>
+  
 </div>
 
 <div class="card" data-ask="lists-12"><span class="ask">lists-12</span>
@@ -892,12 +929,12 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tag">nazwiska</span><span class="li-tx">3 osoby, po jednej linijce</span></div>
     <div class="li"><span class="li-tag">zadanie domowe</span><span class="li-tx">przeczytaj strony <span class="mono">80–84</span></span></div>
   </div>
-  <details><summary>pełny zapis (6 linijek)</summary><p class="note">zapis zostaje dołączony do podsumowania.</p></details>
+  <details><summary>pełny zapis (6 linijek)</summary></details>
 </div>
 
 <div class="card" data-ask="lists-14"><span class="ask">lists-14</span>
   <h3>Zaimportowane czaty</h3>
-  <p class="note">wyeksportowane czaty, czytane z folderu. nic nie jest nigdzie wysyłane.</p>
+  
   <div class="list">
     <div class="li"><span class="li-tx">eksport z 8 stycznia · 3 czaty</span><span class="li-tag">znaleziono 2 rzeczy</span></div>
     <div class="li"><span class="li-tx">eksport z 30 grudnia · 1 czat</span><span class="li-tag">zaimportowano</span></div>
@@ -907,7 +944,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="lists-15"><span class="ask">lists-15</span>
   <h3>Listy: porządkowanie</h3>
-  <p class="note">zmień nazwę, połącz albo odpuść. skończone rzeczy są przekreślone.</p>
+  
   <div class="list">
     <div class="li"><span class="li-tx">Zakupy spożywcze</span><span class="row"><button class="btn" data-toast="zmieniono nazwę (demo)">zmień nazwę</button><button class="btn" data-toast="połączono z zakupami spożywczymi" data-undo>połącz</button><button class="btn" data-toast="odpuszczone" data-undo>odpuść</button></span></div>
     <div class="li"><span class="li-tx cross">Stara lista do pakowania</span><span class="li-tag">zrobione</span></div>
@@ -917,11 +954,11 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-plans" hidden>
-<div class="sec-head"><span class="snum">06</span><h2 class="sec-title">Plany i rejestr</h2><span class="sec-sub">wszystko, co jest w toku, z zasadą i datą</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg><h2 class="sec-title">Plany i rejestr</h2><span class="sec-sub">wszystko, co jest w toku, z zasadą i datą</span></div>
 
 <div class="card" data-ask="plans-1"><span class="ask">plans-1</span>
   <div class="row sp"><h3>W toku</h3><span class="note"><b class="mono">68</b> otwartych</span></div>
-  <p class="note">każdy wiersz ma swoją zasadę i datę.</p>
+  
   <div class="list">
     <div class="li"><span class="li-tag">dziś</span><span class="li-tx">woda i witaminy</span><span class="li-tag">codziennie</span></div>
     <div class="li"><span class="li-tm">16.01</span><span class="li-tx">fizyka rozdz. 4</span><span class="li-tag">3× w tygodniu</span></div>
@@ -960,7 +997,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card inset" data-ask="plans-4"><span class="ask">plans-4</span>
   <h4>Dentysta</h4>
   <p>Kontrola u dentysty za sześć tygodni. Umów ją w drugim tygodniu lutego.</p>
-  <p class="note">zapisane zwykłym zdaniem, z którym można coś zrobić.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-5"><span class="ask">plans-5</span>
@@ -972,7 +1009,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="plans-6"><span class="ask">plans-6</span>
   <h3>przeczytane: <b class="mono" id="plans-pages">31</b> str.</h3>
-  <p class="note">tytuł pokazuje aktualną wartość, a nie liczbę wpisaną tydzień temu.</p>
+  
   <div class="row"><button class="btn" id="plans-add">+1 strona</button></div>
 </div>
 
@@ -996,13 +1033,13 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="plans-9"><span class="ask">plans-9</span>
   <h3>Ćwiczenia od fizjoterapeuty</h3>
-  <p class="note">edycja, usuwanie i cofanie to jedno lub dwa dotknięcia. bez wyskakujących okien.</p>
+  
   <div class="row"><button class="btn" data-toast="edycja otwiera się na miejscu (demo)">edytuj</button><button class="btn" data-toast="usunięto plan" data-undo>usuń</button></div>
 </div>
 
 <div class="card inset" data-ask="plans-10"><span class="ask">plans-10</span>
   <h4>Nic tu cię nie ocenia</h4>
-  <p class="note">bez serii, bez liczenia braków, bez sum tego, czego nie udało się zrobić.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-11"><span class="ask">plans-11</span>
@@ -1029,7 +1066,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <p>wybrane: <b>Plan A</b></p>
   <p class="cross">Plan B · biblioteka</p>
   <p class="cross">Plan C · u Leny</p>
-  <p class="note">niewybrane drogi zostają widoczne, przekreślone.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-13"><span class="ask">plans-13</span>
@@ -1041,7 +1078,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card lit" data-ask="plans-14"><span class="ask">plans-14</span>
   <h3>Wnioski na przyszłość</h3>
   <p>Plan lekcji zmienił się w ostatniej chwili trzy razy w tym semestrze. Następnym razem sala jest rezerwowana dzień wcześniej.</p>
-  <p class="note">wniosek wraca, gdy wraca podobna sytuacja.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-15"><span class="ask">plans-15</span>
@@ -1051,7 +1088,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tx">telefon w innym pokoju po 21:00</span></div>
     <div class="li"><span class="li-tx">jeden blok powtórki dziennie, 20 min</span></div>
   </div>
-  <p class="note">włącza się sam w tygodniu egzaminów. nic nie trzeba uruchamiać.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-16"><span class="ask">plans-16</span>
@@ -1059,7 +1096,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <b class="big">62 %</b>
   <p>62 % · sprawdziło się 8 z 13 podobnych ocen</p>
   <div class="pbar c-vi"><i style="width:62%"></i></div>
-  <p class="note">każdy procent ma swój opis i próbę.</p>
+  
 </div>
 
 <div class="card" data-ask="plans-17"><span class="ask">plans-17</span>
@@ -1091,12 +1128,12 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tx">umów dentystę przed 14.</span></div>
     <div class="li"><span class="li-tx">usuń starą listę do pakowania</span></div>
   </div>
-  <p class="note">ty wybierasz. nic nie dzieje się bez ciebie.</p>
+  
 </div>
 </section>
 
 <section class="sec" id="s-school" hidden>
-<div class="sec-head"><span class="snum">07</span><h2 class="sec-title">Szkoła i egzaminy</h2><span class="sec-sub">tempo do matury, z zapasem</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M20 19v-4"/></svg><h2 class="sec-title">Szkoła i egzaminy</h2><span class="sec-sub">tempo do matury, z zapasem</span></div>
 
 <div class="card" data-ask="school-1"><span class="ask">school-1</span>
   <h3>Tempo do matury</h3>
@@ -1114,14 +1151,14 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="stat"><span>zapas</span><b>3 tyg.</b></div>
   </div>
   <div class="pbar c-cy"><i style="width:17%"></i></div>
-  <p class="note">zapas jest wolny celowo. nic się w nim nie planuje.</p>
+  
 </div>
 
 <div class="card lit" data-ask="school-3"><span class="ask">school-3</span>
   <h3>Nie idzie? tylko pierwszy krok</h3>
   <p>Druga zasada dynamiki Newtona. Nie musisz jej jeszcze rozumieć. Zapisz sam wzór.</p>
   <div class="row"><button class="btn pri" data-toast="włączono stoper na 5 min (demo)">zacznij 5 min</button></div>
-  <p class="note">jeden krok, pięć minut. potem zapyta znowu.</p>
+  
 </div>
 
 <div class="card" data-ask="school-4"><span class="ask">school-4</span>
@@ -1138,7 +1175,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card inset" data-ask="school-5"><span class="ask">school-5</span>
   <div class="row sp"><span>e-dziennik</span><span class="note">zsynchronizowano <span class="mono">08:12</span></span></div>
-  <p class="note">obok liczb zawsze widać, z której godziny są dane.</p>
+  
   <div class="row"><button class="btn" data-toast="poproszono o synchronizację (demo)">synchronizuj</button></div>
 </div>
 
@@ -1186,7 +1223,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <button class="tick"><span class="box"></span><span class="tx">Matematyka: funkcje</span></button>
   </div>
   <p>wyniki próbnych matur: <span class="tag">próbna 1 · <span class="mono">62 %</span></span> <span class="tag">próbna 2 · <span class="mono">71 %</span></span></p>
-  <p class="note">wyniki pochodzą ze zdjęcia arkusza.</p>
+  
 </div>
 
 <div class="card" data-ask="school-12"><span class="ask">school-12</span>
@@ -1204,19 +1241,19 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tx">Fizyka</span><span class="li-tag">twoja prognoza <span class="mono">4</span></span><span class="li-tag">nauczyciel <span class="mono">4</span></span></div>
     <div class="li"><span class="li-tx">Matematyka</span><span class="li-tag">twoja prognoza <span class="mono">3</span></span><span class="li-tag">nauczyciel: jeszcze nie</span></div>
   </div>
-  <p class="note">dwie kolumny, nigdy łączone w jedną prognozę.</p>
+  
 </div>
 
 <div class="grid2" data-ask="school-14"><span class="ask">school-14</span>
   <div class="card inset"><h4>Kwiecień 2027</h4><p>wcześniej · mniej czasu na przygotowanie</p></div>
   <div class="card inset"><h4>Listopad 2027</h4><p>więcej czasu · certyfikat później</p></div>
-  <p class="note" style="grid-column:1/-1">widać plusy i minusy, wybór jest twój.</p>
+  
 </div>
 
 <div class="card inset" data-ask="school-15"><span class="ask">school-15</span>
   <h4>Wolne od szkoły</h4>
   <p><span class="mono">18.12</span> – <span class="mono">03.01</span> · przerwa zimowa</p>
-  <p class="note">ten sam zakres na ekranie głównym, w czacie i na liście</p>
+  
 </div>
 
 <div class="card" data-ask="school-16"><span class="ask">school-16</span>
@@ -1232,7 +1269,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <h3>Szybkie pytanie podczas nauki</h3>
   <div class="row"><button class="btn pri" aria-label="zapytaj głosem" data-toast="demo: głos jest wyłączony">mikrofon</button><span class="note">albo wpisz jedno pytanie</span></div>
   <textarea class="inp" aria-label="jedno pytanie"></textarea>
-  <div class="row sp"><span class="note">odpowiedź w jednej linijce, bez wykładu</span><button class="btn" data-toast="odpowiedź przyjdzie w czacie">zapytaj</button></div>
+  <div class="row sp"><button class="btn" data-toast="odpowiedź przyjdzie w czacie">zapytaj</button></div>
 </div>
 </section>
 
@@ -1248,7 +1285,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </script>
 
 <section class="sec" id="s-body" hidden>
-<div class="sec-head"><span class="snum">08</span><h2 class="sec-title c-vi">Ciało, siłownia, sen</h2><span class="sec-sub">to, co opaska i dziennik treningów już wiedzą, bez upominania</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 0 1-10-10 8 8 0 1 0 10 10z"/></svg><h2 class="sec-title c-vi">Ciało, siłownia, sen</h2><span class="sec-sub">to, co opaska i dziennik treningów już wiedzą, bez upominania</span></div>
 
 <div class="card" data-ask="body-1"><span class="ask">body-1</span>
   <div class="row sp"><h3 class="c-vi">Z opaski</h3><span class="note">zsynchronizowano <span class="mono">08:12</span></span></div>
@@ -1258,7 +1295,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="stat"><span>kroki dziś</span><b>6 240</b></div>
     <div class="stat"><span>sen głęboki</span><b>21 %</b></div>
   </div>
-  <p class="note">opaska jest odczytywana w tle, niczego nie wpisujesz</p>
+  
 </div>
 
 <div class="grid2">
@@ -1271,7 +1308,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="body-3"><span class="ask">body-3</span>
   <div class="row sp"><h3>Tętno dziś</h3><span class="note">06:00 do <span class="mono">14:20</span></span></div>
   <div class="ch" data-type="line" data-h="150" aria-label="tętno dziś"><script type="application/json">{"x": ["06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00"], "unit": "bpm", "series": [{"name": "tętno", "color": "vi", "pts": [56, 58, 72, 84, 76, 70, 68, 74, 96, 88, 72, 70, 66, 68, 78, 74, 70]}], "notes": ["", "", "", "droga na autobus", "", "", "", "", "WF", "", "", "", "", "", "", "", ""]}</script></div>
-  <p class="note">krzywa do czytania, a nie liczba do pobicia</p>
+  
 </div>
 </div>
 
@@ -1279,7 +1316,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="body-4"><span class="ask">body-4</span>
   <div class="row sp"><h3>Siła · szacowane 1RM</h3><span class="tag c-vi">rekord</span></div>
   <div class="ch" data-type="line" data-h="190" aria-label="szacowane 1RM z 8 treningów"><script type="application/json">{"x": ["t1", "t2", "t3", "t4", "t5", "t6", "t7 · lżejszy", "t8"], "unit": "kg", "yd": 1, "series": [{"name": "wyciskanie", "color": "vi", "pts": [78, 80, 80, 82, 83, 84, 80, 86]}, {"name": "przysiad", "color": "#c4b5fd", "pts": [104, 106, 108, 110, 112, 114, 108, 116]}, {"name": "wiosłowanie", "color": "dim", "pts": [70, 71, 72, 73, 74, 76, 73, 78]}]}</script></div><p class="ch-hint">dotknij nazwy, żeby ją ukryć; przeciągnij, żeby zobaczyć każdy trening</p>
-  <p class="note">w górę przez ostatnie <span class="mono">8</span> treningów · spadek po lżejszym tygodniu to spadek, a nie porażka</p>
+  <p class="note">w górę przez ostatnie <span class="mono">8</span> treningów</p>
 </div>
 
 <div class="card" data-ask="body-9"><span class="ask">body-9</span>
@@ -1320,7 +1357,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tm">22:30</span><span class="li-tx">przygaszone światło</span></div>
     <div class="li"><span class="li-tm">23:00</span><span class="li-tx">książka zamiast telefonu</span></div>
   </div>
-  <p class="note">ustawiasz raz, nigdy nie oznacza niczego jako opuszczone</p>
+  
 </div>
 </div>
 
@@ -1337,7 +1374,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="body-13"><span class="ask">body-13</span>
   <div class="row sp"><h4>ponowne badanie witaminy D</h4><span class="mono">15.03</span></div>
-  <p class="note">przypomnienie od ciebie, aplikacja nie umawia badań · za <span class="mono">63</span> dni</p>
+  <p class="note">za <span class="mono">63</span> dni</p>
 </div>
 </div>
 
@@ -1351,7 +1388,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="body-10"><span class="ask">body-10</span>
   <div class="row sp"><h3>Regularność</h3><span class="note">ostatnie <span class="mono">4</span> tygodnie</span></div>
   <div class="ch" data-type="heat" data-h="160" aria-label="regularność, ostatnie 4 tygodnie"><script type="application/json">{"vals": [2, 3, 1, 0, 4, 3, 2, 3, 4, 4, 2, 0, 1, 3, 4, 3, 2, 4, 3, 2, 0, 3, 4, 3, 2, 4, 1, 1], "days": ["pn 14.12", "wt 15.12", "śr 16.12", "czw 17.12", "pt 18.12", "sob 19.12", "nd 20.12", "pn 21.12", "wt 22.12", "śr 23.12", "czw 24.12", "pt 25.12", "sob 26.12", "nd 27.12", "pn 28.12", "wt 29.12", "śr 30.12", "czw 31.12", "pt 01.01", "sob 02.01", "nd 03.01", "pn 04.01", "wt 05.01", "śr 06.01", "czw 07.01", "pt 08.01", "sob 09.01", "nd 10.01"], "notes": ["2 zrobione: siłownia, czytanie", "3 zrobione: czytanie, fizyka, pranie", "1 zrobione: fizyka", "nic nie zapisano — to w porządku", "4 zrobione: spacer, wypracowanie, zadania z matmy …", "3 zrobione: wypracowanie, zadania z matmy, rozciąganie", "2 zrobione: zadania z matmy, rozciąganie", "3 zrobione: rozciąganie, siłownia, czytanie", "4 zrobione: siłownia, czytanie, fizyka …", "4 zrobione: czytanie, fizyka, pranie …", "2 zrobione: fizyka, pranie", "nic nie zapisano — to w porządku", "1 zrobione: spacer", "3 zrobione: wypracowanie, zadania z matmy, rozciąganie", "4 zrobione: zadania z matmy, rozciąganie, siłownia …", "3 zrobione: rozciąganie, siłownia, czytanie", "2 zrobione: siłownia, czytanie", "4 zrobione: czytanie, fizyka, pranie …", "3 zrobione: fizyka, pranie, spacer", "2 zrobione: pranie, spacer", "nic nie zapisano — to w porządku", "3 zrobione: wypracowanie, zadania z matmy, rozciąganie", "4 zrobione: zadania z matmy, rozciąganie, siłownia …", "3 zrobione: rozciąganie, siłownia, czytanie", "2 zrobione: siłownia, czytanie", "4 zrobione: czytanie, fizyka, pranie …", "1 zrobione: fizyka", "1 zrobione: pranie"], "weeks": ["14.12", "21.12", "28.12", "04.01"]}</script></div><p class="ch-hint">dotknij dnia</p>
-  <p class="note">zielony dzień to dzień, w którym coś się udało. puste dni są szare, nigdy czerwone</p>
+  
 </div>
 </div>
 
@@ -1359,13 +1396,13 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="body-12"><span class="ask">body-12</span>
   <div class="row sp"><h3>Waga</h3><span class="mono">79,6 kg</span></div>
   <div class="ch" data-type="line" data-h="150" aria-label="trend wagi"><script type="application/json">{"x": ["23.11", "30.11", "07.12", "14.12", "21.12", "28.12", "04.01", "11.01"], "unit": "kg", "yd": 1, "target": {"y": 78, "label": "cel 78 kg"}, "series": [{"name": "waga", "color": "vi", "pts": [81.4, 81.2, 80.9, 80.6, 80.7, 80.2, 79.9, 79.6]}]}</script></div>
-  <p class="note">cel <span class="mono">78</span> kg · liczy się trend, a nie pojedynczy dzień</p>
+  <p class="note">cel <span class="mono">78</span> kg</p>
   <div class="row"><input class="inp" inputmode="decimal" placeholder="kg, np. 79,4" style="max-width:200px"><button class="btn pri" data-toast="zapisano wagę">zapisz</button></div>
 </div>
 
 <div class="card" data-ask="body-14"><span class="ask">body-14</span>
   <div class="row sp"><span class="lbl">kroki, niedziela</span><span class="mono">brak danych</span></div>
-  <p class="note">zero kroków to nie odpoczynek. opaska była zdjęta od <span class="mono">14:00</span> do <span class="mono">18:30</span>, więc dzień pokazuje przerwę, a nie zero</p>
+  <p class="note">opaska była zdjęta od <span class="mono">14:00</span> do <span class="mono">18:30</span></p>
 </div>
 </div>
 
@@ -1383,7 +1420,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <div class="row sp" data-ask="body-18"><span class="ask">body-18</span><span class="lbl">zoom</span>
     <div class="row"><button class="btn" id="body-zin" aria-label="powiększ">+</button><button class="btn" id="body-zout" aria-label="pomniejsz">−</button><button class="btn" id="body-zreset">reset</button></div>
   </div>
-  <p class="note" data-ask="body-23"><span class="ask">body-23</span>zapisano <span class="mono">3</span> h temu · bez serii, bez przypomnień</p>
+  <p class="note" data-ask="body-23"><span class="ask">body-23</span>zapisano <span class="mono">3</span> h temu</p>
 </div>
 </div>
 
@@ -1412,7 +1449,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   <div class="setrow"><span>podział</span>
     <div class="seg" data-group="body-split"><button class="on">3 · 5 · 3</button><button>3 · 4 · 4</button></div>
   </div>
-  <p class="note">szybkie 3 · dalsze 5 · pozostałe 3. suwak możesz w każdej chwili przenieść do innej grupy</p>
+  
   <div id="body-levers-all" hidden class="list">
     <div class="li"><span class="li-tx">skupienie</span><span class="mono">2</span></div>
     <div class="li"><span class="li-tx">opór</span><span class="mono">3</span></div>
@@ -1429,7 +1466,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="grid2">
 <div class="card" data-ask="body-22"><span class="ask">body-22</span>
   <div class="row sp"><h4>nastrój a spalanie tokenów</h4><span class="tag c-vi">powiązane</span></div>
-  <p class="note">zły <span class="mono">×3</span> · świetny <span class="mono">×0,5</span>: w ciężki dzień każda minuta na stoperze liczy się bardziej</p>
+  
   <div class="setrow"><span>uwzględniaj nastrój w spalaniu</span><button class="sw" role="switch" aria-checked="true" aria-label="uwzględniaj nastrój w spalaniu"></button></div>
 </div>
 
@@ -1446,7 +1483,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-money" hidden>
-<div class="sec-head"><span class="snum">09</span><h2 class="sec-title">Pieniądze</h2><span class="sec-sub">jedno spokojne spojrzenie i kto komu ile</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><h2 class="sec-title">Pieniądze</h2><span class="sec-sub">jedno spokojne spojrzenie i kto komu ile</span></div>
 
 <div class="card" data-ask="money-1 money-4"><span class="ask">money-1</span><span class="ask">money-4</span>
   <div class="row sp"><span class="lbl">ten miesiąc</span><span class="note">na jeden rzut oka</span></div>
@@ -1461,7 +1498,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="grid2">
 <div class="card" data-ask="money-2 money-5"><span class="ask">money-2</span><span class="ask">money-5</span>
   <h3>Kto komu ile</h3>
-  <p class="note">osobno, nigdy wliczane do salda</p>
+  
   <div class="lbl">do oddania</div>
   <div class="list">
     <div class="li"><span class="li-tx">Sam</span><span class="mono">−30 zł</span><button class="btn" data-toast="oznaczono jako oddane" data-undo>oddane</button></div>
@@ -1503,7 +1540,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="money-6"><span class="ask">money-6</span>
   <div class="row sp"><h4>Subskrypcja AI</h4><span class="mono">limit 20 / 20 zł</span></div>
   <div class="pbar"><i style="width:100%;background:var(--dim)"></i></div>
-  <p class="note">twardy limit, bez rachunków za zużycie. zatrzymuje się na limicie i nigdy go nie przekracza</p>
+  
 </div>
 </div>
 
@@ -1514,17 +1551,17 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <div class="li"><span class="li-tx">gotówka <span class="li-tag">na start <span class="mono">60</span> zł</span></span><span class="mono">48 zł</span></div>
     <div class="li"><span class="li-tx">oszczędności <span class="li-tag">na start <span class="mono">200</span> zł</span></span><span class="mono">212 zł</span></div>
   </div>
-  <p class="note">salda początkowe ustawiasz raz, potem liczby zmieniają się z twoimi wpisami</p>
+  
 </div>
 </section>
 
 <section class="sec" id="s-people" hidden>
-<div class="sec-head"><span class="snum">10</span><h2 class="sec-title">Ludzie</h2><span class="sec-sub">na kogo czekasz i do kogo warto się odezwać</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><circle cx="17" cy="9.500" r="2.200"/><path d="M15.500 14.500c2 0 4 1.300 4.500 4.500"/></svg><h2 class="sec-title">Ludzie</h2><span class="sec-sub">na kogo czekasz i do kogo warto się odezwać</span></div>
 
 <div class="grid2">
 <div class="card" data-ask="people-1"><span class="ask">people-1</span>
   <h3>Relacje</h3>
-  <p class="note">ciepło jako pasek do spojrzenia, a nie ocena</p>
+  
   <div class="stack">
     <div class="row sp"><span>Sam</span></div><div class="pbar"><i style="width:70%;background:var(--dim)"></i></div>
     <div class="row sp"><span>Max</span></div><div class="pbar"><i style="width:60%;background:var(--dim)"></i></div>
@@ -1536,7 +1573,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="people-2"><span class="ask">people-2</span>
   <h4>Kontakt w tygodniu</h4>
-  <p class="note">cel, a nie ocena. tydzień bez kontaktu to po prostu tydzień</p>
+  
   <div class="list">
     <div class="li"><span class="li-tx">Sam</span><span class="li-tag">cel: <span class="mono">2</span> w tygodniu</span></div>
     <div class="li"><span class="li-tx">Rin</span><span class="li-tag">cel: <span class="mono">1</span> w tygodniu</span></div>
@@ -1571,7 +1608,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="people-5"><span class="ask">people-5</span>
   <div class="row sp"><h3>My</h3><span class="tag">osobna aplikacja</span></div>
-  <p class="note">osobna aplikacja dla dwojga. wymaga zgody was obojga. jeszcze niepołączona</p>
+  <p class="note">osobna aplikacja dla dwojga; oboje muszą się zgodzić</p>
   <div class="card inset" data-ask="people-6"><span class="ask">people-6</span>
     <span class="lbl">wspólne nastroje</span>
     <div class="row sp"><span>ty · stabilnie</span><span>Lena · niski napęd</span></div>
@@ -1586,7 +1623,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="people-8 people-9"><span class="ask">people-8</span><span class="ask">people-9</span>
   <h4>Zasada</h4>
   <p>rozmowy nigdy nie są czytane</p>
-  <p class="note">czaty z pracy i prywatne są osobno</p>
+  
   <div class="setrow"><span>eksport czatów</span><button class="sw" role="switch" aria-checked="false" aria-label="eksport czatów"></button></div>
   <p class="note">domyślnie wyłączone. działa tylko, jeśli sam(a) to ustawisz</p>
 </div>
@@ -1600,7 +1637,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     <button class="chip" data-pick>siłownia na piątek · spotkania zostają</button>
   </div>
   <div class="row"><button class="btn pri" data-toast="wybrano, nic innego się nie ruszyło">użyj</button></div>
-  <p class="note">wybierasz jedno, nic się nie ruszy bez twojej zgody</p>
+  
 </div>
 </section>
 <script>
@@ -1654,11 +1691,11 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </script>
 
 <section class="sec" id="s-projects" hidden>
-<div class="sec-head"><span class="snum">11</span><h2 class="sec-title">Projekty i drzewo</h2><span class="sec-sub">gdzie każde zadanie jest na większym drzewie i co rusza następne</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.200"/><circle cx="18" cy="7" r="2.200"/><circle cx="12" cy="17" r="2.200"/><path d="M8 7h8M7.200 9l3.800 6M16.800 9L13 15"/></svg><h2 class="sec-title">Projekty i drzewo</h2><span class="sec-sub">gdzie każde zadanie jest na większym drzewie i co rusza następne</span></div><div class="card tree-card"><div class="row sp"><h3>Drzewo życia</h3><a class="btn" href="tree.html?lang=pl">Otwórz na całym ekranie</a></div><iframe data-src="tree.html?lang=pl" title="drzewo, przykładowa osoba"></iframe><p class="note">przykładowa osoba: dotknij gałęzi, dodaj coś, cofnij</p></div>
 
 <div class="card" data-ask="projects-1">
 <h3>Oś celów<span class="ask">projects-1</span></h3>
-<p class="note">dawne rozdroża, niewybrane drogi przekreślone, a potem to, co dalej</p>
+
 <div class="tl">
 <div class="tl-i done"><i></i><div><span class="mono">09.2025</span> wybór profilu z fizyką<br><span class="cross">inna ścieżka szkolna</span></div></div>
 <div class="tl-i done"><i></i><div><span class="mono">03.2026</span> początek regularnej siłowni<br><span class="cross">codzienne bieganie, odpuszczone po miesiącu</span></div></div>
@@ -1685,7 +1722,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="projects-4">
 <h3>Drzewo wiedzy<span class="ask">projects-4</span></h3>
-<p class="note">poznane tematy, połączone ze sobą i z notatkami</p>
+
 <div class="list">
 <div class="li"><span class="li-tx">fale → optyka → soczewki</span><span class="li-tag">połączone · 4 notatki</span></div>
 <div class="li"><span class="li-tx">funkcje → pochodne</span><span class="li-tag">połączone · 3 notatki</span></div>
@@ -1697,7 +1734,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <h3>Ustawianie celów<span class="ask">projects-5</span></h3>
 <p class="lbl">bieg 5 km · osiągnięte</p>
 <div class="big c-or">7 km</div>
-<p class="note">następny cel, ustawiony po osiągnięciu 5 km · termin <span class="mono">28.02.2027</span> · <span class="mono">48</span> dni do końca</p>
+<p class="note">termin <span class="mono">28.02.2027</span> · zostało <span class="mono">48</span> dni</p>
 <div class="row"><button class="btn" data-toast="5 km osiągnięte, następny cel 7 km">oznacz 5 km jako osiągnięte</button></div>
 </div>
 
@@ -1715,12 +1752,12 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="projects-7">
 <h3>Krzywa postępu<span class="ask">projects-7</span></h3>
 <div class="ch" data-type="line" data-h="180" aria-label="krzywa postępu z linią środkową"><script type="application/json">{"x": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"], "unit": "stron", "series": [{"name": "dzień po dniu", "color": "dim", "pts": [2, 9, 4, 12, 6, 15, 8, 17, 11, 19, 21]}, {"name": "spokojna (średnia z tygodnia)", "color": "cy", "pts": [3, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19]}, {"name": "prosta środkowa", "color": "dim2", "dash": true, "dot": false, "pts": [2, 3.9, 5.8, 7.7, 9.6, 11.5, 13.4, 15.3, 17.2, 19.1, 21]}]}</script></div><p class="ch-hint">dotknij nazwy, żeby pokazać lub ukryć linię</p>
-<p class="note">prosta przerywana to linia środkowa: spokojna krzywa trzyma się blisko niej, poszarpana pokazuje każdy spadek</p>
+
 </div>
 
 <div class="card" data-ask="projects-8">
 <h3>Projekty i kolejne próby<span class="ask">projects-8</span></h3>
-<p class="note">problem, a potem następna próba. jedna lista zamiast dwóch zakładek</p>
+
 <div class="list">
 <div class="li"><span class="li-tx">sortowanie zdjęć: przechodzą duplikaty</span><span class="li-tag c-or">następna próba: najpierw porównać sumy plików</span></div>
 <div class="li"><span class="li-tx">licznik dawki: rozjeżdża się po uśpieniu</span><span class="li-tag c-or">następna próba: czas z zegara</span></div>
@@ -1752,7 +1789,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="projects-11">
 <h3>Palnik priorytetów<span class="ask">projects-11</span></h3>
-<p class="note">pięć stopni zamiast wł./wył.: wył. · nisko · średnio · wysoko · maks.</p>
+
 <p class="lbl">sortowanie zdjęć</p>
 <div class="seg"><button>wył.</button><button>nisko</button><button class="on">średnio</button><button>wysoko</button><button>maks.</button></div>
 <p class="lbl">licznik dawki</p>
@@ -1761,7 +1798,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="projects-12">
 <h3>Tory życia<span class="ask">projects-12</span></h3>
-<p class="note">cel nadrzędny i następny krok. oba można edytować</p>
+
 <p class="lbl">Nauka · cel nadrzędny</p>
 <input class="inp" value="pass the final exam in May" aria-label="cel nadrzędny nauki">
 <p class="lbl">Nauka · następny krok</p>
@@ -1772,7 +1809,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="projects-13">
 <h3>Projekty do zaczęcia<span class="ask">projects-13</span></h3>
-<p class="note">nazwane i gotowe, nic jeszcze nie ruszyło</p>
+
 <div class="list">
 <div class="li"><span class="li-tx">sortowanie zdjęć</span><span class="li-tag">nie zaczęte</span><button class="btn" data-toast="zaczęto: sortowanie zdjęć">start</button></div>
 <div class="li"><span class="li-tx">jedzenie w 3D</span><span class="li-tag">nie zaczęte</span><button class="btn" data-toast="zaczęto: jedzenie w 3D">start</button></div>
@@ -1797,8 +1834,8 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="projects-15">
 <h3>Sprzedaż później<span class="ask">projects-15</span></h3>
-<p class="lede">jednorazowa licencja, bez abonamentu</p>
-<p class="note">później, gdy będzie stabilne. nie teraz</p>
+
+
 </div>
 
 <div class="card" data-ask="projects-16">
@@ -1856,7 +1893,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-chat" hidden>
-<div class="sec-head"><span class="snum">12</span><h2 class="sec-title">Czat</h2><span class="sec-sub">powiedz raz; LMC to zrobi i pokaże każdy krok</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v11H8l-4 3V6z"/></svg><h2 class="sec-title">Czat</h2><span class="sec-sub">powiedz raz; LMC to zrobi i pokaże każdy krok</span></div>
 
 <div class="card" data-ask="chat-1">
 <h3>Wątek<span class="ask">chat-1</span></h3>
@@ -1897,19 +1934,19 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <h3>W czasie choroby<span class="ask">chat-5</span></h3>
 <div class="cbub me">dziś choruję</div>
 <div class="cbub">Odpoczywaj. Na dziś nic nie ma. Plan jest pusty celowo.</div>
-<p class="note">bez wyrzutów i bez rad o siłowni w czasie choroby</p>
+
 </div>
 
 <div class="card" data-ask="chat-6">
 <h3>Tylko to, co ustawisz<span class="ask">chat-6</span></h3>
 <div class="cbub">Nic nie zalega. W planie jest tylko to, co ustawisz.</div>
-<p class="note">bez wymyślonych obowiązków i bez etykiet „zaległe” przy rzeczach, których nikt nie ustawił</p>
+
 </div>
 
 <div class="card" data-ask="chat-7">
 <h3>Trasa na dziś<span class="ask">chat-7</span></h3>
 <div class="ch" data-type="route" data-h="170" aria-label="trasa na dziś"><script type="application/json">{"pick": 2, "trail": [[0.08, 0.8], [0.25, 0.55], [0.4, 0.3], [0.6, 0.45], [0.85, 0.6]], "stops": [{"label": "dom", "at": [0.08, 0.8], "color": "vi", "time": "07:20"}, {"label": "szkoła", "at": [0.4, 0.3], "color": "cy", "time": "08:00–14:00", "note": "12 min"}, {"label": "siłownia", "at": [0.85, 0.6], "color": "vi", "time": "17:30", "note": "8 min od szkoły · ta odpowiedź przeniosła ją na 17:30"}]}</script></div><p class="ch-hint">dotknij punktu</p>
-<p class="note">mała mapa w odpowiedzi, a nie link na zewnątrz</p>
+
 </div>
 
 <div class="card" data-ask="chat-8">
@@ -1923,7 +1960,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="chat-9 chat-10">
 <h3>Bieg<span class="ask">chat-9</span><span class="ask">chat-10</span></h3>
 <div class="chips"><button class="chip" data-pick>bieg: szybki</button><button class="chip on" data-pick>bieg: dokładny</button></div>
-<p class="note">przy polu wiadomości, najwyżej dwa dotknięcia</p>
+
 </div>
 
 <div class="card" data-ask="chat-11">
@@ -1951,7 +1988,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="li"><span class="li-tx">model w chmurze, darmowy</span><span class="li-tag c-gr">odpowiada</span></div>
 <div class="li"><span class="li-tx">zapasowy</span><span class="li-tag">w rezerwie</span></div>
 </div>
-<p class="note">na liście są tylko ci, którzy odpowiadają; martwi znikają wszędzie</p>
+
 </div>
 
 <div class="card" data-ask="chat-16">
@@ -1975,19 +2012,19 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="chat-18">
 <h3>Co zostaje w pamięci<span class="ask">chat-18</span></h3>
 <p class="lede">plan, odhaczone rzeczy, tory</p>
-<p class="note">prywatne sprawy i osobiste notatki nie trafiają do pamięci ani do modelu</p>
+
 </div>
 
 <div class="card" data-ask="chat-20">
 <h3>Czyste odpowiedzi<span class="ask">chat-20</span></h3>
 <div class="cbub">Siłownia przeniesiona na 17:30.</div>
-<p class="note">bez technicznych nazw modeli, ścieżek i kodów sesji w czacie</p>
+
 </div>
 
 <div class="card" data-ask="chat-21">
 <h3>Wybór modelu<span class="ask">chat-21</span></h3>
 <div class="setrow"><span>model do czatu</span><span class="tag c-cy">wyważony</span></div>
-<p class="note">jeśli zapisany model zniknie, używany jest następny, a ta linia się zmienia. bez błędu</p>
+
 </div>
 
 <div class="card" data-ask="chat-22">
@@ -2001,11 +2038,11 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-look" hidden>
-<div class="sec-head"><span class="snum">13</span><h2 class="sec-title">Wygląd i odczucie</h2><span class="sec-sub">ciemny motyw, czytelne kolory i to, jak leży w dłoni</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.500 14.500c1 1.300 2.200 2 3.500 2s2.500-.7 3.500-2"/><path d="M9.500 10h.01M14.500 10h.01"/></svg><h2 class="sec-title">Wygląd i odczucie</h2><span class="sec-sub">ciemny motyw, czytelne kolory i to, jak leży w dłoni</span></div>
 
 <div class="card" data-ask="look-1"><span class="ask">look-1</span>
 <h3>Ciemny motyw</h3>
-<p class="note">łagodny dla oczu w nocy; tekst zostaje ostry.</p>
+<p class="note">łagodny dla oczu w nocy.</p>
 <div class="card inset"><h4>Fizyka</h4><p>Sprawozdanie z laboratorium, na czwartek</p><div class="row"><span class="tag c-cy">szkoła</span><span class="mono dim">14:00</span></div></div>
 </div>
 
@@ -2013,7 +2050,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <h3>Paski postępu</h3>
 <div class="pbar c-cy"><i style="width:60%"></i></div>
 <div class="pbar"><i style="width:35%"></i></div>
-<p class="note">jeden pasek na rzecz, jeden kolor, czytelne od razu.</p>
+
 </div>
 
 <div class="card" data-ask="look-3"><span class="ask">look-3</span>
@@ -2024,7 +2061,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--vi);flex:none"></i><span class="li-tx">fioletowy: ciało i dom</span></div>
 <div class="li"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gr);flex:none"></i><span class="li-tx">zielony: tylko zrobione</span></div>
 </div>
-<p class="note">cała reszta jest szara, żeby kolory były widoczne.</p>
+
 </div>
 
 <div class="setrow" data-ask="look-4"><span class="ask">look-4</span>
@@ -2050,14 +2087,14 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="look-7"><span class="ask">look-7</span>
 <h3>Wygodna klawiatura</h3>
-<p class="note">wyraźna ramka pokazuje, gdzie jesteś, gdy używasz klawiatury. naciśnij tab, żeby ją zobaczyć.</p>
+<p class="note">wyraźna ramka pokazuje, gdzie jesteś.</p>
 <div class="row"><button class="btn">zaznacz mnie</button></div>
 </div>
 
 <div class="card" data-ask="look-8"><span class="ask">look-8</span>
 <h3>Żywy diagram</h3>
 <div class="ch" data-type="graph" data-h="170" aria-label="co się teraz rusza"><script type="application/json">{"flow": true, "pick": "prog", "nodes": [{"id": "in", "label": "wpadło", "x": 0.0, "y": 0.5, "color": "dim", "items": ["3 nowe z twojego zrzutu"]}, {"id": "today", "label": "dziś", "x": 0.33, "y": 0.15, "color": "or", "items": ["5 rzeczy, 2 zrobione"]}, {"id": "prog", "label": "w toku", "x": 0.66, "y": 0.85, "color": "cy", "items": ["nauka fizyki — od 13:42, już 38 min"]}, {"id": "done", "label": "zrobione", "x": 1.0, "y": 0.5, "color": "gr", "items": ["lekcja fizyki", "odpisać Sam"]}], "edges": [["in", "today"], ["today", "prog"], ["prog", "done"]]}</script></div><p class="ch-hint">dotknij pola</p>
-<p class="note">ruchome kropki pokazują, co jest teraz w toku.</p>
+
 </div>
 
 <div class="card" data-ask="look-9"><span class="ask">look-9</span>
@@ -2078,7 +2115,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="li"><span class="li-tx">Następny blok: matematyka</span></div>
 </div>
 <p class="cbub">“First revise, then the rest.”</p>
-<p class="note">aplikacja mówi po polsku; notatka w innym języku zostaje dokładnie taka, jaką ją wpisano.</p>
+
 </div>
 
 <div class="card" data-ask="look-11"><span class="ask">look-11</span>
@@ -2093,7 +2130,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <span style="text-align:center">więcej</span>
 </div>
 </div>
-<p class="note">jeden pasek na dole, pięć pozycji. przesuń w lewo lub w prawo, żeby zmienić zakładkę.</p>
+<p class="note">przesuń, żeby zmienić zakładkę.</p>
 </div>
 
 <div class="card" data-ask="look-12"><span class="ask">look-12</span>
@@ -2102,19 +2139,19 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <button class="btn" style="transition:transform .35s cubic-bezier(.34,1.56,.64,1)">naciśnij mnie</button>
 </div>
 <div style="border:1px solid var(--bd-top);border-radius:16px;padding:10px;background:var(--panel)">
-<div style="border:1px solid var(--line2);border-radius:6px;padding:10px;background:var(--panel2)"><span class="note">zaokrąglenia pasują jedno w drugie</span></div>
+<div style="border:1px solid var(--line2);border-radius:6px;padding:10px;background:var(--panel2)"></div>
 </div>
 </div>
 
 <div class="card" data-ask="look-13"><span class="ask">look-13</span>
 <h3>Zrobione na telefon</h3>
-<p class="note">każdy ekran mieści się na telefonie, nic nie ucieka za krawędź.</p>
+
 <div class="card inset"><p style="overflow-wrap:anywhere">Długie tytuły zawijają się między słowami i nigdy nie są ucięte w środku słowa, nawet przy 412 px.</p></div>
 </div>
 </section>
 
 <section class="sec" id="s-settings" hidden>
-<div class="sec-head"><span class="snum">14</span><h2 class="sec-title">Ustawienia i poziomy</h2><span class="sec-sub">ile LMC może robić samo i w jakim stanie jest każde urządzenie.</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></svg><h2 class="sec-title">Ustawienia i poziomy</h2><span class="sec-sub">ile LMC może robić samo i w jakim stanie jest każde urządzenie.</span></div>
 
 <div class="card" data-ask="settings-1"><span class="ask">settings-1</span>
 <h3>poziom samodzielności</h3>
@@ -2137,7 +2174,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="stat"><span>usypia przy</span><b>10 %</b></div>
 <div class="stat"><span>ostrzeżenie wcześniej</span><b>60 s</b></div>
 </div>
-<p class="note">na baterii ostrzeżenie pojawia się 60 sekund przed uśpieniem.</p>
+
 </div>
 
 <div class="card" data-ask="settings-4"><span class="ask">settings-4</span>
@@ -2160,7 +2197,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">sieć</span><span class="li-tag mono">14:20</span></div>
 <div class="li"><i style="width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none"></i><span class="li-tx">synchronizacja plików</span><span class="li-tag mono">14:18</span></div>
 </div>
-<p class="note">pełna kropka = online, pusta = wyłączone. po prawej widać ostatni kontakt.</p>
+
 <div class="row"><button class="btn" data-toast="przenoszenie serwera na drugi komputer, około 1 minuty" data-undo>przenieś serwer</button></div>
 </div>
 
@@ -2202,7 +2239,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="setrow"><span>lokalizacja</span><button class="sw" role="switch" aria-checked="true" aria-label="dostęp do lokalizacji"></button></div>
 <div class="setrow"><span>powiadomienia</span><button class="sw" role="switch" aria-checked="true" aria-label="dostęp do powiadomień"></button></div>
 <div class="setrow"><span>wiadomości</span><span class="tag">nigdy</span></div>
-<p class="note">lista zgód. nic nie jest włączone, dopóki nie jest zaznaczone tutaj.</p>
+
 </div>
 
 <div class="card" data-ask="settings-11"><span class="ask">settings-11</span>
@@ -2220,12 +2257,12 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div style="position:relative"><div class="pbar"><i style="width:42%"></i></div><span style="position:absolute;left:58%;top:-5px;height:16px;width:2px;background:var(--text)"></span></div>
 <div class="row sp"><span class="dim">tygodniowo</span><span class="mono">61 %</span></div>
 <div style="position:relative"><div class="pbar c-cy"><i style="width:61%"></i></div><span style="position:absolute;left:58%;top:-5px;height:16px;width:2px;background:var(--text)"></span></div>
-<p class="note">biała kreska to teraz. po lewej jest to, co zużyte, po prawej to, co jeszcze zostało.</p>
+
 </div>
 
 <div class="card" data-ask="settings-13"><span class="ask">settings-13</span>
 <h3>niedokończone ekrany</h3>
-<div class="setrow"><span>pokaż niedokończone ekrany<br><span class="note">wył. = tylko gotowe ekrany. wł. = także reszta, każdy oznaczony</span></span><button class="sw" role="switch" aria-checked="false" aria-label="pokaż niedokończone ekrany"></button></div>
+<div class="setrow"><span>pokaż niedokończone ekrany<br></span><button class="sw" role="switch" aria-checked="false" aria-label="pokaż niedokończone ekrany"></button></div>
 </div>
 
 <div class="card" data-ask="settings-14"><span class="ask">settings-14</span>
@@ -2235,12 +2272,12 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="tick done"><span class="box"></span><span class="tx">w dni szkolne trzymaj niską przepustowość</span></div>
 <div class="tick"><span class="box"></span><span class="tx">pokaż limit przed długim zadaniem</span></div>
 </div>
-<p class="note">każda prośba jest na liście i zostaje odhaczona po wykonaniu, więc nic nie ginie.</p>
+
 </div>
 
 <div class="card" data-ask="settings-15"><span class="ask">settings-15</span>
 <h3>aktywność asystenta</h3>
-<p class="note">asystent używa tych samych przycisków co ty, a każde jego działanie jest tutaj na liście.</p>
+
 <div class="list">
 <div class="li"><span class="li-tm">14:02</span><span class="li-tx">agent: sprawdzono kopię zapasową</span></div>
 <div class="li"><span class="li-tm">13:40</span><span class="li-tx">agent: przeniesiono jeden blok na 16:00</span></div>
@@ -2249,7 +2286,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </section>
 
 <section class="sec" id="s-pc" hidden>
-<div class="sec-head"><span class="snum">15</span><h2 class="sec-title">Aplikacja na PC</h2><span class="sec-sub">ta sama aplikacja na dużym ekranie, wszystko na widoku.</span></div>
+<div class="sec-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><h2 class="sec-title">Aplikacja na PC</h2><span class="sec-sub">ta sama aplikacja na dużym ekranie, wszystko na widoku.</span></div>
 
 <div class="card" data-ask="pc-1"><span class="ask">pc-1</span>
 <h3>najpierw telefon</h3>
@@ -2258,7 +2295,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <rect x="110" y="20" width="200" height="110" rx="8" fill="none" style="stroke:var(--dim2)" stroke-width="1.5"/>
 <line x1="110" y1="36" x2="310" y2="36" style="stroke:var(--line2)"/>
 </svg>
-<p class="note">telefon jest pierwszy. te same ekrany rosną do okna na komputerze.</p>
+
 </div>
 
 <div class="card" data-ask="pc-2"><span class="ask">pc-2</span>
@@ -2275,7 +2312,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </div>
 </div>
 </div>
-<p class="note">pasek boczny po lewej, trzy kolumny krótkich kart.</p>
+
 </div>
 
 <div class="card" data-ask="pc-3"><span class="ask">pc-3</span>
@@ -2289,20 +2326,20 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 </div>
 <div style="display:grid;grid-template-columns:110px minmax(0,1fr);min-height:120px">
 <div style="border-right:1px solid var(--line);padding:10px;font-size:13px;color:var(--dim)">Teraz<br>Tydzień<br>Czat</div>
-<div style="padding:10px;font-size:14px;color:var(--soft)">Następne: siłownia 17:30<br><span class="note">bez dodatkowych paneli i tabel</span></div>
+<div style="padding:10px;font-size:14px;color:var(--soft)">Następne: siłownia 17:30<br></div>
 </div>
 </div>
 </div>
 
 <div class="card" data-ask="pc-4"><span class="ask">pc-4</span>
 <h3>zbudowane w React</h3>
-<p class="note">zbudowane w React; działa w każdej nowoczesnej przeglądarce.</p>
+
 </div>
 
 <div class="card" data-ask="pc-5"><span class="ask">pc-5</span>
 <h3>bez tłoku na telefonie</h3>
 <div class="row"><button class="btn">Teraz</button><button class="btn">Tydzień</button><button class="btn">Czat</button></div>
-<p class="note">na telefonie w rzędzie są najwyżej trzy przyciski; reszta jest o jedno dotknięcie dalej.</p>
+
 </div>
 
 <div class="card" data-ask="pc-6"><span class="ask">pc-6</span>
@@ -2320,7 +2357,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <div class="card" data-ask="pc-7"><span class="ask">pc-7</span>
 <h3>ostry tekst, powiększenie</h3>
 <div class="seg"><button>100 %</button><button class="on">115 %</button><button>125 %</button></div>
-<p class="note">tekst jest ostry przy każdym powiększeniu.</p>
+
 </div>
 
 <div class="card" data-ask="pc-8"><span class="ask">pc-8</span>
@@ -2361,18 +2398,18 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 <div class="card" data-ask="pc-12"><span class="ask">pc-12</span>
 <h3>zawsze aktualna</h3>
-<p class="note">aktualizacje przychodzą, gdy są gotowe, bez wielkiej premiery.</p>
+
 </div>
 
 <div class="card lit" data-ask="pc-13"><span class="ask">pc-13</span>
 <h3>wszystkie funkcje w jednym demo</h3>
-<p class="note">każda planowana funkcja ma tu swój ekran, z przykładowymi danymi.</p>
+
 <div class="row"><button class="btn pri" data-go="s-overview">otwórz przegląd</button></div>
 </div>
 
 <div class="card" data-ask="pc-14"><span class="ask">pc-14</span>
 <h3>jedna aplikacja wszędzie</h3>
-<p class="note">aplikacja na komputerze to ta sama aplikacja co na telefonie, tylko większa.</p>
+
 </div>
 </section>
 
@@ -2382,6 +2419,23 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 <script>
 (function(){
   var nav=document.getElementById('nav'), main=document.getElementById('main');
+  /* one orange ring that slides between sidebar items; cards rise once per section */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ring = document.createElement('div'), seen = {};
+  ring.id = 'ring'; nav.appendChild(ring); nav.classList.add('has-ring');
+  function moveRing(anim) {
+    var b = nav.querySelector('.nbtn.on'); if (!b) return;
+    ring.style.transition = anim && !calm ? 'transform 220ms ease, width 220ms ease, height 220ms ease' : 'none';
+    ring.style.width = b.offsetWidth + 'px'; ring.style.height = b.offsetHeight + 'px';
+    ring.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+  }
+  function rise(sec) {
+    if (calm || seen[sec.id]) return; seen[sec.id] = 1;
+    [].slice.call(sec.querySelectorAll('.card, .ovc')).filter(function (c) { return !c.parentElement.closest('.card'); }).slice(0, 14).forEach(function (c, i) {
+      c.style.animationDelay = (i * 45) + 'ms'; c.classList.add('rise'); c.addEventListener('animationend', function () { c.classList.remove('rise'); c.style.animationDelay = ''; }, { once: true }); });
+  }
+  window.addEventListener('resize', function () { moveRing(false); });
+  window.addEventListener('load', function () { moveRing(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveRing(false); });
   function show(id){
     var sec=document.getElementById(id); if(!sec) return;
     main.querySelectorAll(':scope > section').forEach(function(s){ s.hidden=(s.id!==id); });
@@ -2390,6 +2444,8 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
       if(on){ b.setAttribute('aria-current','page'); if(b.scrollIntoView&&window.innerWidth<900) b.scrollIntoView({block:'nearest',inline:'center'}); }
       else b.removeAttribute('aria-current');
     });
+    moveRing(!!seen.first); seen.first=1; rise(sec);
+    var fr=sec.querySelector('iframe[data-src]'); if(fr){ fr.src=fr.getAttribute('data-src'); fr.removeAttribute('data-src'); }
     try{ if(location.hash!=='#'+id) history.replaceState(null,'','#'+id); }catch(e){}  /* sandboxed previews (srcdoc) refuse history writes */
   }
   document.addEventListener('click',function(e){
@@ -2420,9 +2476,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 })();
 </script>
 <script>
-/* charts.js — one interactive chart engine for LMC_DEMO_FULL_2112 (written by the mirror, 21.12, after his "the graphs … not interactable at all").
-   Every chart: a div.ch with data-type (line, bars, heat, stack, ring, wave, graph, route, tower) and data-h, holding its data as an application/json script tag.
-   Drawn at the container's real pixel width (text stays 11–12 px at any screen), redrawn on resize, hover/touch shows values. */
+/* one chart engine */
 (function(){
   var NS='http://www.w3.org/2000/svg';
   var C={or:'#e8820c',cy:'#38bdf8',vi:'#a78bfa',gr:'#22c55e',dim:'#8a8a90',dim2:'#6f6f76',line:'#26262a',line1:'#1f1f23',text:'#e8e8ea',soft:'#d7d7db',bg:'#0e0e10',panel:'#121214',red:'#d9606d'};
@@ -2434,7 +2488,7 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
   function rgba(k,a){ return 'rgba('+(RGBA[k]||RGBA.dim)+','+a+')'; }
   function E(n,a,p){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
   function T(p,x,y,s,a){ var o={x:x,y:y,'font-size':11,fill:C.dim,'font-family':"'Inter',system-ui,sans-serif"}; for(var k in (a||{})) o[k]=a[k]; var t=E('text',o,p); t.textContent=s; return t; }
-  function M(p,x,y,s,a){ a=a||{}; a['font-family']="'JetBrains Mono',ui-monospace,monospace"; return T(p,x,y,s,a); }
+  function M(p,x,y,s,a){ a=a||{}; a['font-family']="'Inter',system-ui,sans-serif"; a['font-variant-numeric']='tabular-nums'; return T(p,x,y,s,a); }
   function fmt(v,d){ if(typeof v!=='number') return v; if(d==null) d=(Math.abs(v)<10&&Math.round(v)!==v)?1:0; var p=v.toFixed(d).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,PL?'\u00a0':','); return p.join(PL?',':'.'); }
   function nice(lo,hi,count){ var raw=(hi-lo)/count, mag=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/mag, step=(f<1.5?1:f<3?2:f<7?5:10)*mag, out=[];
     for(var v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) out.push(+v.toFixed(8)); return {t:out,d:step<1?1:0}; }
@@ -2659,6 +2713,10 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
     var svg=R[el.getAttribute('data-type')](el,d,W,H); svg.setAttribute('class','ch-svg'); svg.setAttribute('role','img');
     svg.setAttribute('aria-label',el.getAttribute('aria-label')||'chart'); el.insertBefore(svg,el.querySelector('.ch-leg')||el.querySelector('.ch-det')||null);
     legend(el,d,function(){ el._w=0; draw(el); });
+    if(!el._drawn){ el._drawn=1; if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&el.getAttribute('data-type')==='line'){
+      svg.querySelectorAll('path[fill="none"]').forEach(function(p){ if(p.getAttribute('stroke-dasharray')) return; var L=p.getTotalLength(); if(!L) return;
+        p.style.strokeDasharray=L; p.style.strokeDashoffset=L; p.getBoundingClientRect(); p.style.transition='stroke-dashoffset 250ms ease-out'; p.style.strokeDashoffset=0;
+        setTimeout(function(){ p.style.strokeDasharray=''; p.style.strokeDashoffset=''; p.style.transition=''; },400); }); } }
   }
   function init(){
     document.querySelectorAll('.ch').forEach(function(el){
