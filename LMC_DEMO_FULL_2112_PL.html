@@ -2673,5 +2673,45 @@ body.show-asks [data-ask]{outline:1px dashed rgba(232,130,12,.25);outline-offset
 
 </script>
 
+<script>
+/* snow: behind everything, leans with the phone, on a computer with the mouse. December to February, off with reduced motion */
+(function () {
+  var m = new Date().getMonth();
+  if ((m > 1 && m < 11 && !/[?&]snow/.test(location.search)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas'), x = c.getContext('2d'), w, h, k, lean = 0, want = 0, last = 0, on = false;
+  c.setAttribute('aria-hidden', 'true');
+  c.id = 'snow';
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.appendChild(c);
+  function noise(i, n) { var v = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }
+  var SIZE = [1.1, 1.6, 2.3], FALL = [12, 19, 28], ALPHA = [.22, .32, .45], flakes = [];
+  function size() {
+    k = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; c.width = w * k; c.height = h * k;
+    var cols = Math.max(3, Math.round(w / 130)), rows = 6; flakes = [];
+    for (var d = 0; d < 3; d++) for (var i = 0; i < cols * rows; i++) {
+      var n = d * 1000 + i;
+      flakes.push({ x: (i % cols + .05 + .9 * noise(n, 1)) / cols * w, y: (Math.floor(i / cols) + .05 + .9 * noise(n, 2)) / rows * h, d: d, p: .8 + .4 * noise(n, 3) });
+    }
+  }
+  function draw(t) {
+    if (!on) return;
+    requestAnimationFrame(draw);
+    if (t - last < 33) return;
+    var s = Math.min(.1, (t - last) / 1000); last = t; lean += (want - lean) * .06;
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.x = (f.x + lean * 170 * FALL[f.d] / 28 * f.p * s + w) % w; f.y = (f.y + FALL[f.d] * f.p * s) % h;
+      x.globalAlpha = ALPHA[f.d]; x.fillStyle = '#8a8a90'; x.beginPath(); x.arc(f.x, f.y, SIZE[f.d], 0, 6.283); x.fill();
+    }
+  }
+  function go() { var was = on; on = !document.hidden; if (on && !was) { last = performance.now(); requestAnimationFrame(draw); } }
+  addEventListener('resize', size);
+  addEventListener('deviceorientation', function (e) { if (e.gamma !== null) want = Math.sin(Math.max(-45, Math.min(45, e.gamma)) * Math.PI / 180); });
+  addEventListener('mousemove', function (e) { want = (e.clientX / w - .5) * .5; });
+  document.addEventListener('visibilitychange', go);
+  size(); go();
+})();
+</script>
 </body>
 </html>
