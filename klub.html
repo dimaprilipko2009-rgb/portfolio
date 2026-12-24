@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0e0e10"><title>Aplikacja dla klubu · szkic</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0e0e10;--p:#151518;--l:#28282d;--t:#ececee;--s:#a9a9b1;--a:#d81e27;--a2:#ff6469;--g:#2fbf6b}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 Inter,"Segoe UI",Ubuntu,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.app{position:relative;max-width:440px;margin:0 auto;min-height:100dvh;padding:16px 18px 104px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700}.logo i{width:26px;height:26px;border-radius:8px;background:var(--a);display:grid;place-items:center}.logo svg{width:16px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round}
+.sw{display:flex;padding:3px;border-radius:12px;background:var(--p);border:1px solid var(--l)}.sw button{border:0;background:none;color:var(--s);font-size:13px;padding:7px 11px;border-radius:9px;transition:.2s}.sw [aria-pressed=true]{background:#2b2b31;color:var(--t)}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.02em;margin:0 0 3px}.sub{color:var(--s);margin:0}
+section{display:none}section.on{display:block;animation:up .32s ease-out}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.card{border:1px solid var(--l);border-radius:20px;background:rgba(21,21,24,.66);padding:16px;margin-top:14px}.card h2{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--s)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0}.row+.row{border-top:1px solid var(--l)}.row span{color:var(--s)}.row b{font-weight:600;text-align:right}
+.qr{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:26px;background:#fff;transition:transform .2s}.qr:active{transform:scale(.98)}.qr svg,#full svg{display:block;width:100%;height:auto}.qr svg path,#full svg path{animation:sw .28s ease-out}@keyframes sw{from{opacity:.15}}
+.tick{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px;color:var(--s);font-size:15px}.ring{width:22px;height:22px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:3}.ring .b{stroke:var(--l)}.ring .f{stroke:var(--a);transition:stroke-dasharray .1s linear}
+.btn{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--a);color:#fff;font-weight:700;margin-top:12px;transition:transform .15s,opacity .2s}.btn:active{transform:scale(.98)}.btn.q{background:none;border:1px solid var(--l);color:var(--t);font-weight:600}
+input{width:100%;min-height:54px;border:1px solid var(--l);border-radius:16px;background:var(--p);padding:0 16px;margin-top:22px;outline:none}input:focus{border-color:var(--a)}
+.big{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px;margin-top:14px}.cal u{text-decoration:none;color:var(--s);font-size:12px}.cal i{font-style:normal;height:36px;display:grid;place-items:center;border-radius:11px;color:var(--s);transition:.4s}.cal .on{background:var(--a);color:#fff;font-weight:700}.cal .now{outline:1.5px solid var(--a);color:var(--t)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:130px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.bars i{width:100%;border-radius:6px;background:#3a3a41;transition:height .5s}.bars .now i{background:var(--a)}.bars span{font-size:11.5px;color:var(--s);height:16px}
+.bar{height:9px;border-radius:5px;background:#2b2b31;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;border-radius:5px;background:var(--a);transition:width .6s}
+.feed div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--l)}.feed div:first-child{border:0}.feed .new{animation:nw 1.2s ease-out}@keyframes nw{from{background:rgba(47,191,107,.28);transform:translateY(-8px)}}.feed span{color:var(--s)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-top:14px}
+nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(404px,calc(100% - 28px));display:flex;gap:4px;padding:6px;border-radius:22px;background:#1a1a1e;border:1px solid #2d2d33;box-shadow:0 10px 30px rgba(0,0,0,.5)}nav button{flex:1;min-height:52px;border:0;border-radius:16px;background:none;color:var(--s);font-size:13px;font-weight:600;display:grid;place-items:center;gap:1px;padding:6px 0;transition:.2s}nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}nav [aria-pressed=true]{background:#2b2b31;color:var(--a2)}
+#full,#in{position:fixed;inset:0;z-index:9;display:none;place-items:center;text-align:center;padding:26px}#full{background:#fff;color:#0e0e10}#full.on,#in.on{display:grid;animation:fd .22s ease-out}@keyframes fd{from{opacity:0}}#full svg{width:min(90vw,70vh)}#in{background:var(--g);color:#06230f}#in svg{width:110px;height:110px;fill:none;stroke:#06230f;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;animation:dr .5s .1s ease-out backwards}@keyframes dr{from{stroke-dashoffset:120}}#in h1{font-size:34px;margin-top:14px}
+.note{font-size:13px;color:#7d7d86;margin:16px 0 0}.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><canvas id="snow" aria-hidden="true"></canvas><div class="app">
+<header><div class="logo"><i><svg viewBox="0 0 16 16"><path d="M2 5v6M5 3.5v9M5 8h6M11 3.5v9M14 5v6"/></svg></i>Twój klub</div><div class="sw hide" id="sw"><button data-m="k" aria-pressed="true">klubowicz</button><button data-m="o" aria-pressed="false">obsługa</button></div></header>
+
+<section id="login" class="on"><h1>Zaloguj się raz</h1><p class="sub">Potem aplikacja od razu pokazuje kod.</p><input id="mail" value="anna@przyklad.pl" aria-label="e-mail" autocomplete="off" readonly><button class="btn" id="go">Dalej</button><p class="note">Bez hasła. Link przychodzi na e-mail, telefon zostaje zapamiętany.</p></section>
+
+<section id="kod"><h1>Cześć, Anna</h1><p class="sub">Przyłóż kod do czytnika.</p><button class="qr" id="qr" aria-label="powiększ kod"></button><div class="tick"><svg class="ring" viewBox="0 0 24 24"><circle class="b" cx="12" cy="12" r="10"/><circle class="f" cx="12" cy="12" r="10" pathLength="100"/></svg><span id="left"></span></div><button class="btn" id="enter">Pokaż, jak wygląda wejście</button><div class="card"><div class="row"><span>Karnet normalny</span><b>ważny do 17.01</b></div><div class="row"><span>Teraz w klubie</span><b id="here1"></b></div></div></section>
+
+<section id="wiz"><h1>Moje wizyty</h1><p class="sub">Grudzień</p><div class="card"><span class="big" id="cnt"></span> <span class="sub">razy w tym miesiącu</span><div class="cal" id="cal"></div></div><div class="card"><h2>Ostatnie pół roku</h2><div class="bars" id="half"></div></div></section>
+
+<section id="klub"><h1>Klub dzisiaj</h1><p class="sub" id="mood"></p><div class="card"><h2>Ruch w ciągu dnia</h2><div class="bars" id="day1"></div></div><div class="card"><h2>Godziny</h2><div class="row"><span>pn–pt</span><b>8:00–22:00</b></div><div class="row"><span>sobota</span><b>8:00–18:00</b></div><div class="row"><span>niedziela</span><b>9:00–15:00</b></div></div><div class="card"><h2>Aktualności</h2><div class="row"><span>31.12</span><b>czynne krócej, do 15:00</b></div></div></section>
+
+<section id="kar"><h1>Mój karnet</h1><p class="sub">Normalny, miesięczny</p><div class="card"><span class="big">24</span> <span class="sub">dni do końca</span><div class="bar"><i style="width:77%"></i></div><div class="row"><span>Ważny do</span><b>17.01</b></div></div><div class="card"><h2>Płatności</h2><div class="row"><span>18.12</span><b>opłacony</b></div><div class="row"><span>18.11</span><b>opłacony</b></div><p class="note">Płaci się dokładnie tak jak dotąd.</p></div><button class="btn q" id="again">Pokaż logowanie jeszcze raz</button></section>
+
+<section id="obs"><h1>Obsługa</h1><p class="sub">Dzisiaj, na żywo</p><div class="two"><div class="card"><h2>Wejścia</h2><span class="big" id="tot"></span></div><div class="card"><h2>Teraz w klubie</h2><span class="big" id="here2"></span></div></div><div class="card"><h2>Ostatnie wejścia</h2><div class="feed" id="feed"></div></div><div class="card"><h2>Nowy klubowicz</h2><p class="sub">Jeden e-mail, bez hasła i bez drukowania kodu.</p><button class="btn" id="invite">Wyślij dostęp</button></div><div class="card"><h2>Ruch w ciągu dnia</h2><div class="bars" id="day2"></div></div><div class="card"><div class="row"><span>Prośby o nowe hasło</span><b>0</b></div></div></section>
+
+<p class="note">Szkic z przykładowymi danymi. Kody są jednorazowe i niczego nie otwierają. W prawdziwej aplikacji kod i statystyki pochodzą z systemu, z którego klub już korzysta.</p><p class="note"><a href="index.html" style="color:#ececee">← Dmytro Prylypko, portfolio</a></p>
+<nav class="hide" id="nav"><button data-s="kod" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8"/></svg>Kod</button><button data-s="wiz" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/></svg>Wizyty</button><button data-s="klub" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Klub</button><button data-s="kar" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h18v11H3zM3 11h18"/></svg>Karnet</button></nav></div>
+<div id="full" role="button" aria-label="zamknij"></div><div id="in" role="status"><div><svg viewBox="0 0 100 100"><path d="M20 53l21 21 40-46"/></svg><h1>Zapraszamy, Anna!</h1><p id="nth"></p></div></div>
+<script>
+"use strict";
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+// a real QR code, 25 x 25, drawn here: no network, no library
+function qr(text) {
+  const E = Array(512), L = Array(256); let x = 1; for (let i = 0; i < 255; i++) { E[i] = x; L[x] = i; x <<= 1; if (x & 256) x ^= 285; } for (let i = 255; i < 512; i++) E[i] = E[i - 255];
+  const mul = (a, b) => a && b ? E[L[a] + L[b]] : 0, d = [...new TextEncoder().encode(text)], b8 = v => v.toString(2).padStart(8, "0");
+  let bits = "0100" + b8(d.length) + d.map(b8).join("") + "0000"; while (bits.length % 8) bits += "0";
+  const data = bits.match(/.{8}/g).map(v => parseInt(v, 2)); for (let p = 0; data.length < 34; p++) data.push([236, 17][p % 2]);
+  let gen = [1]; for (let i = 0; i < 10; i++) { const n = Array(gen.length + 1).fill(0); gen.forEach((g, j) => { n[j] ^= g; n[j + 1] ^= mul(g, E[i]); }); gen = n; }
+  const rem = [...data, ...Array(10).fill(0)]; for (let i = 0; i < 34; i++) { const lead = rem[i]; gen.forEach((g, j) => { rem[i + j] ^= mul(g, lead); }); }
+  const s = [...data, ...rem.slice(34)].map(b8).join("") + "0000000", n = 25, m = Array.from({length: n}, () => Array(n).fill(null));
+  for (const [r0, c0] of [[0, 0], [0, 18], [18, 0]]) for (let r = -1; r < 8; r++) for (let c = -1; c < 8; c++) if (r0 + r >= 0 && r0 + r < n && c0 + c >= 0 && c0 + c < n) m[r0 + r][c0 + c] = +(((r === 0 || r === 6) && c >= 0 && c <= 6) || ((c === 0 || c === 6) && r >= 0 && r <= 6) || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+  for (let i = 8; i < 17; i++) m[6][i] = m[i][6] = +(i % 2 === 0);
+  for (let r = -2; r < 3; r++) for (let c = -2; c < 3; c++) m[18 + r][18 + c] = +(Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  [..."111011111000100"].forEach((v, i) => { const a = i < 6 ? [8, i] : i === 6 ? [8, 7] : i === 7 ? [8, 8] : i === 8 ? [7, 8] : [14 - i, 8], b = i < 7 ? [n - 1 - i, 8] : [8, n - 15 + i]; m[a[0]][a[1]] = +v; m[b[0]][b[1]] = +v; }); m[17][8] = 1;
+  let k = 0, up = true; for (let c = n - 1; c > 0; c -= 2) { if (c === 6) c--; for (let i = 0; i < n; i++) { const r = up ? n - 1 - i : i; for (const cc of [c, c - 1]) if (m[r][cc] === null) m[r][cc] = +s[k++] ^ +((r + cc) % 2 === 0); } up = !up; }
+  let p = ""; m.forEach((row, r) => row.forEach((v, c) => { if (v) p += `M${c} ${r}h1v1h-1z`; }));
+  return `<svg viewBox="-1 -1 27 27" shape-rendering="crispEdges" role="img" aria-label="jednorazowy kod"><path fill="#0e0e10" d="${p}"/></svg>`;
+}
+// one state, every screen reads it
+const LIFE = 7000, load = [6, 9, 7, 5, 4, 5, 8, 11, 17, 24, 22, 15, 9, 4], went = new Set([1, 3, 5, 8, 10, 12, 15, 17, 19, 22]), people = ["Kamil W.", "Ola P.", "Tomek R.", "Julia S.", "Bartek L.", "Magda K.", "Paweł D."], half = new Set(["Ola P.", "Tomek R.", "Julia S."]);
+let born = 0, total = 41, here = 12, log = [], next = 2;
+const clock = (ago = 0) => { const d = new Date(Date.now() - ago * 6e4); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const token = () => "DEMO-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32]).join("");
+function fresh() { born = performance.now(); const c = qr(token()); $("#qr").innerHTML = c; if ($("#full").classList.contains("on")) $("#full").innerHTML = c; }
+function loop() { const t = performance.now() - born; if (!born || t > LIFE) fresh(); const l = Math.max(0, LIFE - (performance.now() - born)); $(".ring .f").setAttribute("stroke-dasharray", `${l / LIFE * 100} 100`); $("#left").textContent = `nowy kod za ${Math.ceil(l / 1000)} s`; }
+const bars = (el, v, lab, now, h) => { el.innerHTML = v.map((x, i) => `<div class="${i === now ? "now" : ""}"><i style="height:${Math.max(3, x * h)}px"></i><span>${lab(i)}</span></div>`).join(""); };
+function paint(isNew) {
+  $("#cnt").textContent = went.size; $("#here1").textContent = here + " osób"; $("#here2").textContent = here; $("#tot").textContent = total; $("#mood").textContent = here < 18 ? `Teraz spokojnie, ${here} osób` : `Teraz ruch, ${here} osób`;
+  $("#cal").innerHTML = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"].map(d => `<u>${d}</u>`).join("") + "<i></i>" + Array.from({length: 31}, (_, i) => `<i class="${went.has(i + 1) ? "on" : i === 23 ? "now" : ""}">${i + 1}</i>`).join("");
+  bars($("#half"), [7, 9, 11, 8, 12, went.size], i => ["lip", "sie", "wrz", "paź", "lis", "gru"][i], 5, 8);
+  const h = Math.min(13, Math.max(0, new Date().getHours() - 8)); for (const id of ["#day1", "#day2"]) bars($(id), load, i => i % 2 ? "" : 8 + i, h, 4.4);
+  $("#feed").innerHTML = log.slice(0, 5).map((p, i) => `<div class="${isNew && !i ? "new" : ""}"><b>${p[0]}</b><span>${half.has(p[0]) ? "ulgowy" : "normalny"} · ${p[1]}</span></div>`).join("");
+}
+function come(name) { total++; here++; load[Math.min(13, Math.max(0, new Date().getHours() - 8))]++; log.unshift([name, clock()]); paint(true); }
+let tab = "kod";
+function show(s) { if (s !== "obs" && s !== "login") tab = s; $$("section").forEach(e => e.classList.toggle("on", e.id === s)); $$("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s)); $("#nav").classList.toggle("hide", s === "obs" || s === "login"); $("#sw").classList.toggle("hide", s === "login"); $$("#sw button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "o") === (s === "obs"))); scrollTo(0, 0); }
+$$("nav button").forEach(b => b.onclick = () => show(b.dataset.s)); $$("#sw button").forEach(b => b.onclick = () => show(b.dataset.m === "o" ? "obs" : tab));
+$("#go").onclick = () => { $("#go").textContent = "Gotowe, telefon zapamiętany"; $("#go").style.cssText = "background:var(--g);color:#06230f"; setTimeout(() => { show("kod"); $("#go").textContent = "Dalej"; $("#go").style.cssText = ""; }, 850); };
+$("#again").onclick = () => show("login");
+$("#qr").onclick = () => { $("#full").innerHTML = $("#qr").innerHTML; $("#full").classList.add("on"); }; $("#full").onclick = () => $("#full").classList.remove("on");
+$("#enter").onclick = () => { went.add(24); come("Anna N."); $("#nth").textContent = `To Twoja ${went.size}. wizyta w grudniu.`; $("#in").classList.add("on"); fresh(); setTimeout(() => $("#in").classList.remove("on"), 1900); }; $("#in").onclick = () => $("#in").classList.remove("on");
+$("#invite").onclick = e => { const b = e.currentTarget; b.textContent = "Wysłane. Klubowicz może już wejść"; b.style.cssText = "background:var(--g);color:#06230f"; setTimeout(() => { b.textContent = "Wyślij dostęp"; b.style.cssText = ""; }, 2200); };
+log = [["Ola P.", clock(4)], ["Kamil W.", clock(9)], ["Magda K.", clock(23)]];
+paint(); loop(); setInterval(loop, 100); setInterval(() => { if (!document.hidden) { come(people[next++ % people.length]); if (here > 26) here -= 9; } }, 14000);
+// snow: slow, leans with the phone, still when the page is hidden or motion is reduced
+(() => {
+  const c = $("#snow"), x = c.getContext("2d"); let w, h, fl = [], wind = 0, want = 0, last = 0;
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); fl = Array.from({length: Math.min(110, w * h / 4200 | 0)}, () => ({x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2, p: Math.random() * 6.3})); };
+  const go = t => { if (document.hidden) { last = 0; return requestAnimationFrame(go); } const s = Math.min(.05, last ? (t - last) / 1000 : 0); last = t; wind += (want - wind) * s * 2; x.clearRect(0, 0, w, h); x.fillStyle = "#fff";
+    for (const f of fl) { f.y += (14 + f.r * 17) * s; f.x += (Math.sin(t / 1400 + f.p) * 7 + wind * f.r * 16) * s; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; } if (f.x > w + 4) f.x = -4; else if (f.x < -4) f.x = w + 4; x.globalAlpha = .22 + f.r * .2; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill(); }
+    requestAnimationFrame(go); };
+  addEventListener("resize", size); addEventListener("deviceorientation", e => { if (e.gamma != null) want = Math.max(-3, Math.min(3, e.gamma / 12)); });
+  size(); requestAnimationFrame(go);
+})();
+</script></body></html>
